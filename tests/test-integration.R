@@ -92,14 +92,14 @@ if (!identical(Sys.getenv("GEN_EPIX_RUN_INTEGRATION"), "true")) {
         entity,
         obj = list(name = name, description = "created")
     )
-    expect(
-        is_single_string(created$id) && identical(created$name, name),
-        "Creating the organization set failed."
-    )
     object_id <- created$id
     deleted <- FALSE
     tryCatch(
         {
+            expect(
+                is_single_string(object_id) && identical(created$name, name),
+                "Creating the organization set failed."
+            )
             read <- crud_read_one(app_url, access_token, entity, object_id)
             expect(
                 identical(read$id, object_id) && identical(read$name, name),
