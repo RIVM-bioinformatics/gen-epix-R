@@ -49,6 +49,17 @@ EXCLUDED_METHODS = {
     "create_local_or_remote": "R cannot create a local Python application",
     "calculate_phylogenetic_tree_locally": "R clusters with single linkage only",
 }
+# Members of the Python models that the R models do not have, with the cause.
+# A key is a member name, or "Class.member" for the member of one class.
+EXCLUDED_MODEL_MEMBERS = {
+    "model_post_init": "pydantic hook",
+    "Model.get_id": "part of the Python framework",
+    "Model.model_entity": "part of the Python framework",
+    "Model.model_name": "part of the Python framework",
+    "Filter.return_self": "identity helper of the filter methods",
+}
+# Entries of the exception lists that apply to the source.
+APPLIED_EXCEPTIONS: set[str] = set()
 # Serializers of the models. Each one was examined: the R classes write the same
 # JSON form. A new serializer stops the generator until it is examined too.
 JSON_STRING_SERIALIZERS = {"Concept._serialize_props", "Seq._serialize_contigs"}
@@ -317,9 +328,52 @@ def check_serializers(classes: list[type]) -> None:
         raise SystemExit(f"Examine these new serializers in api_probe.py: {sorted(unknown)}")
 
 
+def model_members(cls: type) -> list[dict]:
+    """Return the methods and computed fields that the R model has to offer."""
+    decorators = cls.__pydantic_decorators__
+    hidden: set[str] = set()
+    for group in (
+        decorators.field_validators,
+        decorators.model_validators,
+        decorators.field_serializers,
+        decorators.model_serializers,
+        decorators.validators,
+        decorators.root_validators,
+    ):
+        hidden |= set(group)
+    members: dict[str, dict] = {}
+    for klass in cls.__mro__:
+        if not klass.__module__.startswith("gen_epix"):
+            continue
+        for name, member in vars(klass).items():
+            if name.startswith("_") or name in hidden or name in members:
+                continue
+            func = member
+            if name in cls.model_computed_fields:
+                kind, func = "computed", cls.model_computed_fields[name].wrapped_property
+            elif isinstance(member, (classmethod, staticmethod)):
+                kind, func = type(member).__name__, member.__func__
+            elif isinstance(member, property):
+                kind = "property"
+            elif inspect.isfunction(member):
+                kind = "method"
+            else:
+                continue
+            excluded = [k for k in (name, f"{klass.__name__}.{name}") if k in EXCLUDED_MODEL_MEMBERS]
+            if excluded:
+                APPLIED_EXCEPTIONS.update(excluded)
+                continue
+            if isinstance(func, property):
+                func = func.fget
+            members[name] = {"name": name, "kind": kind, "owner": klass.__name__, "doc": inspect.getdoc(func)}
+    return [members[name] for name in sorted(members)]
+
+
 def client_methods(client: type, describer: Describer) -> list[dict]:
     methods = []
     for name, member in vars(client).items():
+        if name in EXCLUDED_METHODS or name in RENAMED_METHODS:
+            APPLIED_EXCEPTIONS.add(name)
         if name.startswith("_") and name not in RENAMED_METHODS:
             continue
         if name in EXCLUDED_METHODS:
@@ -404,7 +458,8 @@ def main() -> None:
     classes = []
     for name, cls in sorted(describer.models.items()):
         classes.append({"kind": "model", "rname": name, "name": cls.__name__, "app": app_of(cls),
-                        "doc": inspect.getdoc(cls), "fields": describer.fields_of(cls)})
+                        "doc": inspect.getdoc(cls), "fields": describer.fields_of(cls),
+                        "members": model_members(cls)})
     crud_commands = set().union(*app_crud.values())
     for name, cls in sorted(describer.commands.items()):
         entry = {"kind": "command", "rname": name, "name": cls.__name__, "app": app_of(cls),
@@ -446,6 +501,7 @@ def main() -> None:
         }
         for app in APPS
     }
+    exceptions = {*EXCLUDED_METHODS, *RENAMED_METHODS, *EXCLUDED_MODEL_MEMBERS}
     description = {
         "classes": classes,
         "enums": enums,
@@ -453,6 +509,7 @@ def main() -> None:
         "clients": methods,
         "excluded_methods": EXCLUDED_METHODS,
         "renamed_methods": RENAMED_METHODS,
+        "unused_exceptions": sorted(exceptions - APPLIED_EXCEPTIONS),
     }
     print(MARKER + json.dumps(description, sort_keys=True, default=str))
 
