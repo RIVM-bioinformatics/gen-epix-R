@@ -64,14 +64,14 @@ read_chromote_access_token_during_login <- function(chromote_session) {
 
 #' Log in to a Gen-EpiX application through an interactive browser session.
 #'
-#' The function opens a Chromote viewer at `login_url` and polls the browser's
-#' OIDC session storage until an access token is available.
+#' Opens a Chromote viewer at `login_url` and polls the browser's OIDC session
+#' storage until an access token is available. Use browser_token_provider().
 #'
 #' @param login_url URL of the Gen-EpiX web application login page.
 #' @param timeout_seconds Maximum time to wait for login completion.
 #' @param poll_interval_seconds Time between browser-session polls.
 #' @return A single access-token string.
-#' @export
+#' @noRd
 login_with_chromote <- function(
     login_url,
     timeout_seconds = 300,
