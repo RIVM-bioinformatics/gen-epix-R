@@ -140,4 +140,33 @@ The primary category.
 }
 }
 
+\section{Methods}{
+
+\describe{
+\item{\code{seqdb_SeqClassification$get_sort_key()}}{
+Return the quality-control sort key for an instance.
+
+The quality result is primary, followed by the optional numeric quality
+result and subsequently score. The qc_result is considered leading as it is
+mandatory, and the qc_score is considered secondary as it is optional and may be
+less reliable.
+}
+\item{\code{qc_result}}{
+Return the manual quality result if provided, otherwise the automated one.
+
+Deliberately not a cached_property: qc_result_human/qc_result_machine are
+mutable after construction (e.g. a manual review added post-creation), and a
+cached value would silently go stale on such mutation, including across
+model_copy(). The computation is trivial, so there is no cost to
+recomputing on every access.
+}
+\item{\code{set_created()}}{
+Record the current UTC time and user as both creation and modification.
+}
+\item{\code{set_modified()}}{
+Record the current UTC time and user as the latest modification.
+}
+}
+}
+
 \keyword{internal}

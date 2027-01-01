@@ -2799,4 +2799,147 @@ The results of uploading the individual measurement relations, if any were provi
 }
 }
 
+\section{Methods}{
+
+\describe{
+\item{\code{add_error()}}{
+Append an ERROR-severity log item and update the status.
+}
+\item{\code{add_info()}}{
+Append an INFO-severity log item.
+}
+\item{\code{add_logs()}}{
+Add log items to the upload result.
+
+If any of the added log items has severity ERROR, the upload status is set to
+FAILED.
+}
+\item{\code{add_warning()}}{
+Append a WARN-severity log item.
+}
+\item{\code{convert_status()}}{
+Replace one status with another across this result and nested results.
+
+Child, parent, and identifier outcomes are updated in place.
+}
+\item{\code{omopdb_PersonUploadResult$get_child_results_field_names()}}{
+Return fields on this result that contain child result lists.
+
+The fields correspond to the associated ParentForUpload child mappings.
+}
+\item{\code{get_error_data_issues()}}{
+Get all data issues that are errors.
+}
+\item{\code{get_errors()}}{
+Get all data issues that are errors.
+}
+\item{\code{get_identifier_upload_results()}}{
+Return the nested upload results for this object's identifiers.
+}
+\item{\code{get_infos()}}{
+Return a list of log items with INFO severity.
+}
+\item{\code{get_status_count()}}{
+Count status occurrences across this result and its nested results.
+
+
+\strong{Args:}
+\cr
+include_self: Whether to include this parent result's status.
+
+
+\strong{Returns:}
+\cr
+A count for every ETL status.
+}
+\item{\code{get_warnings()}}{
+Return a list of log items with WARN severity.
+}
+\item{\code{has_errors()}}{
+Return True if any log item has ERROR severity.
+}
+\item{\code{has_infos()}}{
+Return True if any log item has INFO severity.
+}
+\item{\code{has_log_code()}}{
+Return True if any log item carries the given code.
+}
+\item{\code{has_warnings()}}{
+Return True if any log item has WARN severity.
+}
+\item{\code{is_completed()}}{
+Return True if the completion log code is present.
+}
+\item{\code{is_failed()}}{
+Return True if status is FAILED.
+}
+\item{\code{is_mixed()}}{
+Return True if status is MIXED.
+}
+\item{\code{is_pending()}}{
+Return True if status is PENDING.
+}
+\item{\code{is_success()}}{
+Return True if status is SUCCESS.
+}
+\item{\code{is_unsuccessful()}}{
+Return True if status is FAILED or MIXED.
+
+PENDING is deliberately excluded: a result that hasn't concluded yet
+isn't unsuccessful, it's undetermined. Equivalent to
+``is_failed() or is_mixed()``, the recurring "did this batch/result
+fail at least partially" check duplicated across every consumer
+before this method existed.
+}
+\item{\code{mark_rolled_back()}}{
+Mark the results of objects that were written and then rolled back.
+
+Every CREATED, UPDATED or DELETED result in this result's tree gets an
+error, which makes it FAILED, so that no result claims a change that was
+not stored.
+
+
+\strong{Args:}
+\cr
+include_children: Whether to mark the child results and their
+identifiers too. False when the children were stored in another
+transaction that the rollback did not undo.
+}
+\item{\code{propagate_child_failures()}}{
+Mark this result as failed when nested results have failed.
+
+It includes nested children so that a client
+checking only a given result's own status does not miss a failure
+that was only recorded on a result nested underneath it.
+}
+\item{\code{propagate_identifier_failures()}}{
+Mark this result as failed when an identifier result has failed.
+
+This ensures a client checking only this result's own status does
+not miss a failure that was only recorded on a nested identifier.
+}
+\item{\code{set_completed()}}{
+Write the completion log entry and set status to SUCCESS if still PENDING.
+
+Uses ``== PENDING`` rather than ``!= ERROR`` so that subclasses can call
+their own status-propagation logic before calling super(), without the base
+method overwriting an already-set MIXED or ERROR status.
+}
+\item{\code{set_failed()}}{
+Set status to FAILED.
+}
+\item{\code{set_mixed()}}{
+Set status to MIXED.
+}
+\item{\code{set_success()}}{
+Set status to SUCCESS.
+}
+\item{\code{update_status_with_data_issues()}}{
+Update this result's status and logs from its data issues.
+
+Corresponding log items are added.
+}
+}
+}
+
 \keyword{internal}

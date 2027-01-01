@@ -160,4 +160,36 @@ The AST measurements associated with the sample. If None, this element is not ta
 }
 }
 
+\section{Methods}{
+
+\describe{
+\item{\code{seqdb_SampleForUpload$get_child_order()}}{
+Return the child model classes in foreign-key dependency order.
+
+A child is always ordered after every sibling child it links to, so that
+processing children in this order never touches a foreign key pointing at
+a not-yet-created row. Derived from the children's ``Entity.links`` and
+``CHILD_INTRA_PARENT_LINKS_MAP``, cached on ``CHILD_ORDER``.
+
+
+\strong{Raises:}
+\cr
+ValueError: If ``CHILD_ORDER`` is not a permutation of the child models.
+}
+\item{\code{get_identifiers()}}{
+Get the list of identifiers for upload, or an empty list if none are set.
+}
+\item{\code{get_parent()}}{
+Get the actual model contained in this for-upload model, if set.
+}
+\item{\code{replace_child_id()}}{
+Replace a child model ID and update its linked child references.
+
+This replaces an old ID with a new ID for a child model. Any children that
+linked to this child will have their references updated as well. This can be
+used to replace temporary IDs by actual existing IDs after verification.
+}
+}
+}
+
 \keyword{internal}

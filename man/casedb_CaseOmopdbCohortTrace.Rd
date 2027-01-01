@@ -33,4 +33,22 @@ The ID of the omopdb cohort definition of the cohort, the scope of the trace ent
 }
 }
 
+\section{Methods}{
+
+\describe{
+\item{\code{is_null()}}{
+Return whether this is the placeholder for a case without a cohort trace.
+
+A null link is indicated by NULL_ID as the cohort_id and
+cohort_definition_id.
+}
+\item{\code{set_created()}}{
+Record the current UTC time and user as both creation and modification.
+}
+\item{\code{set_modified()}}{
+Record the current UTC time and user as the latest modification.
+}
+}
+}
+
 \keyword{internal}

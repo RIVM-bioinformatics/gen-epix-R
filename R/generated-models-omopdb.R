@@ -68,6 +68,15 @@
 #' None
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -84,6 +93,10 @@ omopdb_CareSite <- genepix_class(
         `care_site_source_value` = field_spec(t_string, optional = TRUE, max_length = 50L),
         `place_of_service_source_value` = field_spec(t_string, optional = TRUE, max_length = 50L),
         `site_id` = field_spec(t_uuid, optional = TRUE)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -185,6 +198,15 @@ omopdb_CareSite <- genepix_class(
 #' None
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -206,6 +228,10 @@ omopdb_CdmSource <- genepix_class(
         `cdm_version_concept_id` = field_spec(t_uuid, required = TRUE),
         `vocabulary_version` = field_spec(t_string, required = TRUE, max_length = 20L),
         `cdm_source_id` = field_spec(t_uuid, optional = TRUE)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -273,6 +299,15 @@ omopdb_CdmSource <- genepix_class(
 #' User guidance:\\nNot part of OMOP CDM. The casedb case(s) derived from this cohort, as \{case_id: case_type_id\}. Used to trace the cohort forward to casedb; the cases trace back through Case.omopdb_cohort_trace. UUID keys and values are serialized as strings.\\nETL conventions:\\nNone
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -288,6 +323,10 @@ omopdb_Cohort <- genepix_class(
         `cohort_end_date` = field_spec(t_date, required = TRUE),
         `cohort_id` = field_spec(t_uuid, optional = TRUE),
         `casedb_case_trace` = field_spec(t_dict(t_uuid), default = list(factory = "empty"))
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -369,6 +408,15 @@ omopdb_Cohort <- genepix_class(
 #' None
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -385,6 +433,10 @@ omopdb_CohortDefinition <- genepix_class(
         `cohort_definition_syntax` = field_spec(t_string, optional = TRUE),
         `subject_concept_id` = field_spec(t_uuid, required = TRUE),
         `cohort_initiation_date` = field_spec(t_date, optional = TRUE)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -517,6 +569,15 @@ omopdb_CohortDefinition <- genepix_class(
 #' None
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -537,6 +598,10 @@ omopdb_Concept <- genepix_class(
         `valid_start_date` = field_spec(t_date, required = TRUE),
         `valid_end_date` = field_spec(t_date, required = TRUE),
         `invalid_reason` = field_spec(t_string, optional = TRUE, max_length = 1L)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -612,6 +677,15 @@ omopdb_Concept <- genepix_class(
 #' None
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -626,6 +700,10 @@ omopdb_ConceptAncestor <- genepix_class(
         `descendant_concept_id` = field_spec(t_uuid, required = TRUE),
         `min_levels_of_separation` = field_spec(t_integer, required = TRUE),
         `max_levels_of_separation` = field_spec(t_integer, required = TRUE)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -682,6 +760,15 @@ omopdb_ConceptAncestor <- genepix_class(
 #' None
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -695,6 +782,10 @@ omopdb_ConceptClass <- genepix_class(
         `concept_class_str_id` = field_spec(t_string, required = TRUE),
         `concept_class_name` = field_spec(t_string, required = TRUE, max_length = 255L),
         `concept_class_concept_id` = field_spec(t_uuid, required = TRUE)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -766,6 +857,15 @@ omopdb_ConceptClass <- genepix_class(
 #' None
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -782,6 +882,10 @@ omopdb_ConceptRelationship <- genepix_class(
         `valid_start_date` = field_spec(t_date, required = TRUE),
         `valid_end_date` = field_spec(t_date, required = TRUE),
         `invalid_reason` = field_spec(t_string, optional = TRUE, max_length = 1L)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -832,6 +936,15 @@ omopdb_ConceptRelationship <- genepix_class(
 #' None
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -845,6 +958,10 @@ omopdb_ConceptSynonym <- genepix_class(
         `concept_id` = field_spec(t_uuid, required = TRUE),
         `concept_synonym_name` = field_spec(t_string, required = TRUE, max_length = 1000L),
         `language_concept_id` = field_spec(t_uuid, required = TRUE)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -955,6 +1072,15 @@ omopdb_ConceptSynonym <- genepix_class(
 #' None
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -972,6 +1098,10 @@ omopdb_ConditionEra <- genepix_class(
         `condition_era_start_date` = field_spec(t_date, required = TRUE),
         `condition_era_end_date` = field_spec(t_date, required = TRUE),
         `condition_occurrence_count` = field_spec(t_integer, optional = TRUE)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -1130,6 +1260,15 @@ omopdb_ConditionEra <- genepix_class(
 #' None
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -1160,6 +1299,10 @@ omopdb_ConditionOccurrence <- genepix_class(
         `condition_start_iso_interval` = field_spec(t_string, optional = TRUE, max_length = 55L),
         `condition_end_iso_interval` = field_spec(t_string, optional = TRUE, max_length = 55L),
         `provided_by_organization_id` = field_spec(t_uuid, optional = TRUE)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -1227,6 +1370,15 @@ omopdb_ConditionOccurrence <- genepix_class(
 #' The condition occurrence that this identifier is associated with.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -1242,6 +1394,10 @@ omopdb_ConditionOccurrenceIdentifier <- genepix_class(
         `external_id` = field_spec(t_string, required = TRUE, max_length = 255L),
         `internal_id` = field_spec(t_uuid, required = TRUE),
         `condition_occurrence` = field_spec(t_model("omopdb_ConditionOccurrence"), optional = TRUE)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -1426,6 +1582,15 @@ omopdb_ConditionOccurrenceIdentifier <- genepix_class(
 #' None
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -1460,6 +1625,10 @@ omopdb_Cost <- genepix_class(
         `drg_concept_id` = field_spec(t_uuid, optional = TRUE),
         `drg_source_value` = field_spec(t_string, optional = TRUE, max_length = 3L),
         `provided_by_organization_id` = field_spec(t_uuid, optional = TRUE)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -1558,6 +1727,15 @@ omopdb_Cost <- genepix_class(
 #' None
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -1578,6 +1756,10 @@ omopdb_Death <- genepix_class(
         `cause_source_value` = field_spec(t_string, optional = TRUE, max_length = 50L),
         `cause_source_concept_id` = field_spec(t_uuid, optional = TRUE),
         `provided_by_organization_id` = field_spec(t_uuid, optional = TRUE)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -1645,6 +1827,15 @@ omopdb_Death <- genepix_class(
 #' The death that this identifier is associated with.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -1660,6 +1851,10 @@ omopdb_DeathIdentifier <- genepix_class(
         `external_id` = field_spec(t_string, required = TRUE, max_length = 255L),
         `internal_id` = field_spec(t_uuid, required = TRUE),
         `death` = field_spec(t_model("omopdb_Death"), optional = TRUE)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -1837,6 +2032,15 @@ omopdb_DeathIdentifier <- genepix_class(
 #' None
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -1870,6 +2074,10 @@ omopdb_DeviceExposure <- genepix_class(
         `device_exposure_start_iso_interval` = field_spec(t_string, optional = TRUE, max_length = 55L),
         `device_exposure_end_iso_interval` = field_spec(t_string, optional = TRUE, max_length = 55L),
         `provided_by_organization_id` = field_spec(t_uuid, optional = TRUE)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -1937,6 +2145,15 @@ omopdb_DeviceExposure <- genepix_class(
 #' The device exposure that this identifier is associated with.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -1952,6 +2169,10 @@ omopdb_DeviceExposureIdentifier <- genepix_class(
         `external_id` = field_spec(t_string, required = TRUE, max_length = 255L),
         `internal_id` = field_spec(t_uuid, required = TRUE),
         `device_exposure` = field_spec(t_model("omopdb_DeviceExposure"), optional = TRUE)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -2010,6 +2231,15 @@ omopdb_DeviceExposureIdentifier <- genepix_class(
 #' None
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -2023,6 +2253,10 @@ omopdb_Domain <- genepix_class(
         `domain_str_id` = field_spec(t_string, required = TRUE),
         `domain_name` = field_spec(t_string, required = TRUE, max_length = 255L),
         `domain_concept_id` = field_spec(t_uuid, required = TRUE)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -2110,6 +2344,15 @@ omopdb_Domain <- genepix_class(
 #' The date the Person was no longer exposed to the dosage of the specific drug ingredient. An era is ended if there are 31 days or more between dosage records.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -2128,6 +2371,10 @@ omopdb_DoseEra <- genepix_class(
         `dose_value` = field_spec(t_number, required = TRUE),
         `dose_era_start_date` = field_spec(t_date, required = TRUE),
         `dose_era_end_date` = field_spec(t_date, required = TRUE)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -2236,6 +2483,15 @@ omopdb_DoseEra <- genepix_class(
 #' None
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -2256,6 +2512,10 @@ omopdb_DrugEra <- genepix_class(
         `gap_days` = field_spec(t_integer, optional = TRUE),
         `drug_era_start_iso_interval` = field_spec(t_string, optional = TRUE, max_length = 55L),
         `drug_era_end_iso_interval` = field_spec(t_string, optional = TRUE, max_length = 55L)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -2457,6 +2717,15 @@ omopdb_DrugEra <- genepix_class(
 #' None
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -2494,6 +2763,10 @@ omopdb_DrugExposure <- genepix_class(
         `drug_exposure_start_iso_interval` = field_spec(t_string, optional = TRUE, max_length = 55L),
         `drug_exposure_end_iso_interval` = field_spec(t_string, optional = TRUE, max_length = 55L),
         `provided_by_organization_id` = field_spec(t_uuid, optional = TRUE)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -2561,6 +2834,15 @@ omopdb_DrugExposure <- genepix_class(
 #' The drug exposure that this identifier is associated with.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -2576,6 +2858,10 @@ omopdb_DrugExposureIdentifier <- genepix_class(
         `external_id` = field_spec(t_string, required = TRUE, max_length = 255L),
         `internal_id` = field_spec(t_uuid, required = TRUE),
         `drug_exposure` = field_spec(t_model("omopdb_DrugExposure"), optional = TRUE)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -2691,6 +2977,15 @@ omopdb_DrugExposureIdentifier <- genepix_class(
 #' None
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -2713,6 +3008,10 @@ omopdb_DrugStrength <- genepix_class(
         `valid_start_date` = field_spec(t_date, required = TRUE),
         `valid_end_date` = field_spec(t_date, required = TRUE),
         `invalid_reason` = field_spec(t_string, optional = TRUE, max_length = 1L)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -2844,6 +3143,15 @@ omopdb_DrugStrength <- genepix_class(
 #' Given that the Episodes are user-defined it is unlikely that there will be a Source Concept available. If that is the case then set this field to zero.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -2868,6 +3176,10 @@ omopdb_Episode <- genepix_class(
         `episode_type_concept_id` = field_spec(t_uuid, required = TRUE),
         `episode_source_value` = field_spec(t_string, optional = TRUE, max_length = 50L),
         `episode_source_concept_id` = field_spec(t_uuid, optional = TRUE)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -2941,6 +3253,15 @@ omopdb_Episode <- genepix_class(
 #' None
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -2956,6 +3277,10 @@ omopdb_EpisodeEvent <- genepix_class(
         `event_id` = field_spec(t_uuid, required = TRUE),
         `episode_event_field_concept_id` = field_spec(t_uuid, required = TRUE),
         `episode_event_id` = field_spec(t_uuid, optional = TRUE)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -3022,6 +3347,15 @@ omopdb_EpisodeEvent <- genepix_class(
 #' None
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -3037,6 +3371,10 @@ omopdb_FactRelationship <- genepix_class(
         `fact_id_2` = field_spec(t_integer, required = TRUE),
         `relationship_concept_id` = field_spec(t_uuid, required = TRUE),
         `fact_relationship_id` = field_spec(t_uuid, optional = TRUE)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -3155,6 +3493,15 @@ omopdb_FactRelationship <- genepix_class(
 #' List of note identifiers associated with the person.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -3193,6 +3540,10 @@ omopdb_FullPerson <- genepix_class(
         `device_exposure_identifiers` = field_spec(t_list(t_model("omopdb_DeviceExposureIdentifier")), default = list(factory = "empty")),
         `notes` = field_spec(t_list(t_model("omopdb_Note")), default = list(factory = "empty")),
         `note_identifiers` = field_spec(t_list(t_model("omopdb_NoteIdentifier")), default = list(factory = "empty"))
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -3294,6 +3645,15 @@ omopdb_FullPerson <- genepix_class(
 #' Must be between -180 and 180.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -3315,6 +3675,10 @@ omopdb_Location <- genepix_class(
         `country_source_value` = field_spec(t_string, optional = TRUE, max_length = 80L),
         `latitude` = field_spec(t_number, optional = TRUE),
         `longitude` = field_spec(t_number, optional = TRUE)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -3519,6 +3883,15 @@ omopdb_Location <- genepix_class(
 #' None
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -3556,6 +3929,10 @@ omopdb_Measurement <- genepix_class(
         `measurement_iso_interval` = field_spec(t_string, optional = TRUE, max_length = 55L),
         `derived_from_specimen_id` = field_spec(t_uuid, optional = TRUE),
         `provided_by_organization_id` = field_spec(t_uuid, optional = TRUE)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -3773,6 +4150,15 @@ omopdb_Measurement <- genepix_class(
 #' None
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -3811,6 +4197,10 @@ omopdb_MeasurementForUpload <- genepix_class(
         `measurement_iso_interval` = field_spec(t_string, optional = TRUE, max_length = 55L),
         `derived_from_specimen_id` = field_spec(t_uuid, optional = TRUE),
         `provided_by_organization_id` = field_spec(t_uuid, optional = TRUE)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -3878,6 +4268,15 @@ omopdb_MeasurementForUpload <- genepix_class(
 #' The measurement that this identifier is associated with.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -3893,6 +4292,10 @@ omopdb_MeasurementIdentifier <- genepix_class(
         `external_id` = field_spec(t_string, required = TRUE, max_length = 255L),
         `internal_id` = field_spec(t_uuid, required = TRUE),
         `measurement` = field_spec(t_model("omopdb_Measurement"), optional = TRUE)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -3952,6 +4355,15 @@ omopdb_MeasurementIdentifier <- genepix_class(
 #' None
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -3966,6 +4378,10 @@ omopdb_MeasurementRelation <- genepix_class(
         `from_measurement_id` = field_spec(t_uuid, required = TRUE),
         `to_measurement_id` = field_spec(t_uuid, required = TRUE),
         `measurement_relation_concept_id` = field_spec(t_uuid, optional = TRUE)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -4042,6 +4458,15 @@ omopdb_MeasurementRelation <- genepix_class(
 #' None
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -4057,6 +4482,10 @@ omopdb_MeasurementRelationForUpload <- genepix_class(
         `from_measurement_id` = field_spec(t_uuid, required = TRUE),
         `to_measurement_id` = field_spec(t_uuid, required = TRUE),
         `measurement_relation_concept_id` = field_spec(t_uuid, optional = TRUE)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -4124,6 +4553,15 @@ omopdb_MeasurementRelationForUpload <- genepix_class(
 #' The measurement relation that this identifier is associated with.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -4139,6 +4577,10 @@ omopdb_MeasurementRelationIdentifier <- genepix_class(
         `external_id` = field_spec(t_string, required = TRUE, max_length = 255L),
         `internal_id` = field_spec(t_uuid, required = TRUE),
         `measurement_relation` = field_spec(t_model("omopdb_MeasurementRelation"), optional = TRUE)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -4223,6 +4665,15 @@ omopdb_MeasurementRelationIdentifier <- genepix_class(
 #' None
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -4241,6 +4692,10 @@ omopdb_Metadata <- genepix_class(
         `value_as_number` = field_spec(t_number, optional = TRUE),
         `metadata_date` = field_spec(t_date, optional = TRUE),
         `metadata_datetime` = field_spec(t_datetime, optional = TRUE)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -4388,6 +4843,15 @@ omopdb_Metadata <- genepix_class(
 #' None
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -4416,6 +4880,10 @@ omopdb_Note <- genepix_class(
         `note_event_id` = field_spec(t_uuid, optional = TRUE),
         `note_event_field_concept_id` = field_spec(t_uuid, optional = TRUE),
         `provided_by_organization_id` = field_spec(t_uuid, optional = TRUE)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -4483,6 +4951,15 @@ omopdb_Note <- genepix_class(
 #' The note that this identifier is associated with.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -4498,6 +4975,10 @@ omopdb_NoteIdentifier <- genepix_class(
         `external_id` = field_spec(t_string, required = TRUE, max_length = 255L),
         `internal_id` = field_spec(t_uuid, required = TRUE),
         `note` = field_spec(t_model("omopdb_Note"), optional = TRUE)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -4646,6 +5127,15 @@ omopdb_NoteIdentifier <- genepix_class(
 #' None
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -4671,6 +5161,10 @@ omopdb_NoteNlp <- genepix_class(
         `term_temporal` = field_spec(t_string, optional = TRUE, max_length = 50L),
         `term_modifiers` = field_spec(t_string, optional = TRUE, max_length = 2000L),
         `offset` = field_spec(t_string, optional = TRUE, max_length = 50L)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -4738,6 +5232,15 @@ omopdb_NoteNlp <- genepix_class(
 #' The note NLP that this identifier is associated with.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -4753,6 +5256,10 @@ omopdb_NoteNlpIdentifier <- genepix_class(
         `external_id` = field_spec(t_string, required = TRUE, max_length = 255L),
         `internal_id` = field_spec(t_uuid, required = TRUE),
         `note_nlp` = field_spec(t_model("omopdb_NoteNlp"), optional = TRUE)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -4943,6 +5450,15 @@ omopdb_NoteNlpIdentifier <- genepix_class(
 #' None
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -4978,6 +5494,10 @@ omopdb_Observation <- genepix_class(
         `observation_iso_interval` = field_spec(t_string, optional = TRUE, max_length = 55L),
         `value_as_iso_interval` = field_spec(t_string, optional = TRUE, max_length = 55L),
         `provided_by_organization_id` = field_spec(t_uuid, optional = TRUE)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -5181,6 +5701,15 @@ omopdb_Observation <- genepix_class(
 #' None
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -5217,6 +5746,10 @@ omopdb_ObservationForUpload <- genepix_class(
         `observation_iso_interval` = field_spec(t_string, optional = TRUE, max_length = 55L),
         `value_as_iso_interval` = field_spec(t_string, optional = TRUE, max_length = 55L),
         `provided_by_organization_id` = field_spec(t_uuid, optional = TRUE)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -5284,6 +5817,15 @@ omopdb_ObservationForUpload <- genepix_class(
 #' The observation that this identifier is associated with.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -5299,6 +5841,10 @@ omopdb_ObservationIdentifier <- genepix_class(
         `external_id` = field_spec(t_string, required = TRUE, max_length = 255L),
         `internal_id` = field_spec(t_uuid, required = TRUE),
         `observation` = field_spec(t_model("omopdb_Observation"), optional = TRUE)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -5390,6 +5936,15 @@ omopdb_ObservationIdentifier <- genepix_class(
 #' None
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -5409,6 +5964,10 @@ omopdb_ObservationPeriod <- genepix_class(
         `observation_period_start_iso_interval` = field_spec(t_string, optional = TRUE, max_length = 55L),
         `observation_period_end_iso_interval` = field_spec(t_string, optional = TRUE, max_length = 55L),
         `provided_by_organization_id` = field_spec(t_uuid, optional = TRUE)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -5476,6 +6035,15 @@ omopdb_ObservationPeriod <- genepix_class(
 #' The observation period that this identifier is associated with.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -5491,6 +6059,10 @@ omopdb_ObservationPeriodIdentifier <- genepix_class(
         `external_id` = field_spec(t_string, required = TRUE, max_length = 255L),
         `internal_id` = field_spec(t_uuid, required = TRUE),
         `observation_period` = field_spec(t_model("omopdb_ObservationPeriod"), optional = TRUE)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -5644,6 +6216,15 @@ omopdb_ObservationPeriodIdentifier <- genepix_class(
 #' None
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -5673,6 +6254,10 @@ omopdb_PayerPlanPeriod <- genepix_class(
         `stop_reason_source_value` = field_spec(t_string, optional = TRUE, max_length = 50L),
         `stop_reason_source_concept_id` = field_spec(t_uuid, optional = TRUE),
         `provided_by_organization_id` = field_spec(t_uuid, optional = TRUE)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -5838,6 +6423,15 @@ omopdb_PayerPlanPeriod <- genepix_class(
 #' None
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -5869,6 +6463,10 @@ omopdb_Person <- genepix_class(
         `ethnicity_source_concept_id` = field_spec(t_uuid, optional = TRUE),
         `person_type_concept_id` = field_spec(t_uuid, required = TRUE),
         `provided_by_organization_id` = field_spec(t_uuid, optional = TRUE)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -6303,6 +6901,90 @@ omopdb_Person <- genepix_class(
 #' The persons intended for upload.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{get_all_children_for_upload()}}{
+#' Return all uploaded children of one model class across the batch.
+#'
+#'
+#' \strong{Args:}
+#' \cr
+#' child_model_class: The domain child model class to collect.
+#'
+#'
+#' \strong{Returns:}
+#' \cr
+#' The child upload payloads for the requested model class.
+#' }
+#' \item{\code{get_n_parents()}}{
+#' Get the number of parent objects in this batch.
+#' }
+#' \item{\code{omopdb_PersonBatchForUpload$get_parent_class()}}{
+#' Get the ParentForUpload class corresponding to this batch class.
+#' }
+#' \item{\code{get_parents_for_upload()}}{
+#' Get the list of objects to be uploaded in this batch.
+#' }
+#' \item{\code{has_measurements}}{
+#' Indicates whether there are any measurements in the person set.
+#' }
+#' \item{\code{has_observations}}{
+#' Indicates whether there are any observations in the person set.
+#' }
+#' \item{\code{has_specimens}}{
+#' Indicates whether there are any specimens in the person set.
+#' }
+#' \item{\code{measurement_distribution()}}{
+#' Distribution of measurement counts per person (measurement_count: number_of_persons).
+#' }
+#' \item{\code{omopdb_PersonBatchForUpload$merge()}}{
+#' Merge several batches of this type into one, concatenating parents.
+#'
+#' A classmethod rather than an instance method: merging N batches is a
+#' symmetric operation, and an instance method (a.merge(b)) would bias
+#' id/created_at toward the receiver. id/created_at default to fresh
+#' values, since a merge produces a genuinely different unit of work and
+#' propagating a source id would give two distinct batches the same id.
+#' The merged batch is fully re-validated (duplicate parent/child ids and
+#' cross-parent links are exactly the violations a merge can manufacture).
+#' }
+#' \item{\code{observation_distribution()}}{
+#' Distribution of observation counts per person (observation_count: number_of_persons).
+#' }
+#' \item{\code{specimen_distribution()}}{
+#' Distribution of specimen counts per person (specimen_count: number_of_persons).
+#' }
+#' \item{\code{subset()}}{
+#' Return a new batch keeping only the parents matching predicate.
+#'
+#' Whole-parent granularity: a parent is kept with all its children or not
+#' at all, since splitting one parent across batches would break the
+#' batch's child-id and intra-parent-link validators.
+#' }
+#' \item{\code{subset_by_index()}}{
+#' Return a new batch keeping only the parents at the given indices.
+#' }
+#' \item{\code{total_measurements()}}{
+#' Total number of measurements across all persons.
+#' }
+#' \item{\code{total_observations()}}{
+#' Total number of observations across all persons.
+#' }
+#' \item{\code{total_persons()}}{
+#' Total number of persons in the batch.
+#' }
+#' \item{\code{total_specimens()}}{
+#' Total number of specimens across all persons.
+#' }
+#' \item{\code{upload_summary()}}{
+#' Comprehensive statistics about the uploaded batch.
+#'
+#'
+#' \strong{Returns:}
+#' \cr
+#' Dictionary with 'totals' (str keys) and 'distributions' (int keys) sections.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -6312,7 +6994,32 @@ omopdb_PersonBatchForUpload <- genepix_class(
         `id` = field_spec(t_uuid, default = list(factory = "uuid")),
         `created_at` = field_spec(t_datetime, default = list(factory = "now")),
         `persons` = field_spec(t_list(t_model("omopdb_PersonForUpload")), required = TRUE)
-    )
+    ),
+    methods = list(
+        get_all_children_for_upload = BaseBatchForUpload_methods$get_all_children_for_upload,
+        get_n_parents = BaseBatchForUpload_methods$get_n_parents,
+        get_parents_for_upload = BaseBatchForUpload_methods$get_parents_for_upload,
+        measurement_distribution = PersonBatchForUpload_methods$measurement_distribution,
+        observation_distribution = PersonBatchForUpload_methods$observation_distribution,
+        specimen_distribution = PersonBatchForUpload_methods$specimen_distribution,
+        subset = BaseBatchForUpload_methods$subset,
+        subset_by_index = BaseBatchForUpload_methods$subset_by_index,
+        total_measurements = PersonBatchForUpload_methods$total_measurements,
+        total_observations = PersonBatchForUpload_methods$total_observations,
+        total_persons = PersonBatchForUpload_methods$total_persons,
+        total_specimens = PersonBatchForUpload_methods$total_specimens,
+        upload_summary = PersonBatchForUpload_methods$upload_summary
+    ),
+    class_methods = list(
+        get_parent_class = BaseBatchForUpload_class_methods$get_parent_class,
+        merge = BaseBatchForUpload_class_methods$merge
+    ),
+    active = list(
+        has_measurements = PersonBatchForUpload_active$has_measurements,
+        has_observations = PersonBatchForUpload_active$has_observations,
+        has_specimens = PersonBatchForUpload_active$has_specimens
+    ),
+    constants = list(PARENTS_FOR_UPLOAD_FIELD_NAME = "persons", PARENT_FOR_UPLOAD_CLASS = "omopdb_PersonForUpload")
 )
 
 #' @noMd
@@ -8195,6 +8902,109 @@ omopdb_PersonBatchForUpload <- genepix_class(
 #' The results of uploading the individual persons, in the same order as provided.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{add_error()}}{
+#' Append an ERROR-severity log item and update the status.
+#' }
+#' \item{\code{add_info()}}{
+#' Append an INFO-severity log item.
+#' }
+#' \item{\code{add_logs()}}{
+#' Add log items to the upload result.
+#'
+#' If any of the added log items has severity ERROR, the upload status is set to
+#' FAILED.
+#' }
+#' \item{\code{add_warning()}}{
+#' Append a WARN-severity log item.
+#' }
+#' \item{\code{get_errors()}}{
+#' Return a list of log items with ERROR severity.
+#' }
+#' \item{\code{get_identifier_upload_results()}}{
+#' Get the upload results for the identifiers associated with the model, if any.
+#' }
+#' \item{\code{get_infos()}}{
+#' Return a list of log items with INFO severity.
+#' }
+#' \item{\code{get_parent_results()}}{
+#' Get the list of parent upload results in this batch upload result.
+#' }
+#' \item{\code{get_status_count()}}{
+#' Count statuses across this batch result and its parent results.
+#'
+#'
+#' \strong{Args:}
+#' \cr
+#' include_self: Whether to include this batch result's status.
+#'
+#'
+#' \strong{Returns:}
+#' \cr
+#' A count for every ETL status.
+#' }
+#' \item{\code{get_warnings()}}{
+#' Return a list of log items with WARN severity.
+#' }
+#' \item{\code{has_errors()}}{
+#' Return True if any log item has ERROR severity.
+#' }
+#' \item{\code{has_infos()}}{
+#' Return True if any log item has INFO severity.
+#' }
+#' \item{\code{has_log_code()}}{
+#' Return True if any log item carries the given code.
+#' }
+#' \item{\code{has_warnings()}}{
+#' Return True if any log item has WARN severity.
+#' }
+#' \item{\code{is_completed()}}{
+#' Return True if the completion log code is present.
+#' }
+#' \item{\code{is_failed()}}{
+#' Return True if status is FAILED.
+#' }
+#' \item{\code{is_mixed()}}{
+#' Return True if status is MIXED.
+#' }
+#' \item{\code{is_pending()}}{
+#' Return True if status is PENDING.
+#' }
+#' \item{\code{is_success()}}{
+#' Return True if status is SUCCESS.
+#' }
+#' \item{\code{is_unsuccessful()}}{
+#' Return True if status is FAILED or MIXED.
+#'
+#' PENDING is deliberately excluded: a result that hasn't concluded yet
+#' isn't unsuccessful, it's undetermined. Equivalent to
+#' ``is_failed() or is_mixed()``, the recurring "did this batch/result
+#' fail at least partially" check duplicated across every consumer
+#' before this method existed.
+#' }
+#' \item{\code{resolve_status()}}{
+#' Set this batch result's status based on the aggregate of its children.
+#'
+#' Only has effect when status is still PENDING.
+#' }
+#' \item{\code{set_completed()}}{
+#' Write the completion log entry and set status to SUCCESS if still PENDING.
+#'
+#' Uses ``== PENDING`` rather than ``!= ERROR`` so that subclasses can call
+#' their own status-propagation logic before calling super(), without the base
+#' method overwriting an already-set MIXED or ERROR status.
+#' }
+#' \item{\code{set_failed()}}{
+#' Set status to FAILED.
+#' }
+#' \item{\code{set_mixed()}}{
+#' Set status to MIXED.
+#' }
+#' \item{\code{set_success()}}{
+#' Set status to SUCCESS.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -8210,7 +9020,35 @@ omopdb_PersonBatchUploadResult <- genepix_class(
         `batch_id` = field_spec(t_uuid, default = list(factory = "uuid")),
         `result_type` = field_spec(t_string, default = ""),
         `persons` = field_spec(t_list(t_model("omopdb_PersonUploadResult")), required = TRUE)
-    )
+    ),
+    methods = list(
+        add_error = Result_methods$add_error,
+        add_info = ResultStatusMixin_methods$add_info,
+        add_logs = Result_methods$add_logs,
+        add_warning = Result_methods$add_warning,
+        get_errors = Result_methods$get_errors,
+        get_identifier_upload_results = UploadResult_methods$get_identifier_upload_results,
+        get_infos = Result_methods$get_infos,
+        get_parent_results = BaseBatchUploadResult_methods$get_parent_results,
+        get_status_count = BaseBatchUploadResult_methods$get_status_count,
+        get_warnings = Result_methods$get_warnings,
+        has_errors = Result_methods$has_errors,
+        has_infos = Result_methods$has_infos,
+        has_log_code = ResultStatusMixin_methods$has_log_code,
+        has_warnings = Result_methods$has_warnings,
+        is_completed = ResultStatusMixin_methods$is_completed,
+        is_failed = ResultStatusMixin_methods$is_failed,
+        is_mixed = ResultStatusMixin_methods$is_mixed,
+        is_pending = ResultStatusMixin_methods$is_pending,
+        is_success = ResultStatusMixin_methods$is_success,
+        is_unsuccessful = ResultStatusMixin_methods$is_unsuccessful,
+        resolve_status = BaseBatchUploadResult_methods$resolve_status,
+        set_completed = ResultStatusMixin_methods$set_completed,
+        set_failed = ResultStatusMixin_methods$set_failed,
+        set_mixed = ResultStatusMixin_methods$set_mixed,
+        set_success = ResultStatusMixin_methods$set_success
+    ),
+    constants = list(BATCH_FOR_UPLOAD_CLASS = "omopdb_PersonBatchForUpload", COMPLETED_CODE = "a5b6c7d8", COMPLETED_MESSAGE = "Load completed.")
 )
 
 #' @noMd
@@ -8728,6 +9566,35 @@ omopdb_PersonDataIssue <- genepix_class(
 #' The measurement relations. If None, this element is not taken into consideration during the upload.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{omopdb_PersonForUpload$get_child_order()}}{
+#' Return the child model classes in foreign-key dependency order.
+#'
+#' A child is always ordered after every sibling child it links to, so that
+#' processing children in this order never touches a foreign key pointing at
+#' a not-yet-created row. Derived from the children's ``Entity.links`` and
+#' ``CHILD_INTRA_PARENT_LINKS_MAP``, cached on ``CHILD_ORDER``.
+#'
+#'
+#' \strong{Raises:}
+#' \cr
+#' ValueError: If ``CHILD_ORDER`` is not a permutation of the child models.
+#' }
+#' \item{\code{get_identifiers()}}{
+#' Get the list of identifiers for upload, or an empty list if none are set.
+#' }
+#' \item{\code{get_parent()}}{
+#' Get the actual model contained in this for-upload model, if set.
+#' }
+#' \item{\code{replace_child_id()}}{
+#' Replace a child model ID and update its linked child references.
+#'
+#' This replaces an old ID with a new ID for a child model. Any children that
+#' linked to this child will have their references updated as well. This can be
+#' used to replace temporary IDs by actual existing IDs after verification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -8741,7 +9608,16 @@ omopdb_PersonForUpload <- genepix_class(
         `observations` = field_spec(t_list(t_model("omopdb_ObservationForUpload")), optional = TRUE),
         `measurements` = field_spec(t_list(t_model("omopdb_MeasurementForUpload")), optional = TRUE),
         `measurement_relations` = field_spec(t_list(t_model("omopdb_MeasurementRelationForUpload")), optional = TRUE)
-    )
+    ),
+    class_methods = list(
+        get_child_order = ParentForUpload_class_methods$get_child_order
+    ),
+    methods = list(
+        get_identifiers = ParentForUpload_methods$get_identifiers,
+        get_parent = ParentForUpload_methods$get_parent,
+        replace_child_id = ParentForUpload_methods$replace_child_id
+    ),
+    constants = list(CHILDREN_FIELD_NAME_MAP = list(omopdb_Measurement = "measurements", omopdb_MeasurementRelation = "measurement_relations", omopdb_Observation = "observations", omopdb_Specimen = "specimens"), CHILD_FIELD_NAMES = c("specimens", "observations", "measurements", "measurement_relations"), CHILD_FOR_UPLOAD_CLASS_MAP = list(omopdb_Measurement = "omopdb_MeasurementForUpload", omopdb_MeasurementRelation = "omopdb_MeasurementRelationForUpload", omopdb_Observation = "omopdb_ObservationForUpload", omopdb_Specimen = "omopdb_SpecimenForUpload"), CHILD_ID_FIELD_MAP = list(omopdb_MeasurementForUpload = "measurement_id", omopdb_MeasurementRelationForUpload = "measurement_relation_id", omopdb_ObservationForUpload = "observation_id", omopdb_SpecimenForUpload = "specimen_id"), CHILD_INTRA_PARENT_LINKS_MAP = list(), CHILD_ORDER = c("omopdb_Specimen", "omopdb_Observation", "omopdb_Measurement", "omopdb_MeasurementRelation"), PARENT_FIELD_NAME = "person")
 )
 
 #' @noMd
@@ -8808,6 +9684,15 @@ omopdb_PersonForUpload <- genepix_class(
 #' The person that this identifier is associated with.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -8823,6 +9708,10 @@ omopdb_PersonIdentifier <- genepix_class(
         `external_id` = field_spec(t_string, required = TRUE, max_length = 255L),
         `internal_id` = field_spec(t_uuid, required = TRUE),
         `person` = field_spec(t_model("omopdb_Person"), optional = TRUE)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -8869,6 +9758,15 @@ omopdb_PersonIdentifier <- genepix_class(
 #' The upper bound of the last modified datetime range to filter by. Exclusive. Not applied if not provided.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -8882,6 +9780,10 @@ omopdb_PersonQuery <- genepix_class(
         `label` = field_spec(t_string, optional = TRUE),
         `modified_since` = field_spec(t_datetime, optional = TRUE),
         `modified_until` = field_spec(t_datetime, optional = TRUE)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -8922,6 +9824,15 @@ omopdb_PersonQuery <- genepix_class(
 #' Whether the number of results was limited.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -8935,6 +9846,10 @@ omopdb_PersonQueryResult <- genepix_class(
         `person_query` = field_spec(t_model("omopdb_PersonQuery"), required = TRUE),
         `person_ids` = field_spec(t_list(t_uuid), required = TRUE),
         `is_max_results_exceeded` = field_spec(t_logical, required = TRUE)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -11733,6 +12648,146 @@ omopdb_PersonQueryResult <- genepix_class(
 #' The results of uploading the individual measurement relations, if any were provided, in the same order as provided.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{add_error()}}{
+#' Append an ERROR-severity log item and update the status.
+#' }
+#' \item{\code{add_info()}}{
+#' Append an INFO-severity log item.
+#' }
+#' \item{\code{add_logs()}}{
+#' Add log items to the upload result.
+#'
+#' If any of the added log items has severity ERROR, the upload status is set to
+#' FAILED.
+#' }
+#' \item{\code{add_warning()}}{
+#' Append a WARN-severity log item.
+#' }
+#' \item{\code{convert_status()}}{
+#' Replace one status with another across this result and nested results.
+#'
+#' Child, parent, and identifier outcomes are updated in place.
+#' }
+#' \item{\code{omopdb_PersonUploadResult$get_child_results_field_names()}}{
+#' Return fields on this result that contain child result lists.
+#'
+#' The fields correspond to the associated ParentForUpload child mappings.
+#' }
+#' \item{\code{get_error_data_issues()}}{
+#' Get all data issues that are errors.
+#' }
+#' \item{\code{get_errors()}}{
+#' Get all data issues that are errors.
+#' }
+#' \item{\code{get_identifier_upload_results()}}{
+#' Return the nested upload results for this object's identifiers.
+#' }
+#' \item{\code{get_infos()}}{
+#' Return a list of log items with INFO severity.
+#' }
+#' \item{\code{get_status_count()}}{
+#' Count status occurrences across this result and its nested results.
+#'
+#'
+#' \strong{Args:}
+#' \cr
+#' include_self: Whether to include this parent result's status.
+#'
+#'
+#' \strong{Returns:}
+#' \cr
+#' A count for every ETL status.
+#' }
+#' \item{\code{get_warnings()}}{
+#' Return a list of log items with WARN severity.
+#' }
+#' \item{\code{has_errors()}}{
+#' Return True if any log item has ERROR severity.
+#' }
+#' \item{\code{has_infos()}}{
+#' Return True if any log item has INFO severity.
+#' }
+#' \item{\code{has_log_code()}}{
+#' Return True if any log item carries the given code.
+#' }
+#' \item{\code{has_warnings()}}{
+#' Return True if any log item has WARN severity.
+#' }
+#' \item{\code{is_completed()}}{
+#' Return True if the completion log code is present.
+#' }
+#' \item{\code{is_failed()}}{
+#' Return True if status is FAILED.
+#' }
+#' \item{\code{is_mixed()}}{
+#' Return True if status is MIXED.
+#' }
+#' \item{\code{is_pending()}}{
+#' Return True if status is PENDING.
+#' }
+#' \item{\code{is_success()}}{
+#' Return True if status is SUCCESS.
+#' }
+#' \item{\code{is_unsuccessful()}}{
+#' Return True if status is FAILED or MIXED.
+#'
+#' PENDING is deliberately excluded: a result that hasn't concluded yet
+#' isn't unsuccessful, it's undetermined. Equivalent to
+#' ``is_failed() or is_mixed()``, the recurring "did this batch/result
+#' fail at least partially" check duplicated across every consumer
+#' before this method existed.
+#' }
+#' \item{\code{mark_rolled_back()}}{
+#' Mark the results of objects that were written and then rolled back.
+#'
+#' Every CREATED, UPDATED or DELETED result in this result's tree gets an
+#' error, which makes it FAILED, so that no result claims a change that was
+#' not stored.
+#'
+#'
+#' \strong{Args:}
+#' \cr
+#' include_children: Whether to mark the child results and their
+#' identifiers too. False when the children were stored in another
+#' transaction that the rollback did not undo.
+#' }
+#' \item{\code{propagate_child_failures()}}{
+#' Mark this result as failed when nested results have failed.
+#'
+#' It includes nested children so that a client
+#' checking only a given result's own status does not miss a failure
+#' that was only recorded on a result nested underneath it.
+#' }
+#' \item{\code{propagate_identifier_failures()}}{
+#' Mark this result as failed when an identifier result has failed.
+#'
+#' This ensures a client checking only this result's own status does
+#' not miss a failure that was only recorded on a nested identifier.
+#' }
+#' \item{\code{set_completed()}}{
+#' Write the completion log entry and set status to SUCCESS if still PENDING.
+#'
+#' Uses ``== PENDING`` rather than ``!= ERROR`` so that subclasses can call
+#' their own status-propagation logic before calling super(), without the base
+#' method overwriting an already-set MIXED or ERROR status.
+#' }
+#' \item{\code{set_failed()}}{
+#' Set status to FAILED.
+#' }
+#' \item{\code{set_mixed()}}{
+#' Set status to MIXED.
+#' }
+#' \item{\code{set_success()}}{
+#' Set status to SUCCESS.
+#' }
+#' \item{\code{update_status_with_data_issues()}}{
+#' Update this result's status and logs from its data issues.
+#'
+#' Corresponding log items are added.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -11751,7 +12806,42 @@ omopdb_PersonUploadResult <- genepix_class(
         `observations` = field_spec(t_list(t_model("commondb_UploadResultWithIdentifiers")), optional = TRUE),
         `measurements` = field_spec(t_list(t_model("commondb_UploadResultWithIdentifiers")), optional = TRUE),
         `measurement_relations` = field_spec(t_list(t_model("commondb_UploadResultWithIdentifiers")), optional = TRUE)
-    )
+    ),
+    methods = list(
+        add_error = Result_methods$add_error,
+        add_info = ResultStatusMixin_methods$add_info,
+        add_logs = Result_methods$add_logs,
+        add_warning = Result_methods$add_warning,
+        convert_status = ParentUploadResult_methods$convert_status,
+        get_error_data_issues = ParentUploadResult_methods$get_error_data_issues,
+        get_errors = PersonUploadResult_methods$get_errors,
+        get_identifier_upload_results = UploadResultWithIdentifiers_methods$get_identifier_upload_results,
+        get_infos = Result_methods$get_infos,
+        get_status_count = ParentUploadResult_methods$get_status_count,
+        get_warnings = Result_methods$get_warnings,
+        has_errors = Result_methods$has_errors,
+        has_infos = Result_methods$has_infos,
+        has_log_code = ResultStatusMixin_methods$has_log_code,
+        has_warnings = Result_methods$has_warnings,
+        is_completed = ResultStatusMixin_methods$is_completed,
+        is_failed = ResultStatusMixin_methods$is_failed,
+        is_mixed = ResultStatusMixin_methods$is_mixed,
+        is_pending = ResultStatusMixin_methods$is_pending,
+        is_success = ResultStatusMixin_methods$is_success,
+        is_unsuccessful = ResultStatusMixin_methods$is_unsuccessful,
+        mark_rolled_back = ParentUploadResult_methods$mark_rolled_back,
+        propagate_child_failures = ParentUploadResult_methods$propagate_child_failures,
+        propagate_identifier_failures = UploadResultWithIdentifiers_methods$propagate_identifier_failures,
+        set_completed = ResultStatusMixin_methods$set_completed,
+        set_failed = ResultStatusMixin_methods$set_failed,
+        set_mixed = ResultStatusMixin_methods$set_mixed,
+        set_success = ResultStatusMixin_methods$set_success,
+        update_status_with_data_issues = ParentUploadResult_methods$update_status_with_data_issues
+    ),
+    class_methods = list(
+        get_child_results_field_names = ParentUploadResult_class_methods$get_child_results_field_names
+    ),
+    constants = list(COMPLETED_CODE = "a5b6c7d8", COMPLETED_MESSAGE = "Load completed.", PARENT_FOR_UPLOAD_CLASS = "omopdb_PersonForUpload")
 )
 
 #' @noMd
@@ -11903,6 +12993,15 @@ omopdb_PersonUploadResult <- genepix_class(
 #' None
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -11932,6 +13031,10 @@ omopdb_ProcedureOccurrence <- genepix_class(
         `modifier_source_value` = field_spec(t_string, optional = TRUE, max_length = 50L),
         `procedure_iso_interval` = field_spec(t_string, optional = TRUE, max_length = 55L),
         `provided_by_organization_id` = field_spec(t_uuid, optional = TRUE)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -11999,6 +13102,15 @@ omopdb_ProcedureOccurrence <- genepix_class(
 #' The procedure occurrence that this identifier is associated with.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -12014,6 +13126,10 @@ omopdb_ProcedureOccurrenceIdentifier <- genepix_class(
         `external_id` = field_spec(t_string, required = TRUE, max_length = 255L),
         `internal_id` = field_spec(t_uuid, required = TRUE),
         `procedure_occurrence` = field_spec(t_model("omopdb_ProcedureOccurrence"), optional = TRUE)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -12122,6 +13238,15 @@ omopdb_ProcedureOccurrenceIdentifier <- genepix_class(
 #' If the source data codes provider gender in an OMOP supported vocabulary store the concept_id here.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -12144,6 +13269,10 @@ omopdb_Provider <- genepix_class(
         `specialty_source_concept_id` = field_spec(t_uuid, optional = TRUE),
         `gender_source_value` = field_spec(t_string, optional = TRUE, max_length = 50L),
         `gender_source_concept_id` = field_spec(t_uuid, optional = TRUE)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -12235,6 +13364,15 @@ omopdb_Provider <- genepix_class(
 #' None
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -12252,6 +13390,10 @@ omopdb_Relationship <- genepix_class(
         `reverse_relationship_id` = field_spec(t_uuid, required = TRUE),
         `reverse_relationship_str_id` = field_spec(t_string, required = TRUE),
         `relationship_concept_id` = field_spec(t_uuid, required = TRUE)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -12371,6 +13513,15 @@ omopdb_Relationship <- genepix_class(
 #' None
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -12390,6 +13541,10 @@ omopdb_SourceToConceptMap <- genepix_class(
         `valid_start_date` = field_spec(t_date, required = TRUE),
         `valid_end_date` = field_spec(t_date, required = TRUE),
         `invalid_reason` = field_spec(t_string, optional = TRUE, max_length = 1L)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -12553,6 +13708,15 @@ omopdb_SourceToConceptMap <- genepix_class(
 #' User guidance:\\nNot part of OMOP CDM. The seqdb sample(s) that are the same physical sample as this specimen, as \{sample_id: NULL_ID\}. Used to trace the specimen forward to seqdb; the samples trace back through Sample.omopdb_specimen_trace. The value is reserved for a scope and is currently NULL_ID (all zeros), meaning no scope. UUID keys and values are serialized as strings.\\nETL conventions:\\nNone
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -12584,6 +13748,10 @@ omopdb_Specimen <- genepix_class(
         `derived_from_specimen_concept_id` = field_spec(t_uuid, optional = TRUE),
         `provided_by_organization_id` = field_spec(t_uuid, optional = TRUE),
         `seqdb_sample_trace` = field_spec(t_dict(t_uuid), default = list(factory = "empty"))
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -12760,6 +13928,15 @@ omopdb_Specimen <- genepix_class(
 #' User guidance:\\nNot part of OMOP CDM. The seqdb sample(s) that are the same physical sample as this specimen, as \{sample_id: NULL_ID\}. Used to trace the specimen forward to seqdb; the samples trace back through Sample.omopdb_specimen_trace. The value is reserved for a scope and is currently NULL_ID (all zeros), meaning no scope. UUID keys and values are serialized as strings.\\nETL conventions:\\nNone
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -12792,6 +13969,10 @@ omopdb_SpecimenForUpload <- genepix_class(
         `derived_from_specimen_concept_id` = field_spec(t_uuid, optional = TRUE),
         `provided_by_organization_id` = field_spec(t_uuid, optional = TRUE),
         `seqdb_sample_trace` = field_spec(t_dict(t_uuid), default = list(factory = "empty"))
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -12859,6 +14040,15 @@ omopdb_SpecimenForUpload <- genepix_class(
 #' The specimen that this identifier is associated with.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -12874,6 +14064,10 @@ omopdb_SpecimenIdentifier <- genepix_class(
         `external_id` = field_spec(t_string, required = TRUE, max_length = 255L),
         `internal_id` = field_spec(t_uuid, required = TRUE),
         `specimen` = field_spec(t_model("omopdb_Specimen"), optional = TRUE)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -12908,6 +14102,15 @@ omopdb_SpecimenIdentifier <- genepix_class(
 #' Map from cohort_id to the specimen_ids of the person in that cohort.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -12919,6 +14122,10 @@ omopdb_SpecimenIdsByCohortResult <- genepix_class(
         `modified_by` = field_spec(t_uuid, optional = TRUE),
         `id` = field_spec(t_uuid, optional = TRUE),
         `specimen_ids_by_cohort_id` = field_spec(t_dict(t_list(t_uuid)), required = TRUE)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -13094,6 +14301,15 @@ omopdb_SpecimenIdsByCohortResult <- genepix_class(
 #' None
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -13125,6 +14341,10 @@ omopdb_VisitDetail <- genepix_class(
         `parent_visit_detail_id` = field_spec(t_uuid, optional = TRUE),
         `visit_occurrence_id` = field_spec(t_uuid, required = TRUE),
         `provided_by_organization_id` = field_spec(t_uuid, optional = TRUE)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -13192,6 +14412,15 @@ omopdb_VisitDetail <- genepix_class(
 #' The visit detail that this identifier is associated with.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -13207,6 +14436,10 @@ omopdb_VisitDetailIdentifier <- genepix_class(
         `external_id` = field_spec(t_string, required = TRUE, max_length = 255L),
         `internal_id` = field_spec(t_uuid, required = TRUE),
         `visit_detail` = field_spec(t_model("omopdb_VisitDetail"), optional = TRUE)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -13371,6 +14604,15 @@ omopdb_VisitDetailIdentifier <- genepix_class(
 #' None
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -13400,6 +14642,10 @@ omopdb_VisitOccurrence <- genepix_class(
         `discharged_to_source_value` = field_spec(t_string, optional = TRUE, max_length = 50L),
         `preceding_visit_occurrence_id` = field_spec(t_uuid, optional = TRUE),
         `provided_by_organization_id` = field_spec(t_uuid, optional = TRUE)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -13467,6 +14713,15 @@ omopdb_VisitOccurrence <- genepix_class(
 #' The visit occurrence that this identifier is associated with.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -13482,6 +14737,10 @@ omopdb_VisitOccurrenceIdentifier <- genepix_class(
         `external_id` = field_spec(t_string, required = TRUE, max_length = 255L),
         `internal_id` = field_spec(t_uuid, required = TRUE),
         `visit_occurrence` = field_spec(t_model("omopdb_VisitOccurrence"), optional = TRUE)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -13553,6 +14812,15 @@ omopdb_VisitOccurrenceIdentifier <- genepix_class(
 #' None
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -13568,5 +14836,9 @@ omopdb_Vocabulary <- genepix_class(
         `vocabulary_reference` = field_spec(t_string, optional = TRUE, max_length = 255L),
         `vocabulary_version` = field_spec(t_string, optional = TRUE, max_length = 255L),
         `vocabulary_concept_id` = field_spec(t_uuid, required = TRUE)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )

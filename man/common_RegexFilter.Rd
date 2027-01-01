@@ -28,4 +28,97 @@ The regular expression to match.
 }
 }
 
+\section{Methods}{
+
+\describe{
+\item{\code{filter_column()}}{
+Yield column values that match the filter.
+}
+\item{\code{filter_rows()}}{
+Yield rows that match the filter.
+}
+\item{\code{get_key()}}{
+Return the key configured for row matching.
+}
+\item{\code{is_composite}}{
+Return whether this filter combines multiple child filters.
+}
+\item{\code{match_column()}}{
+Check if each value in a column matches the filter.
+
+
+\strong{Args:}
+\cr
+values (Iterable[Any | None]): The values in the column.
+\cr
+na_values (set[Any] | None, optional): Set of values to be considered as NA values. Defaults to None.
+\cr
+map_fn (Callable[[Any], Any] | None, optional): Function to be applied to each value before matching. Defaults to None.
+
+
+\strong{Yields:}
+\cr
+bool: True if the value matches the filter, False otherwise.
+}
+\item{\code{match_row()}}{
+Check if a row matches the filter.
+
+
+\strong{Args:}
+\cr
+row (dict[Hashable, Any | None]): The row to be checked.
+\cr
+na_values (set[Any] | None, optional): Set of values to be considered as NA values. Defaults to None.
+\cr
+map_fn (Callable[[Any], Any] | None, optional): Function to be applied to each value before matching. Defaults to None.
+\cr
+is_model (bool, optional): Whether each row is a model instance. Defaults to False.
+
+
+\strong{Returns:}
+\cr
+bool: True if the row matches the filter, False otherwise.
+}
+\item{\code{match_rows()}}{
+Check if each row in a collection of rows matches the filter.
+
+
+\strong{Args:}
+\cr
+rows (Iterable[dict[Hashable, Any | None]]): The collection of rows.
+\cr
+na_values (set[Any] | None, optional): Set of values to be considered as NA values. Defaults to None.
+\cr
+map_fn (Callable[[Any], Any] | None, optional): Function to be applied to each value before matching. Defaults to None.
+\cr
+is_model (bool, optional): Whether each row is a model instance. Defaults to False.
+
+
+\strong{Yields:}
+\cr
+bool: True if the row matches the filter, False otherwise.
+}
+\item{\code{match_value()}}{
+Check if a value matches the filter.
+
+
+\strong{Args:}
+\cr
+value (Any | None): The value to be checked.
+\cr
+na_values (set[Any] | None, optional): Set of values to be considered as NA values. Defaults to None.
+\cr
+map_fn (Callable[[Any], Any] | None, optional): Function to be applied to the value before matching. Defaults to None.
+
+
+\strong{Returns:}
+\cr
+bool: True if the value matches the filter, False otherwise.
+}
+\item{\code{set_key()}}{
+Set the row key directly or transform the existing key.
+}
+}
+}
+
 \keyword{internal}

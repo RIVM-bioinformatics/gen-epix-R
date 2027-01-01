@@ -32,4 +32,149 @@ The boolean operator for the composite filter.
 }
 }
 
+\section{Methods}{
+
+\describe{
+\item{\code{filter_column()}}{
+Yield column values that match the filter.
+}
+\item{\code{filter_rows()}}{
+Yield rows that satisfy the composite filter.
+
+
+\strong{Args:}
+\cr
+rows: Rows to filter.
+\cr
+na_values: Values treated as unavailable.
+\cr
+map_fn: A shared, per-key, or per-filter value mapping.
+\cr
+is_model: Whether rows are model instances.
+
+
+\strong{Yields:}
+\cr
+Rows that satisfy the configured composition.
+
+
+\strong{Returns:}
+\cr
+An iterator over matching rows.
+
+
+\strong{Raises:}
+\cr
+ValueError: If a child filter lacks a row key or mappings are invalid.
+}
+\item{\code{get_depth()}}{
+Return the maximum number of nested composite filters.
+
+The root composite has depth one. Leaf filters do not add to the depth.
+}
+\item{\code{get_key()}}{
+Return the key configured for row matching.
+}
+\item{\code{get_keys()}}{
+Return leaf-filter keys in traversal order.
+}
+\item{\code{is_composite}}{
+Return whether this filter combines multiple child filters.
+}
+\item{\code{match_column()}}{
+Check if each value in a column matches the filter.
+
+
+\strong{Args:}
+\cr
+values (Iterable[Any | None]): The values in the column.
+\cr
+na_values (set[Any] | None, optional): Set of values to be considered as NA values. Defaults to None.
+\cr
+map_fn (Callable[[Any], Any] | None, optional): Function to be applied to each value before matching. Defaults to None.
+
+
+\strong{Yields:}
+\cr
+bool: True if the value matches the filter, False otherwise.
+}
+\item{\code{match_row()}}{
+Return whether a row satisfies the composite filter.
+
+
+\strong{Args:}
+\cr
+row: Mapping or model row to match.
+\cr
+na_values: Values treated as unavailable.
+\cr
+map_fn: A shared, per-key, or per-filter value mapping.
+\cr
+is_model: Whether `row` is a model instance.
+
+
+\strong{Returns:}
+\cr
+Whether the row satisfies the configured composition.
+
+
+\strong{Raises:}
+\cr
+ValueError: If a child filter lacks a row key or mappings are invalid.
+}
+\item{\code{match_rows()}}{
+Yield composite matches for each row.
+
+
+\strong{Args:}
+\cr
+rows: Rows to match.
+\cr
+na_values: Values treated as unavailable.
+\cr
+map_fn: A shared, per-key, or per-filter value mapping.
+\cr
+is_model: Whether rows are model instances.
+
+
+\strong{Yields:}
+\cr
+Whether each row satisfies the configured composition.
+
+
+\strong{Returns:}
+\cr
+An iterator over row match results.
+
+
+\strong{Raises:}
+\cr
+ValueError: If a child filter lacks a row key or mappings are invalid.
+}
+\item{\code{match_value()}}{
+Check if a value matches the filter.
+
+
+\strong{Args:}
+\cr
+value (Any | None): The value to be checked.
+\cr
+na_values (set[Any] | None, optional): Set of values to be considered as NA values. Defaults to None.
+\cr
+map_fn (Callable[[Any], Any] | None, optional): Function to be applied to the value before matching. Defaults to None.
+
+
+\strong{Returns:}
+\cr
+bool: True if the value matches the filter, False otherwise.
+}
+\item{\code{set_key()}}{
+Set the row key directly or transform the existing key.
+}
+\item{\code{set_keys()}}{
+Set leaf keys using a mapping or a key transformation function.
+}
+}
+}
+
 \keyword{internal}

@@ -435,4 +435,91 @@ The persons intended for upload.
 }
 }
 
+\section{Methods}{
+
+\describe{
+\item{\code{get_all_children_for_upload()}}{
+Return all uploaded children of one model class across the batch.
+
+
+\strong{Args:}
+\cr
+child_model_class: The domain child model class to collect.
+
+
+\strong{Returns:}
+\cr
+The child upload payloads for the requested model class.
+}
+\item{\code{get_n_parents()}}{
+Get the number of parent objects in this batch.
+}
+\item{\code{omopdb_PersonBatchForUpload$get_parent_class()}}{
+Get the ParentForUpload class corresponding to this batch class.
+}
+\item{\code{get_parents_for_upload()}}{
+Get the list of objects to be uploaded in this batch.
+}
+\item{\code{has_measurements}}{
+Indicates whether there are any measurements in the person set.
+}
+\item{\code{has_observations}}{
+Indicates whether there are any observations in the person set.
+}
+\item{\code{has_specimens}}{
+Indicates whether there are any specimens in the person set.
+}
+\item{\code{measurement_distribution()}}{
+Distribution of measurement counts per person (measurement_count: number_of_persons).
+}
+\item{\code{omopdb_PersonBatchForUpload$merge()}}{
+Merge several batches of this type into one, concatenating parents.
+
+A classmethod rather than an instance method: merging N batches is a
+symmetric operation, and an instance method (a.merge(b)) would bias
+id/created_at toward the receiver. id/created_at default to fresh
+values, since a merge produces a genuinely different unit of work and
+propagating a source id would give two distinct batches the same id.
+The merged batch is fully re-validated (duplicate parent/child ids and
+cross-parent links are exactly the violations a merge can manufacture).
+}
+\item{\code{observation_distribution()}}{
+Distribution of observation counts per person (observation_count: number_of_persons).
+}
+\item{\code{specimen_distribution()}}{
+Distribution of specimen counts per person (specimen_count: number_of_persons).
+}
+\item{\code{subset()}}{
+Return a new batch keeping only the parents matching predicate.
+
+Whole-parent granularity: a parent is kept with all its children or not
+at all, since splitting one parent across batches would break the
+batch's child-id and intra-parent-link validators.
+}
+\item{\code{subset_by_index()}}{
+Return a new batch keeping only the parents at the given indices.
+}
+\item{\code{total_measurements()}}{
+Total number of measurements across all persons.
+}
+\item{\code{total_observations()}}{
+Total number of observations across all persons.
+}
+\item{\code{total_persons()}}{
+Total number of persons in the batch.
+}
+\item{\code{total_specimens()}}{
+Total number of specimens across all persons.
+}
+\item{\code{upload_summary()}}{
+Comprehensive statistics about the uploaded batch.
+
+
+\strong{Returns:}
+\cr
+Dictionary with 'totals' (str keys) and 'distributions' (int keys) sections.
+}
+}
+}
+
 \keyword{internal}

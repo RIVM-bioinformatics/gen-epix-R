@@ -18,4 +18,16 @@ issues with serialization such as for persistence and for API requests/responses
 }
 }
 
+\section{Methods}{
+
+\describe{
+\item{\code{name}}{
+Return the canonical permission name.
+}
+\item{\code{sort_key}}{
+Return the stable sort key for this permission.
+}
+}
+}
+
 \keyword{internal}

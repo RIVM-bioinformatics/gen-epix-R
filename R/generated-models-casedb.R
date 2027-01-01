@@ -56,6 +56,15 @@
 #' The data content of the case as \{col_id: str_value | None\}. Only columns defined for the CaseType of the case should be present here, and if no value is present, the key should be omitted. None content values are allowed to support deletion of keys.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -76,6 +85,10 @@ casedb_Case <- genepix_class(
         `count` = field_spec(t_integer, default = 1L, ge = 0L),
         `timed_at` = field_spec(t_datetime, default = list(factory = "now")),
         `content` = field_spec(t_dict(t_string), required = TRUE)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -322,6 +335,61 @@ casedb_Case <- genepix_class(
 #' The cases to be uploaded.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{get_all_children_for_upload()}}{
+#' Return all uploaded children of one model class across the batch.
+#'
+#'
+#' \strong{Args:}
+#' \cr
+#' child_model_class: The domain child model class to collect.
+#'
+#'
+#' \strong{Returns:}
+#' \cr
+#' The child upload payloads for the requested model class.
+#' }
+#' \item{\code{get_n_parents()}}{
+#' Get the number of parent objects in this batch.
+#' }
+#' \item{\code{casedb_CaseBatchForUpload$get_parent_class()}}{
+#' Get the ParentForUpload class corresponding to this batch class.
+#' }
+#' \item{\code{get_parents_for_upload()}}{
+#' Get the list of objects to be uploaded in this batch.
+#' }
+#' \item{\code{has_read_sets}}{
+#' Indicates whether there are any read sets in the cases.
+#' }
+#' \item{\code{has_samples()}}{
+#' Return whether any case has read sets or sequences for a seqdb sample.
+#' }
+#' \item{\code{has_seqs}}{
+#' Indicates whether there are any sequences in the cases.
+#' }
+#' \item{\code{casedb_CaseBatchForUpload$merge()}}{
+#' Merge several batches of this type into one, concatenating parents.
+#'
+#' A classmethod rather than an instance method: merging N batches is a
+#' symmetric operation, and an instance method (a.merge(b)) would bias
+#' id/created_at toward the receiver. id/created_at default to fresh
+#' values, since a merge produces a genuinely different unit of work and
+#' propagating a source id would give two distinct batches the same id.
+#' The merged batch is fully re-validated (duplicate parent/child ids and
+#' cross-parent links are exactly the violations a merge can manufacture).
+#' }
+#' \item{\code{subset()}}{
+#' Return a new batch keeping only the parents matching predicate.
+#'
+#' Whole-parent granularity: a parent is kept with all its children or not
+#' at all, since splitting one parent across batches would break the
+#' batch's child-id and intra-parent-link validators.
+#' }
+#' \item{\code{subset_by_index()}}{
+#' Return a new batch keeping only the parents at the given indices.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -331,7 +399,24 @@ casedb_CaseBatchForUpload <- genepix_class(
         `id` = field_spec(t_uuid, default = list(factory = "uuid")),
         `created_at` = field_spec(t_datetime, default = list(factory = "now")),
         `cases` = field_spec(t_list(t_model("casedb_CaseForUpload")), required = TRUE)
-    )
+    ),
+    methods = list(
+        get_all_children_for_upload = BaseBatchForUpload_methods$get_all_children_for_upload,
+        get_n_parents = BaseBatchForUpload_methods$get_n_parents,
+        get_parents_for_upload = BaseBatchForUpload_methods$get_parents_for_upload,
+        has_samples = CaseBatchForUpload_methods$has_samples,
+        subset = BaseBatchForUpload_methods$subset,
+        subset_by_index = BaseBatchForUpload_methods$subset_by_index
+    ),
+    class_methods = list(
+        get_parent_class = BaseBatchForUpload_class_methods$get_parent_class,
+        merge = BaseBatchForUpload_class_methods$merge
+    ),
+    active = list(
+        has_read_sets = CaseBatchForUpload_active$has_read_sets,
+        has_seqs = CaseBatchForUpload_active$has_seqs
+    ),
+    constants = list(PARENTS_FOR_UPLOAD_FIELD_NAME = "cases", PARENT_FOR_UPLOAD_CLASS = "casedb_CaseForUpload")
 )
 
 #' @noMd
@@ -1085,6 +1170,109 @@ casedb_CaseBatchForUpload <- genepix_class(
 #' The results of uploading the cases.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{add_error()}}{
+#' Append an ERROR-severity log item and update the status.
+#' }
+#' \item{\code{add_info()}}{
+#' Append an INFO-severity log item.
+#' }
+#' \item{\code{add_logs()}}{
+#' Add log items to the upload result.
+#'
+#' If any of the added log items has severity ERROR, the upload status is set to
+#' FAILED.
+#' }
+#' \item{\code{add_warning()}}{
+#' Append a WARN-severity log item.
+#' }
+#' \item{\code{get_errors()}}{
+#' Return a list of log items with ERROR severity.
+#' }
+#' \item{\code{get_identifier_upload_results()}}{
+#' Get the upload results for the identifiers associated with the model, if any.
+#' }
+#' \item{\code{get_infos()}}{
+#' Return a list of log items with INFO severity.
+#' }
+#' \item{\code{get_parent_results()}}{
+#' Get the list of parent upload results in this batch upload result.
+#' }
+#' \item{\code{get_status_count()}}{
+#' Count statuses across this batch result and its parent results.
+#'
+#'
+#' \strong{Args:}
+#' \cr
+#' include_self: Whether to include this batch result's status.
+#'
+#'
+#' \strong{Returns:}
+#' \cr
+#' A count for every ETL status.
+#' }
+#' \item{\code{get_warnings()}}{
+#' Return a list of log items with WARN severity.
+#' }
+#' \item{\code{has_errors()}}{
+#' Return True if any log item has ERROR severity.
+#' }
+#' \item{\code{has_infos()}}{
+#' Return True if any log item has INFO severity.
+#' }
+#' \item{\code{has_log_code()}}{
+#' Return True if any log item carries the given code.
+#' }
+#' \item{\code{has_warnings()}}{
+#' Return True if any log item has WARN severity.
+#' }
+#' \item{\code{is_completed()}}{
+#' Return True if the completion log code is present.
+#' }
+#' \item{\code{is_failed()}}{
+#' Return True if status is FAILED.
+#' }
+#' \item{\code{is_mixed()}}{
+#' Return True if status is MIXED.
+#' }
+#' \item{\code{is_pending()}}{
+#' Return True if status is PENDING.
+#' }
+#' \item{\code{is_success()}}{
+#' Return True if status is SUCCESS.
+#' }
+#' \item{\code{is_unsuccessful()}}{
+#' Return True if status is FAILED or MIXED.
+#'
+#' PENDING is deliberately excluded: a result that hasn't concluded yet
+#' isn't unsuccessful, it's undetermined. Equivalent to
+#' ``is_failed() or is_mixed()``, the recurring "did this batch/result
+#' fail at least partially" check duplicated across every consumer
+#' before this method existed.
+#' }
+#' \item{\code{resolve_status()}}{
+#' Set this batch result's status based on the aggregate of its children.
+#'
+#' Only has effect when status is still PENDING.
+#' }
+#' \item{\code{set_completed()}}{
+#' Write the completion log entry and set status to SUCCESS if still PENDING.
+#'
+#' Uses ``== PENDING`` rather than ``!= ERROR`` so that subclasses can call
+#' their own status-propagation logic before calling super(), without the base
+#' method overwriting an already-set MIXED or ERROR status.
+#' }
+#' \item{\code{set_failed()}}{
+#' Set status to FAILED.
+#' }
+#' \item{\code{set_mixed()}}{
+#' Set status to MIXED.
+#' }
+#' \item{\code{set_success()}}{
+#' Set status to SUCCESS.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -1100,7 +1288,35 @@ casedb_CaseBatchUploadResult <- genepix_class(
         `batch_id` = field_spec(t_uuid, default = list(factory = "uuid")),
         `result_type` = field_spec(t_string, default = ""),
         `cases` = field_spec(t_list(t_model("casedb_CaseUploadResult")), required = TRUE)
-    )
+    ),
+    methods = list(
+        add_error = Result_methods$add_error,
+        add_info = ResultStatusMixin_methods$add_info,
+        add_logs = Result_methods$add_logs,
+        add_warning = Result_methods$add_warning,
+        get_errors = Result_methods$get_errors,
+        get_identifier_upload_results = UploadResult_methods$get_identifier_upload_results,
+        get_infos = Result_methods$get_infos,
+        get_parent_results = BaseBatchUploadResult_methods$get_parent_results,
+        get_status_count = BaseBatchUploadResult_methods$get_status_count,
+        get_warnings = Result_methods$get_warnings,
+        has_errors = Result_methods$has_errors,
+        has_infos = Result_methods$has_infos,
+        has_log_code = ResultStatusMixin_methods$has_log_code,
+        has_warnings = Result_methods$has_warnings,
+        is_completed = ResultStatusMixin_methods$is_completed,
+        is_failed = ResultStatusMixin_methods$is_failed,
+        is_mixed = ResultStatusMixin_methods$is_mixed,
+        is_pending = ResultStatusMixin_methods$is_pending,
+        is_success = ResultStatusMixin_methods$is_success,
+        is_unsuccessful = ResultStatusMixin_methods$is_unsuccessful,
+        resolve_status = BaseBatchUploadResult_methods$resolve_status,
+        set_completed = ResultStatusMixin_methods$set_completed,
+        set_failed = ResultStatusMixin_methods$set_failed,
+        set_mixed = ResultStatusMixin_methods$set_mixed,
+        set_success = ResultStatusMixin_methods$set_success
+    ),
+    constants = list(BATCH_FOR_UPLOAD_CLASS = "casedb_CaseBatchForUpload", COMPLETED_CODE = "a5b6c7d8", COMPLETED_MESSAGE = "Load completed.")
 )
 
 #' @noMd
@@ -1135,6 +1351,15 @@ casedb_CaseBatchUploadResult <- genepix_class(
 #' The data collection
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -1149,6 +1374,10 @@ casedb_CaseDataCollectionLink <- genepix_class(
         `case` = field_spec(t_model("casedb_Case"), optional = TRUE),
         `data_collection_id` = field_spec(t_uuid, required = TRUE),
         `data_collection` = field_spec(t_model("commondb_DataCollection"), optional = TRUE)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -1484,6 +1713,35 @@ casedb_CaseDataIssue <- genepix_class(
 #' The sequences to be uploaded and associated with the case. If None, this element is not taken into consideration during the upload. Must each be for a different Col.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{casedb_CaseForUpload$get_child_order()}}{
+#' Return the child model classes in foreign-key dependency order.
+#'
+#' A child is always ordered after every sibling child it links to, so that
+#' processing children in this order never touches a foreign key pointing at
+#' a not-yet-created row. Derived from the children's ``Entity.links`` and
+#' ``CHILD_INTRA_PARENT_LINKS_MAP``, cached on ``CHILD_ORDER``.
+#'
+#'
+#' \strong{Raises:}
+#' \cr
+#' ValueError: If ``CHILD_ORDER`` is not a permutation of the child models.
+#' }
+#' \item{\code{get_identifiers()}}{
+#' Get the list of identifiers for upload, or an empty list if none are set.
+#' }
+#' \item{\code{get_parent()}}{
+#' Get the actual model contained in this for-upload model, if set.
+#' }
+#' \item{\code{replace_child_id()}}{
+#' Replace a child model ID and update its linked child references.
+#'
+#' This replaces an old ID with a new ID for a child model. Any children that
+#' linked to this child will have their references updated as well. This can be
+#' used to replace temporary IDs by actual existing IDs after verification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -1495,7 +1753,16 @@ casedb_CaseForUpload <- genepix_class(
         `case` = field_spec(t_model("casedb_Case"), optional = TRUE),
         `read_sets` = field_spec(t_list(t_model("casedb_ReadSetForUpload")), optional = TRUE),
         `seqs` = field_spec(t_list(t_model("casedb_SeqForUpload")), optional = TRUE)
-    )
+    ),
+    class_methods = list(
+        get_child_order = ParentForUpload_class_methods$get_child_order
+    ),
+    methods = list(
+        get_identifiers = ParentForUpload_methods$get_identifiers,
+        get_parent = ParentForUpload_methods$get_parent,
+        replace_child_id = ParentForUpload_methods$replace_child_id
+    ),
+    constants = list(CHILDREN_FIELD_NAME_MAP = list(casedb_ReadSetForUpload = "read_sets", casedb_SeqForUpload = "seqs"), CHILD_FIELD_NAMES = c("read_sets", "seqs"), CHILD_FOR_UPLOAD_CLASS_MAP = list(casedb_ReadSetForUpload = "casedb_ReadSetForUpload", casedb_SeqForUpload = "casedb_SeqForUpload"), CHILD_ID_FIELD_MAP = list(casedb_ReadSetForUpload = "id", casedb_SeqForUpload = "id"), CHILD_INTRA_PARENT_LINKS_MAP = list(), CHILD_ORDER = c("casedb_ReadSetForUpload", "casedb_SeqForUpload"), PARENT_FIELD_NAME = "case")
 )
 
 #' @noMd
@@ -1554,6 +1821,15 @@ casedb_CaseForUpload <- genepix_class(
 #' The case associated with this identifier.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -1569,6 +1845,10 @@ casedb_CaseIdentifier <- genepix_class(
         `external_id` = field_spec(t_string, required = TRUE, max_length = 255L),
         `internal_id` = field_spec(t_uuid, required = TRUE),
         `case` = field_spec(t_model("casedb_Case"), optional = TRUE)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -1601,6 +1881,21 @@ casedb_CaseIdentifier <- genepix_class(
 #' The ID of the omopdb cohort definition of the cohort, the scope of the trace entry.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{is_null()}}{
+#' Return whether this is the placeholder for a case without a cohort trace.
+#'
+#' A null link is indicated by NULL_ID as the cohort_id and
+#' cohort_definition_id.
+#' }
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -1614,6 +1909,11 @@ casedb_CaseOmopdbCohortTrace <- genepix_class(
         `case_id` = field_spec(t_uuid, required = TRUE),
         `cohort_id` = field_spec(t_uuid, required = TRUE),
         `cohort_definition_id` = field_spec(t_uuid, required = TRUE)
+    ),
+    methods = list(
+        is_null = CaseOmopdbCohortTrace_methods$is_null,
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -1659,6 +1959,15 @@ casedb_CaseOmopdbCohortTrace <- genepix_class(
 #' The filter to apply. Not applied if not provided. Composite filters may be nested at most 2 levels deep.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -1674,6 +1983,10 @@ casedb_CaseQuery <- genepix_class(
         `case_set_ids` = field_spec(t_list(t_uuid, set = TRUE), optional = TRUE),
         `datetime_range_filter` = field_spec(t_model("common_DatetimeRangeFilter"), optional = TRUE),
         `filter` = field_spec(t_model("common_CompositeFilter"), optional = TRUE)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -1706,6 +2019,15 @@ casedb_CaseQuery <- genepix_class(
 #' Whether the number of results was limited.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -1719,6 +2041,10 @@ casedb_CaseQueryResult <- genepix_class(
         `case_query` = field_spec(t_model("casedb_CaseQuery"), required = TRUE),
         `case_ids` = field_spec(t_list(t_uuid), required = TRUE),
         `is_max_results_exceeded` = field_spec(t_logical, required = TRUE)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -1783,6 +2109,15 @@ casedb_CaseQueryResult <- genepix_class(
 #' The IDs of the Cols that are allowed to be written for the case
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -1804,6 +2139,10 @@ casedb_CaseRights <- genepix_class(
         `case_id` = field_spec(t_uuid, required = TRUE),
         `read_col_ids` = field_spec(t_list(t_uuid, set = TRUE), required = TRUE),
         `write_col_ids` = field_spec(t_list(t_uuid, set = TRUE), required = TRUE)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -1844,6 +2183,15 @@ casedb_CaseRights <- genepix_class(
 #' Whether the source case's profile failed the requested QC filter.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -1857,6 +2205,10 @@ casedb_CaseSeqDistance <- genepix_class(
         `distances` = field_spec(t_dict(t_number), required = TRUE),
         `seq_profile_id` = field_spec(t_uuid, optional = TRUE),
         `is_qc_excluded` = field_spec(t_logical, default = FALSE)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -1916,6 +2268,15 @@ casedb_CaseSeqDistance <- genepix_class(
 #' The status of the case set
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -1938,6 +2299,10 @@ casedb_CaseSet <- genepix_class(
         `case_set_category` = field_spec(t_model("casedb_CaseSetCategory"), optional = TRUE),
         `case_set_status_id` = field_spec(t_uuid, required = TRUE),
         `case_set_status` = field_spec(t_model("casedb_CaseSetStatus"), optional = TRUE)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -1970,6 +2335,15 @@ casedb_CaseSet <- genepix_class(
 #' The rank of the CaseSetCategory, for (partial) ordering.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -1983,6 +2357,10 @@ casedb_CaseSetCategory <- genepix_class(
         `name` = field_spec(t_string, required = TRUE, max_length = 255L),
         `description` = field_spec(t_string, optional = TRUE, required = TRUE, max_length = 1000L),
         `rank` = field_spec(t_integer, default = 0L)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -2018,6 +2396,15 @@ casedb_CaseSetCategory <- genepix_class(
 #' The data collection
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -2032,6 +2419,10 @@ casedb_CaseSetDataCollectionLink <- genepix_class(
         `case_set` = field_spec(t_model("casedb_CaseSet"), optional = TRUE),
         `data_collection_id` = field_spec(t_uuid, required = TRUE),
         `data_collection` = field_spec(t_model("commondb_DataCollection"), optional = TRUE)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -2070,6 +2461,15 @@ casedb_CaseSetDataCollectionLink <- genepix_class(
 #' The classification of the case
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -2085,6 +2485,10 @@ casedb_CaseSetMember <- genepix_class(
         `case_id` = field_spec(t_uuid, required = TRUE),
         `case` = field_spec(t_model("casedb_Case"), optional = TRUE),
         `classification` = field_spec(t_enum(c("POSSIBLE", "PROBABLE", "CONFIRMED")), optional = TRUE)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -2149,6 +2553,15 @@ casedb_CaseSetMember <- genepix_class(
 #' Whether the case set is allowed to be written
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -2170,6 +2583,10 @@ casedb_CaseSetRights <- genepix_class(
         `case_set_id` = field_spec(t_uuid, required = TRUE),
         `read_case_set` = field_spec(t_logical, required = TRUE),
         `write_case_set` = field_spec(t_logical, required = TRUE)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -2202,6 +2619,15 @@ casedb_CaseSetRights <- genepix_class(
 #' The rank of the CaseSetStatus, for (partial) ordering.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -2215,6 +2641,10 @@ casedb_CaseSetStatus <- genepix_class(
         `name` = field_spec(t_string, required = TRUE, max_length = 255L),
         `description` = field_spec(t_string, optional = TRUE, required = TRUE, max_length = 1000L),
         `rank` = field_spec(t_integer, default = 0L)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -2448,6 +2878,15 @@ casedb_CaseStats <- genepix_class(
 #' Operational settings for this CaseType, stored as JSON. Input may be a CaseTypeProps instance, a mapping, or a JSON object string. Other input types raise ValueError. The settings serialize as a dictionary.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -2465,6 +2904,10 @@ casedb_CaseType <- genepix_class(
         `etiological_agent_id` = field_spec(t_uuid, optional = TRUE),
         `etiological_agent` = field_spec(t_model("casedb_EtiologicalAgent"), optional = TRUE),
         `props` = field_spec(t_model("casedb_CaseTypeProps"), default = list(class = "casedb_CaseTypeProps", factory = "model"))
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -2509,6 +2952,25 @@ casedb_CaseType <- genepix_class(
 #' Whether case set be updated, limited to the CaseType and data collection
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{has_any_rights()}}{
+#' Return whether at least one access right is granted.
+#' }
+#' \item{\code{is_allowed()}}{
+#' Check if the specified right is allowed for this case type access.
+#'
+#'
+#' \strong{Args:}
+#' \cr
+#' right: The case right to check.
+#'
+#'
+#' \strong{Returns:}
+#' \cr
+#' bool: True if the right is allowed, False otherwise.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -2526,6 +2988,10 @@ casedb_CaseTypeAccessAbac <- genepix_class(
         `write_col_ids` = field_spec(t_list(t_uuid, set = TRUE), required = TRUE),
         `read_case_set` = field_spec(t_logical, required = TRUE),
         `write_case_set` = field_spec(t_logical, required = TRUE)
+    ),
+    methods = list(
+        has_any_rights = CaseTypeAccessAbac_methods$has_any_rights,
+        is_allowed = CaseTypeAccessAbac_methods$is_allowed
     )
 )
 
@@ -2604,6 +3070,15 @@ casedb_CaseTypeProps <- genepix_class(
 #' The rank of the CaseTypeSet, establishing a partial order
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -2619,6 +3094,10 @@ casedb_CaseTypeSet <- genepix_class(
         `case_type_set_category_id` = field_spec(t_uuid, required = TRUE),
         `case_type_set_category` = field_spec(t_model("casedb_CaseTypeSetCategory"), optional = TRUE),
         `rank` = field_spec(t_number, required = TRUE)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -2654,6 +3133,15 @@ casedb_CaseTypeSet <- genepix_class(
 #' The purpose of the CaseTypeSet category, serialized as its string value.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -2668,6 +3156,10 @@ casedb_CaseTypeSetCategory <- genepix_class(
         `description` = field_spec(t_string, optional = TRUE, max_length = 1000L),
         `rank` = field_spec(t_integer, required = TRUE),
         `purpose` = field_spec(t_enum(c("CONTENT", "SECURITY")), default = "CONTENT")
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -2703,6 +3195,15 @@ casedb_CaseTypeSetCategory <- genepix_class(
 #' The CaseType
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -2717,6 +3218,10 @@ casedb_CaseTypeSetMember <- genepix_class(
         `case_type_set` = field_spec(t_model("casedb_CaseTypeSet"), optional = TRUE),
         `case_type_id` = field_spec(t_uuid, required = TRUE),
         `case_type` = field_spec(t_model("casedb_CaseType"), optional = TRUE)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -2746,6 +3251,12 @@ casedb_CaseTypeSetMember <- genepix_class(
 #' The IDs of the data collections from which case sets may be removed from this data collection, limited to the CaseType
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{has_any_rights()}}{
+#' Return whether at least one source collection grants a share right.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -2758,6 +3269,9 @@ casedb_CaseTypeShareAbac <- genepix_class(
         `remove_case_from_data_collection_ids` = field_spec(t_list(t_uuid, set = TRUE), required = TRUE),
         `add_case_set_from_data_collection_ids` = field_spec(t_list(t_uuid, set = TRUE), required = TRUE),
         `remove_case_set_from_data_collection_ids` = field_spec(t_list(t_uuid, set = TRUE), required = TRUE)
+    ),
+    methods = list(
+        has_any_rights = CaseTypeShareAbac_methods$has_any_rights
     )
 )
 
@@ -3711,6 +4225,146 @@ casedb_CaseTypeShareAbac <- genepix_class(
 #' The results of uploading the sequences associated with the case, if any were provided, in the same order as provided.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{add_error()}}{
+#' Append an ERROR-severity log item and update the status.
+#' }
+#' \item{\code{add_info()}}{
+#' Append an INFO-severity log item.
+#' }
+#' \item{\code{add_logs()}}{
+#' Add log items to the upload result.
+#'
+#' If any of the added log items has severity ERROR, the upload status is set to
+#' FAILED.
+#' }
+#' \item{\code{add_warning()}}{
+#' Append a WARN-severity log item.
+#' }
+#' \item{\code{convert_status()}}{
+#' Replace one status with another across this result and nested results.
+#'
+#' Child, parent, and identifier outcomes are updated in place.
+#' }
+#' \item{\code{casedb_CaseUploadResult$get_child_results_field_names()}}{
+#' Return fields on this result that contain child result lists.
+#'
+#' The fields correspond to the associated ParentForUpload child mappings.
+#' }
+#' \item{\code{get_error_data_issues()}}{
+#' Get all data issues that are errors.
+#' }
+#' \item{\code{get_errors()}}{
+#' Get all data issues that are errors.
+#' }
+#' \item{\code{get_identifier_upload_results()}}{
+#' Return the nested upload results for this object's identifiers.
+#' }
+#' \item{\code{get_infos()}}{
+#' Return a list of log items with INFO severity.
+#' }
+#' \item{\code{get_status_count()}}{
+#' Count status occurrences across this result and its nested results.
+#'
+#'
+#' \strong{Args:}
+#' \cr
+#' include_self: Whether to include this parent result's status.
+#'
+#'
+#' \strong{Returns:}
+#' \cr
+#' A count for every ETL status.
+#' }
+#' \item{\code{get_warnings()}}{
+#' Return a list of log items with WARN severity.
+#' }
+#' \item{\code{has_errors()}}{
+#' Return True if any log item has ERROR severity.
+#' }
+#' \item{\code{has_infos()}}{
+#' Return True if any log item has INFO severity.
+#' }
+#' \item{\code{has_log_code()}}{
+#' Return True if any log item carries the given code.
+#' }
+#' \item{\code{has_warnings()}}{
+#' Return True if any log item has WARN severity.
+#' }
+#' \item{\code{is_completed()}}{
+#' Return True if the completion log code is present.
+#' }
+#' \item{\code{is_failed()}}{
+#' Return True if status is FAILED.
+#' }
+#' \item{\code{is_mixed()}}{
+#' Return True if status is MIXED.
+#' }
+#' \item{\code{is_pending()}}{
+#' Return True if status is PENDING.
+#' }
+#' \item{\code{is_success()}}{
+#' Return True if status is SUCCESS.
+#' }
+#' \item{\code{is_unsuccessful()}}{
+#' Return True if status is FAILED or MIXED.
+#'
+#' PENDING is deliberately excluded: a result that hasn't concluded yet
+#' isn't unsuccessful, it's undetermined. Equivalent to
+#' ``is_failed() or is_mixed()``, the recurring "did this batch/result
+#' fail at least partially" check duplicated across every consumer
+#' before this method existed.
+#' }
+#' \item{\code{mark_rolled_back()}}{
+#' Mark the results of objects that were written and then rolled back.
+#'
+#' Every CREATED, UPDATED or DELETED result in this result's tree gets an
+#' error, which makes it FAILED, so that no result claims a change that was
+#' not stored.
+#'
+#'
+#' \strong{Args:}
+#' \cr
+#' include_children: Whether to mark the child results and their
+#' identifiers too. False when the children were stored in another
+#' transaction that the rollback did not undo.
+#' }
+#' \item{\code{propagate_child_failures()}}{
+#' Mark this result as failed when nested results have failed.
+#'
+#' It includes nested children so that a client
+#' checking only a given result's own status does not miss a failure
+#' that was only recorded on a result nested underneath it.
+#' }
+#' \item{\code{propagate_identifier_failures()}}{
+#' Mark this result as failed when an identifier result has failed.
+#'
+#' This ensures a client checking only this result's own status does
+#' not miss a failure that was only recorded on a nested identifier.
+#' }
+#' \item{\code{set_completed()}}{
+#' Write the completion log entry and set status to SUCCESS if still PENDING.
+#'
+#' Uses ``== PENDING`` rather than ``!= ERROR`` so that subclasses can call
+#' their own status-propagation logic before calling super(), without the base
+#' method overwriting an already-set MIXED or ERROR status.
+#' }
+#' \item{\code{set_failed()}}{
+#' Set status to FAILED.
+#' }
+#' \item{\code{set_mixed()}}{
+#' Set status to MIXED.
+#' }
+#' \item{\code{set_success()}}{
+#' Set status to SUCCESS.
+#' }
+#' \item{\code{update_status_with_data_issues()}}{
+#' Update this result's status and logs from its data issues.
+#'
+#' Corresponding log items are added.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -3728,7 +4382,42 @@ casedb_CaseUploadResult <- genepix_class(
         `validated_content` = field_spec(t_dict(t_string), default = list(factory = "empty")),
         `read_sets` = field_spec(t_list(t_model("commondb_UploadResult")), optional = TRUE),
         `seqs` = field_spec(t_list(t_model("commondb_UploadResult")), optional = TRUE)
-    )
+    ),
+    methods = list(
+        add_error = Result_methods$add_error,
+        add_info = ResultStatusMixin_methods$add_info,
+        add_logs = Result_methods$add_logs,
+        add_warning = Result_methods$add_warning,
+        convert_status = ParentUploadResult_methods$convert_status,
+        get_error_data_issues = ParentUploadResult_methods$get_error_data_issues,
+        get_errors = CaseUploadResult_methods$get_errors,
+        get_identifier_upload_results = UploadResultWithIdentifiers_methods$get_identifier_upload_results,
+        get_infos = Result_methods$get_infos,
+        get_status_count = ParentUploadResult_methods$get_status_count,
+        get_warnings = Result_methods$get_warnings,
+        has_errors = Result_methods$has_errors,
+        has_infos = Result_methods$has_infos,
+        has_log_code = ResultStatusMixin_methods$has_log_code,
+        has_warnings = Result_methods$has_warnings,
+        is_completed = ResultStatusMixin_methods$is_completed,
+        is_failed = ResultStatusMixin_methods$is_failed,
+        is_mixed = ResultStatusMixin_methods$is_mixed,
+        is_pending = ResultStatusMixin_methods$is_pending,
+        is_success = ResultStatusMixin_methods$is_success,
+        is_unsuccessful = ResultStatusMixin_methods$is_unsuccessful,
+        mark_rolled_back = ParentUploadResult_methods$mark_rolled_back,
+        propagate_child_failures = ParentUploadResult_methods$propagate_child_failures,
+        propagate_identifier_failures = UploadResultWithIdentifiers_methods$propagate_identifier_failures,
+        set_completed = ResultStatusMixin_methods$set_completed,
+        set_failed = ResultStatusMixin_methods$set_failed,
+        set_mixed = ResultStatusMixin_methods$set_mixed,
+        set_success = ResultStatusMixin_methods$set_success,
+        update_status_with_data_issues = ParentUploadResult_methods$update_status_with_data_issues
+    ),
+    class_methods = list(
+        get_child_results_field_names = ParentUploadResult_class_methods$get_child_results_field_names
+    ),
+    constants = list(COMPLETED_CODE = "a5b6c7d8", COMPLETED_MESSAGE = "Load completed.", PARENT_FOR_UPLOAD_CLASS = "casedb_CaseForUpload")
 )
 
 #' @noMd
@@ -3825,6 +4514,15 @@ casedb_CaseUploadResult <- genepix_class(
 #' Additional properties of the Col.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -3856,6 +4554,10 @@ casedb_Col <- genepix_class(
         `genetic_sequence_col_id` = field_spec(t_uuid, optional = TRUE),
         `tree_algorithm_codes` = field_spec(t_list(t_enum(c("SLINK", "CLINK", "UPGMA", "WPGMA", "UPGMC", "WPGMC", "VERSATILE", "MISSQ", "MNSSQ", "MIVAR", "MNVAR", "MINI_MAX", "HAUSDORFF", "MIN_SUM_MEDOID", "MIN_SUM_INCREASE_MEDOID", "MEDOID", "MIN_ENERGY", "FITCH_MARGOLIASH", "MAX_PARSIMONY", "ML", "BAYESIAN_INFERENCE", "MIN_SPANNING", "NJ")), set = TRUE), optional = TRUE),
         `props` = field_spec(t_dict(t_any), default = list(factory = "empty"))
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -3885,6 +4587,15 @@ casedb_Col <- genepix_class(
 #' The description of the ColSet
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -3897,6 +4608,10 @@ casedb_ColSet <- genepix_class(
         `id` = field_spec(t_uuid, optional = TRUE),
         `name` = field_spec(t_string, required = TRUE, max_length = 255L),
         `description` = field_spec(t_string, optional = TRUE, max_length = 1000L)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -3932,6 +4647,15 @@ casedb_ColSet <- genepix_class(
 #' The Col
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -3946,6 +4670,10 @@ casedb_ColSetMember <- genepix_class(
         `col_set` = field_spec(t_model("casedb_ColSet"), optional = TRUE),
         `col_id` = field_spec(t_uuid, required = TRUE),
         `col` = field_spec(t_model("casedb_Col"), optional = TRUE)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -4068,6 +4796,15 @@ casedb_ColSetMember <- genepix_class(
 #' The mapping of column types, restricted to time-related column types, to column IDs for the case date column of the CaseType. Calculated during model validation.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -4101,6 +4838,10 @@ casedb_CompleteCaseType <- genepix_class(
         `case_type_share_abacs` = field_spec(t_dict(t_model("casedb_CaseTypeShareAbac")), required = TRUE),
         `case_date_dim_id` = field_spec(t_uuid, optional = TRUE, required = TRUE),
         `case_date_col_type_map` = field_spec(t_dict(t_uuid), default = list(factory = "empty"))
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -4154,6 +4895,15 @@ casedb_CompleteCaseType <- genepix_class(
 #' Additional concept properties supplied as a mapping, JSON object string, or None. The lb and ub values must be numeric and are normalized to floats; lb_in and ub_in must be booleans or integers and are normalized to booleans. The mapping is serialized as a JSON object string, while None is preserved. Input mappings are not modified.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -4171,6 +4921,10 @@ casedb_Concept <- genepix_class(
         `description` = field_spec(t_string, optional = TRUE, max_length = 1000L),
         `rank` = field_spec(t_integer, optional = TRUE),
         `props` = field_spec(t_dict(t_any), optional = TRUE, json_string = TRUE)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -4215,6 +4969,15 @@ casedb_Concept <- genepix_class(
 #' The relation type. Accepts an enum member or its string value and is serialized as that string value.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -4230,6 +4993,10 @@ casedb_ConceptRelation <- genepix_class(
         `to_concept_id` = field_spec(t_uuid, required = TRUE),
         `to_concept` = field_spec(t_model("casedb_Concept"), optional = TRUE),
         `relation` = field_spec(t_enum(c("CONTAINS")), required = TRUE)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -4271,6 +5038,15 @@ casedb_ConceptRelation <- genepix_class(
 #' The description of the concept set.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -4286,6 +5062,10 @@ casedb_ConceptSet <- genepix_class(
         `type` = field_spec(t_enum(c("CONTEXT_FREE_GRAMMAR_JSON", "CONTEXT_FREE_GRAMMAR_XML", "REGULAR_LANGUAGE", "NOMINAL", "ORDINAL", "INTERVAL")), required = TRUE),
         `unit` = field_spec(t_enum(c("SECOND", "MINUTE", "HOUR", "DAY", "WEEK", "MONTH", "QUARTER", "YEAR", "BASE_PAIR", "DOSE", "OTHER")), optional = TRUE),
         `description` = field_spec(t_string, optional = TRUE, max_length = 1000L)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -4344,6 +5124,15 @@ casedb_ConceptSet <- genepix_class(
 #' Indicates if this Dim is to be used to derive the case date.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -4364,6 +5153,10 @@ casedb_Dim <- genepix_class(
         `description` = field_spec(t_string, optional = TRUE, max_length = 1000L),
         `rank` = field_spec(t_integer, required = TRUE),
         `is_case_date_dim` = field_spec(t_logical, default = FALSE)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -4393,6 +5186,15 @@ casedb_Dim <- genepix_class(
 #' The ICD code of the disease, if available
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -4405,6 +5207,10 @@ casedb_Disease <- genepix_class(
         `id` = field_spec(t_uuid, optional = TRUE),
         `name` = field_spec(t_string, required = TRUE, max_length = 255L),
         `icd_code` = field_spec(t_string, optional = TRUE, max_length = 255L)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -4434,6 +5240,15 @@ casedb_Disease <- genepix_class(
 #' The type of the etiological agent
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -4446,6 +5261,10 @@ casedb_EtiologicalAgent <- genepix_class(
         `id` = field_spec(t_uuid, optional = TRUE),
         `name` = field_spec(t_string, required = TRUE, max_length = 255L),
         `type` = field_spec(t_string, required = TRUE, max_length = 255L)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -4481,6 +5300,15 @@ casedb_EtiologicalAgent <- genepix_class(
 #' The etiological agent
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -4495,6 +5323,10 @@ casedb_Etiology <- genepix_class(
         `disease` = field_spec(t_model("casedb_Disease"), optional = TRUE),
         `etiological_agent_id` = field_spec(t_uuid, required = TRUE),
         `etiological_agent` = field_spec(t_model("casedb_EtiologicalAgent"), optional = TRUE)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -4547,6 +5379,15 @@ casedb_Etiology <- genepix_class(
 #' The minimum unit to be shown in a scale
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -4564,6 +5405,10 @@ casedb_GeneticDistanceProtocol <- genepix_class(
         `seqdb_max_stored_distance` = field_spec(t_number, optional = TRUE),
         `seqdb_is_integer_distance` = field_spec(t_logical, required = TRUE),
         `min_scale_unit` = field_spec(t_number, required = TRUE)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -4656,6 +5501,15 @@ casedb_GeneticDistanceProtocol <- genepix_class(
 #' Whether case set be updated, limited to the CaseTypes in the CaseTypeSet
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -4684,6 +5538,10 @@ casedb_OrganizationAccessCasePolicy <- genepix_class(
         `write_col_set` = field_spec(t_model("casedb_ColSet"), optional = TRUE),
         `read_case_set` = field_spec(t_logical, required = TRUE),
         `write_case_set` = field_spec(t_logical, required = TRUE)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -4761,6 +5619,15 @@ casedb_OrganizationAccessCasePolicy <- genepix_class(
 #' The data collection from which the CaseTypeSet is shared
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -4784,6 +5651,10 @@ casedb_OrganizationShareCasePolicy <- genepix_class(
         `organization` = field_spec(t_model("commondb_Organization"), optional = TRUE),
         `from_data_collection_id` = field_spec(t_uuid, required = TRUE),
         `from_data_collection` = field_spec(t_model("commondb_DataCollection"), optional = TRUE)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -4834,6 +5705,15 @@ casedb_OrganizationShareCasePolicy <- genepix_class(
 #' The Newick representation of the phylogenetic tree.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -4853,6 +5733,10 @@ casedb_PhylogeneticTree <- genepix_class(
         `profile_ids` = field_spec(t_list(t_uuid), optional = TRUE),
         `qc_excluded_profile_ids` = field_spec(t_list(t_uuid), default = list(factory = "empty")),
         `newick_repr` = field_spec(t_string, required = TRUE)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -4905,6 +5789,15 @@ casedb_PhylogeneticTree <- genepix_class(
 #' The code of the protocol. Must be present if protocol_id is not present. The use of protocol_code is meant for situations where the protocol_id is not known, but the code is and/or improves human interpretation.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -4921,6 +5814,10 @@ casedb_ReadSetForUpload <- genepix_class(
         `other_sample_identifier` = field_spec(t_model("commondb_IdentifierForUpload"), optional = TRUE),
         `protocol_id` = field_spec(t_uuid, default = "00000000-0000-0000-0000-000000000000"),
         `protocol_code` = field_spec(t_string, optional = TRUE, max_length = 255L)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -5010,6 +5907,15 @@ casedb_ReadSetForUpload <- genepix_class(
 #' Additional properties of the column.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -5039,6 +5945,10 @@ casedb_RefCol <- genepix_class(
         `schema_definition` = field_spec(t_string, optional = TRUE),
         `schema_uri` = field_spec(t_string, optional = TRUE),
         `props` = field_spec(t_dict(t_any), default = list(factory = "empty"))
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -5092,6 +6002,36 @@ casedb_RefCol <- genepix_class(
 #' The IDs of the RefDims to which the RefCols in ref_col_ids refer.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{get_case_type_filter()}}{
+#' Return a CaseType filter, or ``None`` for full access.
+#' }
+#' \item{\code{get_case_type_set_filter()}}{
+#' Return a CaseTypeSet filter, or ``None`` for full access.
+#' }
+#' \item{\code{get_col_filter()}}{
+#' Return a column filter, or ``None`` for full access.
+#' }
+#' \item{\code{get_col_set_filter()}}{
+#' Return a filter for ColSets, or ``None`` for full access.
+#' }
+#' \item{\code{get_dim_filter()}}{
+#' Return a dimension filter, or ``None`` for full access.
+#' }
+#' \item{\code{get_ref_col_filter()}}{
+#' Return a reference-column filter, or ``None`` for full access.
+#' }
+#' \item{\code{get_ref_dim_filter()}}{
+#' Return a reference-dimension filter, or ``None`` for full access.
+#' }
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -5111,6 +6051,17 @@ casedb_RefDataAccess <- genepix_class(
         `dim_ids` = field_spec(t_list(t_uuid, set = TRUE), default = list(factory = "empty")),
         `ref_col_ids` = field_spec(t_list(t_uuid, set = TRUE), default = list(factory = "empty")),
         `ref_dim_ids` = field_spec(t_list(t_uuid, set = TRUE), default = list(factory = "empty"))
+    ),
+    methods = list(
+        get_case_type_filter = RefDataAccess_methods$get_case_type_filter,
+        get_case_type_set_filter = RefDataAccess_methods$get_case_type_set_filter,
+        get_col_filter = RefDataAccess_methods$get_col_filter,
+        get_col_set_filter = RefDataAccess_methods$get_col_set_filter,
+        get_dim_filter = RefDataAccess_methods$get_dim_filter,
+        get_ref_col_filter = RefDataAccess_methods$get_ref_col_filter,
+        get_ref_dim_filter = RefDataAccess_methods$get_ref_dim_filter,
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -5165,6 +6116,15 @@ casedb_RefDataAccess <- genepix_class(
 #' Additional properties of the dimension.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -5182,6 +6142,10 @@ casedb_RefDim <- genepix_class(
         `col_code_prefix` = field_spec(t_string, optional = TRUE),
         `description` = field_spec(t_string, optional = TRUE, max_length = 1000L),
         `props` = field_spec(t_dict(t_any), default = list(factory = "empty"))
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -5229,6 +6193,15 @@ casedb_RefDim <- genepix_class(
 #' The longitude of the region's center.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -5247,6 +6220,10 @@ casedb_Region <- genepix_class(
         `centroid_lon` = field_spec(t_number, required = TRUE),
         `center_lat` = field_spec(t_number, required = TRUE),
         `center_lon` = field_spec(t_number, required = TRUE)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -5291,6 +6268,15 @@ casedb_Region <- genepix_class(
 #' The relation type. Accepts an enum member or its string value and is serialized as that string value.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -5306,6 +6292,10 @@ casedb_RegionRelation <- genepix_class(
         `to_region_id` = field_spec(t_uuid, required = TRUE),
         `to_region` = field_spec(t_model("casedb_Region"), optional = TRUE),
         `relation` = field_spec(t_enum(c("IS_SEPARATE_FROM", "IS_ADJACENT_TO", "OVERLAPS_WITH", "CONTAINS")), required = TRUE)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -5341,6 +6331,15 @@ casedb_RegionRelation <- genepix_class(
 #' The geographic resolution; higher values indicate higher resolution.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -5355,6 +6354,10 @@ casedb_RegionSet <- genepix_class(
         `name` = field_spec(t_string, required = TRUE, max_length = 255L),
         `region_code_as_label` = field_spec(t_logical, required = TRUE),
         `resolution` = field_spec(t_number, required = TRUE, gt = 0L)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -5390,6 +6393,15 @@ casedb_RegionSet <- genepix_class(
 #' The GeoJSON representation of the region set shape.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -5404,6 +6416,10 @@ casedb_RegionSetShape <- genepix_class(
         `region_set` = field_spec(t_model("casedb_RegionSet"), optional = TRUE),
         `scale` = field_spec(t_number, required = TRUE),
         `geo_json` = field_spec(t_string, required = TRUE)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -5477,6 +6493,15 @@ casedb_RetrieveSimilarCasesReturnValue <- genepix_class(
 #' The code of the protocol. Must be present if protocol_id is not present. The use of protocol_code is meant for situations where the protocol_id is not known, but the code is and/or improves human interpretation.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -5493,6 +6518,10 @@ casedb_SeqForUpload <- genepix_class(
         `other_sample_identifier` = field_spec(t_model("commondb_IdentifierForUpload"), optional = TRUE),
         `protocol_id` = field_spec(t_uuid, default = "00000000-0000-0000-0000-000000000000"),
         `protocol_code` = field_spec(t_string, optional = TRUE, max_length = 255L)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -5576,6 +6605,15 @@ casedb_SimilarCase <- genepix_class(
 #' The rank of the tree algorithm, if relevant.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -5594,6 +6632,10 @@ casedb_TreeAlgorithm <- genepix_class(
         `description` = field_spec(t_string, optional = TRUE, max_length = 1000L),
         `is_ultrametric` = field_spec(t_logical, required = TRUE),
         `rank` = field_spec(t_integer, optional = TRUE)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -5632,6 +6674,15 @@ casedb_TreeAlgorithm <- genepix_class(
 #' The rank of the tree algorithm class, if relevant.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -5647,6 +6698,10 @@ casedb_TreeAlgorithmClass <- genepix_class(
         `is_seq_based` = field_spec(t_logical, required = TRUE),
         `is_dist_based` = field_spec(t_logical, required = TRUE),
         `rank` = field_spec(t_integer, optional = TRUE)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -5736,6 +6791,15 @@ casedb_TreeAlgorithmClass <- genepix_class(
 #' Whether case set be updated, limited to the CaseTypes in the CaseTypeSet
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -5763,6 +6827,10 @@ casedb_UserAccessCasePolicy <- genepix_class(
         `write_col_set` = field_spec(t_model("casedb_ColSet"), optional = TRUE),
         `read_case_set` = field_spec(t_logical, required = TRUE),
         `write_case_set` = field_spec(t_logical, required = TRUE)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -5840,6 +6908,15 @@ casedb_UserAccessCasePolicy <- genepix_class(
 #' The data collection from which the CaseTypeSet is shared
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -5863,5 +6940,9 @@ casedb_UserShareCasePolicy <- genepix_class(
         `user` = field_spec(t_model("commondb_User"), optional = TRUE),
         `from_data_collection_id` = field_spec(t_uuid, required = TRUE),
         `from_data_collection` = field_spec(t_model("commondb_DataCollection"), optional = TRUE)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )

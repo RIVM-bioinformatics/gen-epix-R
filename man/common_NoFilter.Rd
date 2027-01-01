@@ -19,4 +19,37 @@ Whether to invert the filter.
 }
 }
 
+\section{Methods}{
+
+\describe{
+\item{\code{filter_column()}}{
+Yield every column value when the filter is not inverted.
+}
+\item{\code{filter_rows()}}{
+Yield every row when the filter is not inverted.
+}
+\item{\code{get_key()}}{
+Return the key configured for row matching.
+}
+\item{\code{is_composite}}{
+Return whether this filter combines multiple child filters.
+}
+\item{\code{match_column()}}{
+Yield a pass-through match for every column value.
+}
+\item{\code{match_row()}}{
+Return the pass-through result for a row.
+}
+\item{\code{match_rows()}}{
+Yield a pass-through match for every row unless inverted.
+}
+\item{\code{match_value()}}{
+Match every scalar value unless the filter is inverted.
+}
+\item{\code{set_key()}}{
+Set the row key directly or transform the existing key.
+}
+}
+}
+
 \keyword{internal}

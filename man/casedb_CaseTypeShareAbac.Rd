@@ -30,4 +30,13 @@ The IDs of the data collections from which case sets may be removed from this da
 }
 }
 
+\section{Methods}{
+
+\describe{
+\item{\code{has_any_rights()}}{
+Return whether at least one source collection grants a share right.
+}
+}
+}
+
 \keyword{internal}

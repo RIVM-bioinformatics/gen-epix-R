@@ -130,4 +130,128 @@ Sequence categories that classifications in this batch reference by code and tha
 }
 }
 
+\section{Methods}{
+
+\describe{
+\item{\code{get_all_children_for_upload()}}{
+Return all uploaded children of one model class across the batch.
+
+
+\strong{Args:}
+\cr
+child_model_class: The domain child model class to collect.
+
+
+\strong{Returns:}
+\cr
+The child upload payloads for the requested model class.
+}
+\item{\code{get_missing_allele_ids()}}{
+Return referenced allele ids that are absent from self.alleles.
+}
+\item{\code{get_n_parents()}}{
+Get the number of parent objects in this batch.
+}
+\item{\code{seqdb_SampleBatchForUpload$get_parent_class()}}{
+Get the ParentForUpload class corresponding to this batch class.
+}
+\item{\code{get_parents_for_upload()}}{
+Get the list of objects to be uploaded in this batch.
+}
+\item{\code{get_referenced_allele_ids()}}{
+Return every allele id referenced by any sample's allele profiles.
+
+Handles all three SeqProfileForUpload allele representations
+(locus_allele_id_map, allele_ids, content) rather than trusting a
+single one, since a profile can be normalized to carry more than one
+of them at once (e.g. allele_ids input also derives content).
+
+
+\strong{Raises:}
+\cr
+NotImplementedError: If an allele profile has no supported
+representation from which to determine allele IDs.
+}
+\item{\code{get_referenced_protocol_codes()}}{
+Return every protocol code referenced by any child of any sample.
+}
+\item{\code{get_referenced_protocol_ids()}}{
+Return every protocol id referenced by any child of any sample.
+
+Children that reference their protocol by code only (protocol_id is the null
+ID) are not included; see get_referenced_protocol_codes.
+}
+\item{\code{get_referenced_seq_category_keys()}}{
+Return the category ids and codes that any classification references.
+}
+\item{\code{get_unreferenced_protocols()}}{
+Return the batch protocols that no child references, by id or by code.
+}
+\item{\code{get_unreferenced_seq_categories()}}{
+Return the batch categories that no classification references.
+}
+\item{\code{has_ast_measurements}}{
+Indicates whether there are any AST measurements in the sample set.
+}
+\item{\code{has_pcr_measurements}}{
+Indicates whether there are any PCR measurements in the sample set.
+}
+\item{\code{has_read_sets}}{
+Indicates whether there are any read sets in the sample set.
+}
+\item{\code{has_seq_classifications}}{
+Indicates whether there are any seq classifications in the sample set.
+}
+\item{\code{has_seq_profiles}}{
+Indicates whether there are any sequence profiles in the sample set.
+}
+\item{\code{has_seq_taxonomies}}{
+Indicates whether there are any seq taxonomies in the sample set.
+}
+\item{\code{has_seqs}}{
+Indicates whether there are any sequences in the sample set.
+}
+\item{\code{seqdb_SampleBatchForUpload$merge()}}{
+Merge batches, unioning alleles, protocols and categories before pruning.
+
+Union rather than the base class's plain "copy batches[0]" behavior:
+result.alleles must cover every source's alleles or the merged batch
+can reference alleles present in neither source (a hard error
+server-side). Stays None only when every source's alleles is None -
+a non-None result here can manufacture a spurious "missing allele"
+requirement out of nothing. Protocols are unioned the same way, since a child may
+reference a protocol that only another source carries. A protocol whose id awaits
+set-code resolution is deduplicated by code instead. Categories are unioned by
+code.
+}
+\item{\code{subset()}}{
+Return a new batch keeping only the parents matching predicate.
+
+Whole-parent granularity: a parent is kept with all its children or not
+at all, since splitting one parent across batches would break the
+batch's child-id and intra-parent-link validators.
+}
+\item{\code{subset_by_index()}}{
+Return a new batch keeping only the parents at the given indices.
+}
+\item{\code{trim_alleles()}}{
+Drop alleles from self.alleles that no profile references, in place.
+
+also_exclude additionally drops alleles already known to exist
+elsewhere (e.g. already stored on a remote seqdb instance) even
+though they are referenced: the server only needs to be sent alleles
+it doesn't have yet. This is the one place allele trimming happens,
+so a caller preparing a batch for upload to a remote instance can
+pass its already-stored allele ids here rather than filtering
+separately.
+}
+\item{\code{trim_protocols()}}{
+Drop protocols from self.protocols that no child references, in place.
+}
+\item{\code{trim_seq_categories()}}{
+Drop categories from self.seq_categories that nothing references, in place.
+}
+}
+}
+
 \keyword{internal}

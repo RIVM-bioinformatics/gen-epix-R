@@ -87,4 +87,46 @@ The GenBank accession code of the reference sequence
 }
 }
 
+\section{Methods}{
+
+\describe{
+\item{\code{get_nucleotide_seq()}}{
+Return the nucleotide sequence represented by this model.
+
+
+\strong{Args:}
+\cr
+ref_seq_str: Reference sequence required for reference-based content.
+
+
+\strong{Returns:}
+\cr
+The sequence as a nucleotide string when the format is directly supported.
+
+
+\strong{Raises:}
+\cr
+ValueError: If a required reference sequence or valid mutation position is
+missing.
+\cr
+NotImplementedError: If the sequence format or required NextClade features
+cannot yet be converted.
+}
+\item{\code{get_ref_seq_id()}}{
+Return the unverified reference ID embedded in a reference-based frame.
+}
+\item{\code{seqdb_RefSeq$get_seq_hash()}}{
+Compute a UUID hash for a nucleotide sequence.
+
+Callers are responsible for normalizing the sequence first.
+}
+\item{\code{set_created()}}{
+Record the current UTC time and user as both creation and modification.
+}
+\item{\code{set_modified()}}{
+Record the current UTC time and user as the latest modification.
+}
+}
+}
+
 \keyword{internal}

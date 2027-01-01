@@ -35,6 +35,15 @@
 #' The phone number of the contact
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -50,6 +59,10 @@ commondb_Contact <- genepix_class(
         `name` = field_spec(t_string, required = TRUE, max_length = 255L),
         `email` = field_spec(t_string, optional = TRUE, max_length = 320L),
         `phone` = field_spec(t_string, optional = TRUE, max_length = 20L)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -79,6 +92,15 @@ commondb_Contact <- genepix_class(
 #' The description of the data collection.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -91,6 +113,10 @@ commondb_DataCollection <- genepix_class(
         `id` = field_spec(t_uuid, optional = TRUE),
         `name` = field_spec(t_string, required = TRUE, max_length = 255L),
         `description` = field_spec(t_string, optional = TRUE, max_length = 1000L)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -120,6 +146,15 @@ commondb_DataCollection <- genepix_class(
 #' The description of the data collection set.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -132,6 +167,10 @@ commondb_DataCollectionSet <- genepix_class(
         `id` = field_spec(t_uuid, optional = TRUE),
         `name` = field_spec(t_string, required = TRUE, max_length = 255L),
         `description` = field_spec(t_string, optional = TRUE, max_length = 1000L)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -167,6 +206,15 @@ commondb_DataCollectionSet <- genepix_class(
 #' The data collection
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -181,6 +229,10 @@ commondb_DataCollectionSetMember <- genepix_class(
         `data_collection_set` = field_spec(t_model("commondb_DataCollectionSet"), optional = TRUE),
         `data_collection_id` = field_spec(t_uuid, required = TRUE),
         `data_collection` = field_spec(t_model("commondb_DataCollection"), optional = TRUE)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -207,6 +259,15 @@ commondb_DataCollectionSetMember <- genepix_class(
 #' Per model name, the number of deleted records as a string, or the error message when the deletion of that model failed.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -218,6 +279,10 @@ commondb_DeleteAllOperationalDataResult <- genepix_class(
         `modified_by` = field_spec(t_uuid, optional = TRUE),
         `success` = field_spec(t_logical, required = TRUE),
         `details` = field_spec(t_dict(t_string), default = list(factory = "empty"))
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -244,6 +309,15 @@ commondb_DeleteAllOperationalDataResult <- genepix_class(
 #' Detailed information about the result of the deletion operation.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -255,6 +329,10 @@ commondb_DeleteAllRefDataResult <- genepix_class(
         `modified_by` = field_spec(t_uuid, optional = TRUE),
         `success` = field_spec(t_logical, required = TRUE),
         `details` = field_spec(t_dict(t_string), default = list(factory = "empty"))
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -329,6 +407,15 @@ commondb_IdentifierForUpload <- genepix_class(
 #' The description of the identifier issuer.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -342,6 +429,10 @@ commondb_IdentifierIssuer <- genepix_class(
         `code` = field_spec(t_string, required = TRUE, max_length = 255L),
         `name` = field_spec(t_string, required = TRUE, max_length = 255L),
         `description` = field_spec(t_string, optional = TRUE, max_length = 1000L)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -374,6 +465,15 @@ commondb_IdentifierIssuer <- genepix_class(
 #' The description of the organization.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -387,6 +487,10 @@ commondb_Organization <- genepix_class(
         `code` = field_spec(t_string, required = TRUE, max_length = 255L),
         `name` = field_spec(t_string, required = TRUE, max_length = 255L),
         `description` = field_spec(t_string, optional = TRUE, max_length = 1000L)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -445,6 +549,15 @@ commondb_Organization <- genepix_class(
 #' Whether the user is an admin for the organization
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -460,6 +573,10 @@ commondb_OrganizationAdminPolicy <- genepix_class(
         `user_id` = field_spec(t_uuid, required = TRUE),
         `user` = field_spec(t_model("commondb_User"), optional = TRUE),
         `is_active` = field_spec(t_logical, required = TRUE)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -527,6 +644,15 @@ commondb_OrganizationContacts <- genepix_class(
 #' The identifier issuer corresponding to the ID
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -541,6 +667,10 @@ commondb_OrganizationIdentifierIssuerLink <- genepix_class(
         `organization` = field_spec(t_model("commondb_Organization"), optional = TRUE),
         `identifier_issuer_id` = field_spec(t_uuid, required = TRUE),
         `identifier_issuer` = field_spec(t_model("commondb_IdentifierIssuer"), optional = TRUE)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -570,6 +700,15 @@ commondb_OrganizationIdentifierIssuerLink <- genepix_class(
 #' The description of the organization set.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -582,6 +721,10 @@ commondb_OrganizationSet <- genepix_class(
         `id` = field_spec(t_uuid, optional = TRUE),
         `name` = field_spec(t_string, required = TRUE, max_length = 255L),
         `description` = field_spec(t_string, optional = TRUE, max_length = 1000L)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -617,6 +760,15 @@ commondb_OrganizationSet <- genepix_class(
 #' The organization
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -631,6 +783,10 @@ commondb_OrganizationSetMember <- genepix_class(
         `organization_set` = field_spec(t_model("commondb_OrganizationSet"), optional = TRUE),
         `organization_id` = field_spec(t_uuid, required = TRUE),
         `organization` = field_spec(t_model("commondb_Organization"), optional = TRUE)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -675,6 +831,15 @@ commondb_OrganizationSetMember <- genepix_class(
 #' Whether the system outage is currently visible, this overrides visible_from and visible_to.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -692,6 +857,10 @@ commondb_Outage <- genepix_class(
         `visible_to` = field_spec(t_datetime, optional = TRUE),
         `is_active` = field_spec(t_logical, optional = TRUE),
         `is_visible` = field_spec(t_logical, optional = TRUE)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -727,6 +896,15 @@ commondb_Outage <- genepix_class(
 #' Homepage URL of the package.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -741,6 +919,10 @@ commondb_PackageMetadata <- genepix_class(
         `version` = field_spec(t_string, required = TRUE),
         `license` = field_spec(t_string, optional = TRUE),
         `homepage` = field_spec(t_string, optional = TRUE)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -773,6 +955,15 @@ commondb_PackageMetadata <- genepix_class(
 #' The name of an organization, UNIQUE
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -786,6 +977,10 @@ commondb_Site <- genepix_class(
         `organization_id` = field_spec(t_uuid, required = TRUE),
         `organization` = field_spec(t_model("commondb_Organization"), optional = TRUE),
         `name` = field_spec(t_string, required = TRUE, max_length = 255L)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -905,6 +1100,15 @@ commondb_Site <- genepix_class(
 #' The requested IDs for which no object exists. Their traces were not added.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -917,6 +1121,10 @@ commondb_TraceUpdateResult <- genepix_class(
         `updated_ids` = field_spec(t_list(t_uuid), default = list(factory = "empty")),
         `unchanged_ids` = field_spec(t_list(t_uuid), default = list(factory = "empty")),
         `missing_ids` = field_spec(t_list(t_uuid), default = list(factory = "empty"))
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -2067,6 +2275,88 @@ commondb_TraceUpdateResult <- genepix_class(
 #' Indicates whether the object did not exist before start of the upload. False in case upload failed before this could be determined.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{add_error()}}{
+#' Append an ERROR-severity log item and update the status.
+#' }
+#' \item{\code{add_info()}}{
+#' Append an INFO-severity log item.
+#' }
+#' \item{\code{add_logs()}}{
+#' Add log items to the upload result.
+#'
+#' If any of the added log items has severity ERROR, the upload status is set to
+#' FAILED.
+#' }
+#' \item{\code{add_warning()}}{
+#' Append a WARN-severity log item.
+#' }
+#' \item{\code{get_errors()}}{
+#' Return a list of log items with ERROR severity.
+#' }
+#' \item{\code{get_identifier_upload_results()}}{
+#' Get the upload results for the identifiers associated with the model, if any.
+#' }
+#' \item{\code{get_infos()}}{
+#' Return a list of log items with INFO severity.
+#' }
+#' \item{\code{get_warnings()}}{
+#' Return a list of log items with WARN severity.
+#' }
+#' \item{\code{has_errors()}}{
+#' Return True if any log item has ERROR severity.
+#' }
+#' \item{\code{has_infos()}}{
+#' Return True if any log item has INFO severity.
+#' }
+#' \item{\code{has_log_code()}}{
+#' Return True if any log item carries the given code.
+#' }
+#' \item{\code{has_warnings()}}{
+#' Return True if any log item has WARN severity.
+#' }
+#' \item{\code{is_completed()}}{
+#' Return True if the completion log code is present.
+#' }
+#' \item{\code{is_failed()}}{
+#' Return True if status is FAILED.
+#' }
+#' \item{\code{is_mixed()}}{
+#' Return True if status is MIXED.
+#' }
+#' \item{\code{is_pending()}}{
+#' Return True if status is PENDING.
+#' }
+#' \item{\code{is_success()}}{
+#' Return True if status is SUCCESS.
+#' }
+#' \item{\code{is_unsuccessful()}}{
+#' Return True if status is FAILED or MIXED.
+#'
+#' PENDING is deliberately excluded: a result that hasn't concluded yet
+#' isn't unsuccessful, it's undetermined. Equivalent to
+#' ``is_failed() or is_mixed()``, the recurring "did this batch/result
+#' fail at least partially" check duplicated across every consumer
+#' before this method existed.
+#' }
+#' \item{\code{set_completed()}}{
+#' Write the completion log entry and set status to SUCCESS if still PENDING.
+#'
+#' Uses ``== PENDING`` rather than ``!= ERROR`` so that subclasses can call
+#' their own status-propagation logic before calling super(), without the base
+#' method overwriting an already-set MIXED or ERROR status.
+#' }
+#' \item{\code{set_failed()}}{
+#' Set status to FAILED.
+#' }
+#' \item{\code{set_mixed()}}{
+#' Set status to MIXED.
+#' }
+#' \item{\code{set_success()}}{
+#' Set status to SUCCESS.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -2079,7 +2369,32 @@ commondb_UploadResult <- genepix_class(
         `source_id` = field_spec(t_string, optional = TRUE),
         `id` = field_spec(t_uuid, optional = TRUE),
         `is_new` = field_spec(t_logical, default = FALSE)
-    )
+    ),
+    methods = list(
+        add_error = Result_methods$add_error,
+        add_info = ResultStatusMixin_methods$add_info,
+        add_logs = Result_methods$add_logs,
+        add_warning = Result_methods$add_warning,
+        get_errors = Result_methods$get_errors,
+        get_identifier_upload_results = UploadResult_methods$get_identifier_upload_results,
+        get_infos = Result_methods$get_infos,
+        get_warnings = Result_methods$get_warnings,
+        has_errors = Result_methods$has_errors,
+        has_infos = Result_methods$has_infos,
+        has_log_code = ResultStatusMixin_methods$has_log_code,
+        has_warnings = Result_methods$has_warnings,
+        is_completed = ResultStatusMixin_methods$is_completed,
+        is_failed = ResultStatusMixin_methods$is_failed,
+        is_mixed = ResultStatusMixin_methods$is_mixed,
+        is_pending = ResultStatusMixin_methods$is_pending,
+        is_success = ResultStatusMixin_methods$is_success,
+        is_unsuccessful = ResultStatusMixin_methods$is_unsuccessful,
+        set_completed = ResultStatusMixin_methods$set_completed,
+        set_failed = ResultStatusMixin_methods$set_failed,
+        set_mixed = ResultStatusMixin_methods$set_mixed,
+        set_success = ResultStatusMixin_methods$set_success
+    ),
+    constants = list(COMPLETED_CODE = "a5b6c7d8", COMPLETED_MESSAGE = "Load completed.")
 )
 
 #' @noMd
@@ -3945,6 +4260,94 @@ commondb_UploadResult <- genepix_class(
 #' The upload results for the identifiers associated with the model, if any.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{add_error()}}{
+#' Append an ERROR-severity log item and update the status.
+#' }
+#' \item{\code{add_info()}}{
+#' Append an INFO-severity log item.
+#' }
+#' \item{\code{add_logs()}}{
+#' Add log items to the upload result.
+#'
+#' If any of the added log items has severity ERROR, the upload status is set to
+#' FAILED.
+#' }
+#' \item{\code{add_warning()}}{
+#' Append a WARN-severity log item.
+#' }
+#' \item{\code{get_errors()}}{
+#' Return a list of log items with ERROR severity.
+#' }
+#' \item{\code{get_identifier_upload_results()}}{
+#' Return the nested upload results for this object's identifiers.
+#' }
+#' \item{\code{get_infos()}}{
+#' Return a list of log items with INFO severity.
+#' }
+#' \item{\code{get_warnings()}}{
+#' Return a list of log items with WARN severity.
+#' }
+#' \item{\code{has_errors()}}{
+#' Return True if any log item has ERROR severity.
+#' }
+#' \item{\code{has_infos()}}{
+#' Return True if any log item has INFO severity.
+#' }
+#' \item{\code{has_log_code()}}{
+#' Return True if any log item carries the given code.
+#' }
+#' \item{\code{has_warnings()}}{
+#' Return True if any log item has WARN severity.
+#' }
+#' \item{\code{is_completed()}}{
+#' Return True if the completion log code is present.
+#' }
+#' \item{\code{is_failed()}}{
+#' Return True if status is FAILED.
+#' }
+#' \item{\code{is_mixed()}}{
+#' Return True if status is MIXED.
+#' }
+#' \item{\code{is_pending()}}{
+#' Return True if status is PENDING.
+#' }
+#' \item{\code{is_success()}}{
+#' Return True if status is SUCCESS.
+#' }
+#' \item{\code{is_unsuccessful()}}{
+#' Return True if status is FAILED or MIXED.
+#'
+#' PENDING is deliberately excluded: a result that hasn't concluded yet
+#' isn't unsuccessful, it's undetermined. Equivalent to
+#' ``is_failed() or is_mixed()``, the recurring "did this batch/result
+#' fail at least partially" check duplicated across every consumer
+#' before this method existed.
+#' }
+#' \item{\code{propagate_identifier_failures()}}{
+#' Mark this result as failed when an identifier result has failed.
+#'
+#' This ensures a client checking only this result's own status does
+#' not miss a failure that was only recorded on a nested identifier.
+#' }
+#' \item{\code{set_completed()}}{
+#' Write the completion log entry and set status to SUCCESS if still PENDING.
+#'
+#' Uses ``== PENDING`` rather than ``!= ERROR`` so that subclasses can call
+#' their own status-propagation logic before calling super(), without the base
+#' method overwriting an already-set MIXED or ERROR status.
+#' }
+#' \item{\code{set_failed()}}{
+#' Set status to FAILED.
+#' }
+#' \item{\code{set_mixed()}}{
+#' Set status to MIXED.
+#' }
+#' \item{\code{set_success()}}{
+#' Set status to SUCCESS.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -3958,7 +4361,33 @@ commondb_UploadResultWithIdentifiers <- genepix_class(
         `id` = field_spec(t_uuid, optional = TRUE),
         `is_new` = field_spec(t_logical, default = FALSE),
         `identifiers` = field_spec(t_list(t_model("commondb_UploadResult")), optional = TRUE)
-    )
+    ),
+    methods = list(
+        add_error = Result_methods$add_error,
+        add_info = ResultStatusMixin_methods$add_info,
+        add_logs = Result_methods$add_logs,
+        add_warning = Result_methods$add_warning,
+        get_errors = Result_methods$get_errors,
+        get_identifier_upload_results = UploadResultWithIdentifiers_methods$get_identifier_upload_results,
+        get_infos = Result_methods$get_infos,
+        get_warnings = Result_methods$get_warnings,
+        has_errors = Result_methods$has_errors,
+        has_infos = Result_methods$has_infos,
+        has_log_code = ResultStatusMixin_methods$has_log_code,
+        has_warnings = Result_methods$has_warnings,
+        is_completed = ResultStatusMixin_methods$is_completed,
+        is_failed = ResultStatusMixin_methods$is_failed,
+        is_mixed = ResultStatusMixin_methods$is_mixed,
+        is_pending = ResultStatusMixin_methods$is_pending,
+        is_success = ResultStatusMixin_methods$is_success,
+        is_unsuccessful = ResultStatusMixin_methods$is_unsuccessful,
+        propagate_identifier_failures = UploadResultWithIdentifiers_methods$propagate_identifier_failures,
+        set_completed = ResultStatusMixin_methods$set_completed,
+        set_failed = ResultStatusMixin_methods$set_failed,
+        set_mixed = ResultStatusMixin_methods$set_mixed,
+        set_success = ResultStatusMixin_methods$set_success
+    ),
+    constants = list(COMPLETED_CODE = "a5b6c7d8", COMPLETED_MESSAGE = "Load completed.")
 )
 
 #' @noMd
@@ -4015,6 +4444,18 @@ commondb_UploadResultWithIdentifiers <- genepix_class(
 #' The organization of the user
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{get_key()}}{
+#' Return the normalized key used to identify this user.
+#' }
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -4033,6 +4474,11 @@ commondb_User <- genepix_class(
         `roles` = field_spec(t_list(t_string, set = TRUE), required = TRUE, min_length = 1L, max_length = 255L),
         `organization_id` = field_spec(t_uuid, required = TRUE),
         `organization` = field_spec(t_model("commondb_Organization"), optional = TRUE)
+    ),
+    methods = list(
+        get_key = User_methods$get_key,
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -4096,6 +4542,15 @@ commondb_User <- genepix_class(
 #' The organization that the new user will belong to
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -4117,6 +4572,10 @@ commondb_UserInvitation <- genepix_class(
         `invited_by_user` = field_spec(t_model("commondb_User"), optional = TRUE),
         `organization_id` = field_spec(t_uuid, required = TRUE),
         `organization` = field_spec(t_model("commondb_Organization"), optional = TRUE)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -4146,6 +4605,15 @@ commondb_UserInvitation <- genepix_class(
 #' The organizations that the user may be assigned by the inviting user.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -4158,6 +4626,10 @@ commondb_UserInvitationConstraints <- genepix_class(
         `id` = field_spec(t_uuid, optional = TRUE),
         `roles` = field_spec(t_list(t_string, set = TRUE), required = TRUE, max_length = 255L),
         `organization_ids` = field_spec(t_list(t_uuid, set = TRUE), required = TRUE, max_length = 1000000L)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 

@@ -51,4 +51,16 @@ The Newick representation of the phylogenetic tree.
 }
 }
 
+\section{Methods}{
+
+\describe{
+\item{\code{set_created()}}{
+Record the current UTC time and user as both creation and modification.
+}
+\item{\code{set_modified()}}{
+Record the current UTC time and user as the latest modification.
+}
+}
+}
+
 \keyword{internal}

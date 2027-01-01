@@ -60,4 +60,16 @@ The data content of the case as \{col_id: str_value | None\}. Only columns defin
 }
 }
 
+\section{Methods}{
+
+\describe{
+\item{\code{set_created()}}{
+Record the current UTC time and user as both creation and modification.
+}
+\item{\code{set_modified()}}{
+Record the current UTC time and user as the latest modification.
+}
+}
+}
+
 \keyword{internal}

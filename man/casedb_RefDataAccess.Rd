@@ -54,4 +54,37 @@ The IDs of the RefDims to which the RefCols in ref_col_ids refer.
 }
 }
 
+\section{Methods}{
+
+\describe{
+\item{\code{get_case_type_filter()}}{
+Return a CaseType filter, or ``None`` for full access.
+}
+\item{\code{get_case_type_set_filter()}}{
+Return a CaseTypeSet filter, or ``None`` for full access.
+}
+\item{\code{get_col_filter()}}{
+Return a column filter, or ``None`` for full access.
+}
+\item{\code{get_col_set_filter()}}{
+Return a filter for ColSets, or ``None`` for full access.
+}
+\item{\code{get_dim_filter()}}{
+Return a dimension filter, or ``None`` for full access.
+}
+\item{\code{get_ref_col_filter()}}{
+Return a reference-column filter, or ``None`` for full access.
+}
+\item{\code{get_ref_dim_filter()}}{
+Return a reference-dimension filter, or ``None`` for full access.
+}
+\item{\code{set_created()}}{
+Record the current UTC time and user as both creation and modification.
+}
+\item{\code{set_modified()}}{
+Record the current UTC time and user as the latest modification.
+}
+}
+}
+
 \keyword{internal}

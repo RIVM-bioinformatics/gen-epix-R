@@ -49,4 +49,16 @@ The casedb case(s) derived from this sample, as \{case_id: case_type_id\}. Used 
 }
 }
 
+\section{Methods}{
+
+\describe{
+\item{\code{set_created()}}{
+Record the current UTC time and user as both creation and modification.
+}
+\item{\code{set_modified()}}{
+Record the current UTC time and user as the latest modification.
+}
+}
+}
+
 \keyword{internal}

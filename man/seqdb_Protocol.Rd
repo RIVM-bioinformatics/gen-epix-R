@@ -111,4 +111,84 @@ A dictionary of additional properties specific to the protocol. Must be JSON-ser
 }
 }
 
+\section{Methods}{
+
+\describe{
+\item{\code{seqdb_Protocol$derive_id()}}{
+Return the reproducible id of a commit-derived protocol.
+
+The id is the uuid5 of the dot-delimited string representations of the
+arguments, in signature order, in ID_NAMESPACE.
+
+
+\strong{Args:}
+\cr
+git_commit_hash: The commit hash identifying the protocol version.
+\cr
+protocol_type: The type of protocol.
+\cr
+ref_seq_id: The reference sequence used, if any.
+\cr
+seq_category_set_id: The sequence category set used, if any.
+\cr
+locus_set_id: The locus set used, if any.
+\cr
+seq_profile_type: The sequence profile type, if any.
+\cr
+seq_distance_type: The sequence distance type, if any.
+
+
+\strong{Returns:}
+\cr
+The id derived from the protocol fields.
+
+
+\strong{Raises:}
+\cr
+ValueError: If the commit hash is missing or the fields are incompatible
+with the protocol or profile type.
+}
+\item{\code{get_seq_profile_type_for_distance_protocol()}}{
+Return the sequence-profile type used by this distance protocol.
+
+
+\strong{Returns:}
+\cr
+The profile type associated with this protocol's distance type.
+
+
+\strong{Raises:}
+\cr
+ValueError: If this is not a distance protocol or its distance type has no
+associated profile type.
+}
+\item{\code{seqdb_Protocol$get_set_field()}}{
+Return the set field that identifies a protocol's results.
+
+It is the set the protocol's results are expressed against: the seq category set
+of a classification, the locus set of a locus-based profile and the reference
+sequence of a reference-based profile. Other protocol types are identified without
+a set.
+
+
+\strong{Args:}
+\cr
+protocol_type: The protocol type.
+\cr
+seq_profile_type: The profile type, for a SEQ_PROFILE protocol.
+
+
+\strong{Returns:}
+\cr
+``seq_category_set_id``, ``locus_set_id``, ``ref_seq_id`` or None.
+}
+\item{\code{set_created()}}{
+Record the current UTC time and user as both creation and modification.
+}
+\item{\code{set_modified()}}{
+Record the current UTC time and user as the latest modification.
+}
+}
+}
+
 \keyword{internal}

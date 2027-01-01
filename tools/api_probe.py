@@ -57,6 +57,7 @@ EXCLUDED_MODEL_MEMBERS = {
     "Model.model_entity": "part of the Python framework",
     "Model.model_name": "part of the Python framework",
     "Filter.return_self": "identity helper of the filter methods",
+    "BaseIdentifier.create_entity": "builds the ORM entity of the Python framework",
 }
 # Entries of the exception lists that apply to the source.
 APPLIED_EXCEPTIONS: set[str] = set()
@@ -208,8 +209,9 @@ class Describer:
             values = [enum_value(a) if isinstance(a, enum.Enum) else a for a in args]
             return {"kind": "literal", "values": values}, False
         if origin in (list, set, frozenset, collections.abc.Sequence, collections.abc.Iterable, collections.abc.Set):
-            item = self.type_of(args[0])[0] if args else {"kind": "any"}
-            return {"kind": "list", "item": item, "set": origin in (set, frozenset, collections.abc.Set)}, False
+            item, nullable = self.type_of(args[0]) if args else ({"kind": "any"}, False)
+            is_set = origin in (set, frozenset, collections.abc.Set)
+            return {"kind": "list", "item": item, "set": is_set, "nullable": nullable}, False
         if origin in (dict, collections.abc.Mapping):
             value = self.type_of(args[1])[0] if args else {"kind": "any"}
             return {"kind": "dict", "value": value}, False
@@ -369,6 +371,36 @@ def model_members(cls: type) -> list[dict]:
     return [members[name] for name in sorted(members)]
 
 
+def class_constants(cls: type, describer: Describer) -> dict:
+    """Return the class constants that the hand-written R methods use."""
+    constants: dict = {}
+    for name in ("COMPLETED_CODE", "COMPLETED_MESSAGE", "PARENTS_FOR_UPLOAD_FIELD_NAME", "PARENT_FIELD_NAME"):
+        value = getattr(cls, name, None)
+        if isinstance(value, str):
+            constants[name] = value
+    for name in ("PARENT_FOR_UPLOAD_CLASS", "BATCH_FOR_UPLOAD_CLASS"):
+        value = getattr(cls, name, None)
+        if isinstance(value, type):
+            constants[name] = describer.model(value)
+    children = getattr(cls, "CHILDREN_FIELD_NAME_MAP", None)
+    if children:
+        for_upload = cls.CHILD_FOR_UPLOAD_CLASS_MAP
+        constants["CHILDREN_FIELD_NAME_MAP"] = {describer.model(k): v for k, v in children.items()}
+        constants["CHILD_FIELD_NAMES"] = list(children.values())
+        constants["CHILD_FOR_UPLOAD_CLASS_MAP"] = {
+            describer.model(k): describer.model(v) for k, v in for_upload.items()
+        }
+        constants["CHILD_ID_FIELD_MAP"] = {
+            describer.model(v): v.ENTITY.get_id_field_name() for v in for_upload.values()
+        }
+        constants["CHILD_INTRA_PARENT_LINKS_MAP"] = {
+            describer.model(k): {field: describer.model(target) for field, target in links}
+            for k, links in cls.CHILD_INTRA_PARENT_LINKS_MAP.items()
+        }
+        constants["CHILD_ORDER"] = [describer.model(c) for c in cls.get_child_order()]
+    return constants
+
+
 def client_methods(client: type, describer: Describer) -> list[dict]:
     methods = []
     for name, member in vars(client).items():
@@ -500,11 +532,17 @@ def main() -> None:
             if name != "user":
                 describer.type_of(field.annotation)
 
+    constants: dict[str, dict] = {}
+    while len(constants) < len(describer.models):
+        for name, cls in list(describer.models.items()):
+            if name not in constants:
+                constants[name] = class_constants(cls, describer)
+
     classes = []
     for name, cls in sorted(describer.models.items()):
         classes.append({"kind": "model", "rname": name, "name": cls.__name__, "app": app_of(cls),
                         "doc": inspect.getdoc(cls), "fields": describer.fields_of(cls),
-                        "members": model_members(cls)})
+                        "members": model_members(cls), "constants": constants[name]})
     crud_commands = set().union(*app_crud.values())
     for name, cls in sorted(describer.commands.items()):
         entry = {"kind": "command", "rname": name, "name": cls.__name__, "app": app_of(cls),

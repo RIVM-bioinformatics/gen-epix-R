@@ -25,7 +25,9 @@ t_any <- list(kind = "any")
 t_enum <- function(values, codes = NULL) list(kind = "enum", values = values, codes = codes)
 t_literal <- function(...) list(kind = "literal", values = c(...))
 t_model <- function(...) list(kind = "model", classes = c(...))
-t_list <- function(item, set = FALSE) list(kind = "list", item = item, set = set)
+t_list <- function(item, set = FALSE, nullable = FALSE) {
+    list(kind = "list", item = item, set = set, nullable = nullable)
+}
 t_dict <- function(value) list(kind = "dict", value = value)
 
 field_spec <- function(
@@ -220,18 +222,35 @@ coerce_list <- function(value, type, path) {
         if (is.null(item) && type$item$kind == "any") {
             return(NULL)
         }
+        if (isTRUE(type$nullable) && is_missing_value(item)) {
+            return(NULL)
+        }
         coerce_value(item, type$item, paste0(path, "[[", index, "]]"))
     })
     if (type$item$kind %in% SCALAR_KINDS) {
-        items <- if (length(items) > 0L) {
-            unlist(items, use.names = FALSE)
-        } else {
-            switch(type$item$kind,
-                integer = integer(), number = numeric(), logical = logical(), character()
-            )
-        }
+        items <- unlist_values(items, type$item$kind)
     }
     if (type$set) unique(items) else items
+}
+
+is_missing_value <- function(value) {
+    is.null(value) || (length(value) == 1L && !is.list(value) && is.na(value))
+}
+
+# A typed vector of scalar values; NULL items become NA.
+unlist_values <- function(items, kind) {
+    if (length(items) == 0L) {
+        return(switch(kind,
+            integer = integer(), number = numeric(), logical = logical(), character()
+        ))
+    }
+    missing_value <- switch(kind,
+        integer = NA_integer_, number = NA_real_, logical = NA, NA_character_
+    )
+    unlist(
+        lapply(items, function(item) if (is.null(item)) missing_value else item),
+        use.names = FALSE
+    )
 }
 
 coerce_dict <- function(value, type, path) {
@@ -245,23 +264,13 @@ coerce_dict <- function(value, type, path) {
     items <- lapply(keys, function(key) {
         item <- value[[key]]
         # A NULL or NA value of a dictionary stays a missing value.
-        if (is.null(item) || (length(item) == 1L && !is.list(item) && is.na(item))) {
+        if (is_missing_value(item)) {
             return(NULL)
         }
         coerce_value(item, type$value, paste0(path, "[[\"", key, "\"]]"))
     })
     if (type$value$kind %in% SCALAR_KINDS) {
-        missing_value <- switch(type$value$kind,
-            integer = NA_integer_, number = NA_real_, logical = NA, NA_character_
-        )
-        items <- lapply(items, function(item) if (is.null(item)) missing_value else item)
-        items <- if (length(items) > 0L) {
-            unlist(items, use.names = FALSE)
-        } else {
-            switch(type$value$kind,
-                integer = integer(), number = numeric(), logical = logical(), character()
-            )
-        }
+        items <- unlist_values(items, type$value$kind)
     }
     names(items) <- keys
     items
@@ -314,17 +323,15 @@ encode_value <- function(value, type) {
         bytes = rawToChar(value),
         enum = if (is.null(type$codes)) value else type$codes[[match(value, type$values)]],
         model = if (inherits(value, "R6")) value$to_wire() else value,
-        list = lapply(unname(as.list(value)), encode_value, type = type$item),
+        list = lapply(unname(as.list(value)), function(item) {
+            if (is_missing_value(item)) NULL else encode_value(item, type$item)
+        }),
         dict = {
             if (length(value) == 0L) {
                 structure(list(), names = character())
             } else {
                 items <- lapply(as.list(value), function(item) {
-                    if (length(item) == 1L && !is.list(item) && is.na(item)) {
-                        NULL
-                    } else {
-                        encode_value(item, type$value)
-                    }
+                    if (is_missing_value(item)) NULL else encode_value(item, type$value)
                 })
                 names(items) <- names(value)
                 items
@@ -480,6 +487,7 @@ GenepixModel <- R6::R6Class(
     private = list(
         .specs = list(),
         .class_id = NULL,
+        .constants = list(),
         deep_clone = function(name, value) copy_value(value)
     )
 )
@@ -490,11 +498,16 @@ GenepixModel <- R6::R6Class(
 #' @param id Name of the R class, unique in the package.
 #' @param fields Named list of field specifications.
 #' @param methods Named list of methods, including those of Python parent classes.
-#' @param active Named list of active bindings for computed fields.
+#' @param active Named list of active bindings for computed fields and properties.
+#' @param static Named list of static methods, set on the class itself.
+#' @param class_methods Named list of class methods; each gets the class as its
+#'   first argument.
+#' @param constants Named list of Python class constants.
 #' @param private_members Additional private members.
 #' @noRd
 genepix_class <- function(classname, id, fields = list(), methods = list(),
-                          active = list(), private_members = list(),
+                          active = list(), static = list(), class_methods = list(),
+                          constants = list(), private_members = list(),
                           inherit_class = NULL) {
     public <- stats::setNames(vector("list", length(fields)), names(fields))
     public <- c(public, methods)
@@ -506,13 +519,29 @@ genepix_class <- function(classname, id, fields = list(), methods = list(),
         inherit = if (is.null(inherit_class)) GenepixModel else inherit_class,
         public = public,
         active = if (length(active) > 0L) active,
-        private = c(list(.specs = fields, .class_id = id), private_members),
+        private = c(
+            list(.specs = fields, .class_id = id, .constants = constants),
+            private_members
+        ),
         parent_env = environment()
     )
     generator$field_specs <- fields
     generator$class_id <- id
+    generator$constants <- constants
+    for (name in names(static)) {
+        generator[[name]] <- static[[name]]
+    }
+    for (name in names(class_methods)) {
+        generator[[name]] <- bind_class(class_methods[[name]], generator)
+    }
     genepix_classes[[id]] <- generator
     generator
+}
+
+bind_class <- function(method, generator) {
+    force(method)
+    force(generator)
+    function(...) method(generator, ...)
 }
 
 #' Base class of the CRUD commands

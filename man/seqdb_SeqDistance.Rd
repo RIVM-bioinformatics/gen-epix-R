@@ -109,4 +109,33 @@ The sequence profile.
 }
 }
 
+\section{Methods}{
+
+\describe{
+\item{\code{get_profile_distance_map()}}{
+Decode the stored JSON profile-distance map.
+
+
+\strong{Returns:}
+\cr
+Distances keyed by sequence-profile identifier.
+
+
+\strong{Raises:}
+\cr
+ValueError: If the content uses an unsupported sequence-distance format.
+\cr
+json.JSONDecodeError: If the content is not valid JSON.
+\cr
+ValueError: If a JSON map key is not a valid UUID.
+}
+\item{\code{set_created()}}{
+Record the current UTC time and user as both creation and modification.
+}
+\item{\code{set_modified()}}{
+Record the current UTC time and user as the latest modification.
+}
+}
+}
+
 \keyword{internal}

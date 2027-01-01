@@ -45,4 +45,26 @@ Whether case set be updated, limited to the CaseType and data collection
 }
 }
 
+\section{Methods}{
+
+\describe{
+\item{\code{has_any_rights()}}{
+Return whether at least one access right is granted.
+}
+\item{\code{is_allowed()}}{
+Check if the specified right is allowed for this case type access.
+
+
+\strong{Args:}
+\cr
+right: The case right to check.
+
+
+\strong{Returns:}
+\cr
+bool: True if the right is allowed, False otherwise.
+}
+}
+}
+
 \keyword{internal}

@@ -177,4 +177,16 @@ User guidance:\\nNot part of OMOP CDM. The seqdb sample(s) that are the same phy
 }
 }
 
+\section{Methods}{
+
+\describe{
+\item{\code{set_created()}}{
+Record the current UTC time and user as both creation and modification.
+}
+\item{\code{set_modified()}}{
+Record the current UTC time and user as the latest modification.
+}
+}
+}
+
 \keyword{internal}

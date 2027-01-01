@@ -48,4 +48,19 @@ The ordered IDs of the loci in the locus set.
 }
 }
 
+\section{Methods}{
+
+\describe{
+\item{\code{n_loci}}{
+Return the number of loci in this set.
+}
+\item{\code{set_created()}}{
+Record the current UTC time and user as both creation and modification.
+}
+\item{\code{set_modified()}}{
+Record the current UTC time and user as the latest modification.
+}
+}
+}
+
 \keyword{internal}

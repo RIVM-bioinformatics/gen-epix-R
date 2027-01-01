@@ -1151,4 +1151,89 @@ Indicates whether the object did not exist before start of the upload. False in 
 }
 }
 
+\section{Methods}{
+
+\describe{
+\item{\code{add_error()}}{
+Append an ERROR-severity log item and update the status.
+}
+\item{\code{add_info()}}{
+Append an INFO-severity log item.
+}
+\item{\code{add_logs()}}{
+Add log items to the upload result.
+
+If any of the added log items has severity ERROR, the upload status is set to
+FAILED.
+}
+\item{\code{add_warning()}}{
+Append a WARN-severity log item.
+}
+\item{\code{get_errors()}}{
+Return a list of log items with ERROR severity.
+}
+\item{\code{get_identifier_upload_results()}}{
+Get the upload results for the identifiers associated with the model, if any.
+}
+\item{\code{get_infos()}}{
+Return a list of log items with INFO severity.
+}
+\item{\code{get_warnings()}}{
+Return a list of log items with WARN severity.
+}
+\item{\code{has_errors()}}{
+Return True if any log item has ERROR severity.
+}
+\item{\code{has_infos()}}{
+Return True if any log item has INFO severity.
+}
+\item{\code{has_log_code()}}{
+Return True if any log item carries the given code.
+}
+\item{\code{has_warnings()}}{
+Return True if any log item has WARN severity.
+}
+\item{\code{is_completed()}}{
+Return True if the completion log code is present.
+}
+\item{\code{is_failed()}}{
+Return True if status is FAILED.
+}
+\item{\code{is_mixed()}}{
+Return True if status is MIXED.
+}
+\item{\code{is_pending()}}{
+Return True if status is PENDING.
+}
+\item{\code{is_success()}}{
+Return True if status is SUCCESS.
+}
+\item{\code{is_unsuccessful()}}{
+Return True if status is FAILED or MIXED.
+
+PENDING is deliberately excluded: a result that hasn't concluded yet
+isn't unsuccessful, it's undetermined. Equivalent to
+``is_failed() or is_mixed()``, the recurring "did this batch/result
+fail at least partially" check duplicated across every consumer
+before this method existed.
+}
+\item{\code{set_completed()}}{
+Write the completion log entry and set status to SUCCESS if still PENDING.
+
+Uses ``== PENDING`` rather than ``!= ERROR`` so that subclasses can call
+their own status-propagation logic before calling super(), without the base
+method overwriting an already-set MIXED or ERROR status.
+}
+\item{\code{set_failed()}}{
+Set status to FAILED.
+}
+\item{\code{set_mixed()}}{
+Set status to MIXED.
+}
+\item{\code{set_success()}}{
+Set status to SUCCESS.
+}
+}
+}
+
 \keyword{internal}

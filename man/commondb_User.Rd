@@ -58,4 +58,19 @@ The organization of the user
 }
 }
 
+\section{Methods}{
+
+\describe{
+\item{\code{get_key()}}{
+Return the normalized key used to identify this user.
+}
+\item{\code{set_created()}}{
+Record the current UTC time and user as both creation and modification.
+}
+\item{\code{set_modified()}}{
+Record the current UTC time and user as the latest modification.
+}
+}
+}
+
 \keyword{internal}

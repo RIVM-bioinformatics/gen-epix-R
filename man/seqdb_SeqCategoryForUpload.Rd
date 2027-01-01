@@ -62,4 +62,45 @@ The code of the sequence category set. Must be present if seq_category_set_id is
 }
 }
 
+\section{Methods}{
+
+\describe{
+\item{\code{seqdb_SeqCategoryForUpload$derive_id()}}{
+Return the reproducible id of a category.
+
+The id is the uuid5 of "<seq_category_set_code>.<code>" in ID_NAMESPACE, so that
+a category created by a sample upload and the same category in reference data get
+the same id. It depends on the codes only, not on the id of the set. The code is
+used as given: codes that differ only in case give different ids.
+
+
+\strong{Args:}
+\cr
+seq_category_set_code: The code of the category set.
+\cr
+code: The code of the category.
+
+
+\strong{Returns:}
+\cr
+The id derived from the set code and the code.
+}
+\item{\code{set_created()}}{
+Record the current UTC time and user as both creation and modification.
+}
+\item{\code{set_modified()}}{
+Record the current UTC time and user as the latest modification.
+}
+\item{\code{to_seq_category()}}{
+Return the category to store, without the upload-only fields.
+
+
+\strong{Raises:}
+\cr
+ValueError: If the set id or the set code is unresolved, or the id differs
+from the derived id.
+}
+}
+}
+
 \keyword{internal}

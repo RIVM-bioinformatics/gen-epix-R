@@ -109,4 +109,16 @@ If the source data codes provider gender in an OMOP supported vocabulary store t
 }
 }
 
+\section{Methods}{
+
+\describe{
+\item{\code{set_created()}}{
+Record the current UTC time and user as both creation and modification.
+}
+\item{\code{set_modified()}}{
+Record the current UTC time and user as the latest modification.
+}
+}
+}
+
 \keyword{internal}

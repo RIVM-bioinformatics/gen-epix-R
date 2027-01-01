@@ -28,6 +28,148 @@
 #' The boolean operator for the composite filter.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{filter_column()}}{
+#' Yield column values that match the filter.
+#' }
+#' \item{\code{filter_rows()}}{
+#' Yield rows that satisfy the composite filter.
+#'
+#'
+#' \strong{Args:}
+#' \cr
+#' rows: Rows to filter.
+#' \cr
+#' na_values: Values treated as unavailable.
+#' \cr
+#' map_fn: A shared, per-key, or per-filter value mapping.
+#' \cr
+#' is_model: Whether rows are model instances.
+#'
+#'
+#' \strong{Yields:}
+#' \cr
+#' Rows that satisfy the configured composition.
+#'
+#'
+#' \strong{Returns:}
+#' \cr
+#' An iterator over matching rows.
+#'
+#'
+#' \strong{Raises:}
+#' \cr
+#' ValueError: If a child filter lacks a row key or mappings are invalid.
+#' }
+#' \item{\code{get_depth()}}{
+#' Return the maximum number of nested composite filters.
+#'
+#' The root composite has depth one. Leaf filters do not add to the depth.
+#' }
+#' \item{\code{get_key()}}{
+#' Return the key configured for row matching.
+#' }
+#' \item{\code{get_keys()}}{
+#' Return leaf-filter keys in traversal order.
+#' }
+#' \item{\code{is_composite}}{
+#' Return whether this filter combines multiple child filters.
+#' }
+#' \item{\code{match_column()}}{
+#' Check if each value in a column matches the filter.
+#'
+#'
+#' \strong{Args:}
+#' \cr
+#' values (Iterable[Any | None]): The values in the column.
+#' \cr
+#' na_values (set[Any] | None, optional): Set of values to be considered as NA values. Defaults to None.
+#' \cr
+#' map_fn (Callable[[Any], Any] | None, optional): Function to be applied to each value before matching. Defaults to None.
+#'
+#'
+#' \strong{Yields:}
+#' \cr
+#' bool: True if the value matches the filter, False otherwise.
+#' }
+#' \item{\code{match_row()}}{
+#' Return whether a row satisfies the composite filter.
+#'
+#'
+#' \strong{Args:}
+#' \cr
+#' row: Mapping or model row to match.
+#' \cr
+#' na_values: Values treated as unavailable.
+#' \cr
+#' map_fn: A shared, per-key, or per-filter value mapping.
+#' \cr
+#' is_model: Whether `row` is a model instance.
+#'
+#'
+#' \strong{Returns:}
+#' \cr
+#' Whether the row satisfies the configured composition.
+#'
+#'
+#' \strong{Raises:}
+#' \cr
+#' ValueError: If a child filter lacks a row key or mappings are invalid.
+#' }
+#' \item{\code{match_rows()}}{
+#' Yield composite matches for each row.
+#'
+#'
+#' \strong{Args:}
+#' \cr
+#' rows: Rows to match.
+#' \cr
+#' na_values: Values treated as unavailable.
+#' \cr
+#' map_fn: A shared, per-key, or per-filter value mapping.
+#' \cr
+#' is_model: Whether rows are model instances.
+#'
+#'
+#' \strong{Yields:}
+#' \cr
+#' Whether each row satisfies the configured composition.
+#'
+#'
+#' \strong{Returns:}
+#' \cr
+#' An iterator over row match results.
+#'
+#'
+#' \strong{Raises:}
+#' \cr
+#' ValueError: If a child filter lacks a row key or mappings are invalid.
+#' }
+#' \item{\code{match_value()}}{
+#' Check if a value matches the filter.
+#'
+#'
+#' \strong{Args:}
+#' \cr
+#' value (Any | None): The value to be checked.
+#' \cr
+#' na_values (set[Any] | None, optional): Set of values to be considered as NA values. Defaults to None.
+#' \cr
+#' map_fn (Callable[[Any], Any] | None, optional): Function to be applied to the value before matching. Defaults to None.
+#'
+#'
+#' \strong{Returns:}
+#' \cr
+#' bool: True if the value matches the filter, False otherwise.
+#' }
+#' \item{\code{set_key()}}{
+#' Set the row key directly or transform the existing key.
+#' }
+#' \item{\code{set_keys()}}{
+#' Set leaf keys using a mapping or a key transformation function.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -39,6 +181,22 @@ common_CompositeFilter <- genepix_class(
         `type` = field_spec(t_literal("COMPOSITE"), default = "COMPOSITE"),
         `filters` = field_spec(t_list(t_model("common_CompositeFilter", "common_ContainsStringFilter", "common_DateRangeFilter", "common_DatetimeRangeFilter", "common_EqualsBooleanFilter", "common_EqualsFilter", "common_EqualsNumberFilter", "common_EqualsStringFilter", "common_EqualsUuidFilter", "common_ExistsFilter", "common_HashableSetFilter", "common_NoFilter", "common_NumberRangeFilter", "common_NumberSetFilter", "common_PartialDateRangeFilter", "common_RangeFilter", "common_RegexFilter", "common_StringSetFilter", "common_UuidSetFilter")), required = TRUE, min_length = 1L),
         `operator` = field_spec(t_enum(c("AND", "OR", "NOT", "XOR", "NAND", "NOR", "XNOR", "IMPLIES", "NIMPLIES")), default = "AND")
+    ),
+    methods = list(
+        filter_column = Filter_methods$filter_column,
+        filter_rows = CompositeFilter_methods$filter_rows,
+        get_depth = CompositeFilter_methods$get_depth,
+        get_key = Filter_methods$get_key,
+        get_keys = CompositeFilter_methods$get_keys,
+        match_column = Filter_methods$match_column,
+        match_row = CompositeFilter_methods$match_row,
+        match_rows = CompositeFilter_methods$match_rows,
+        match_value = Filter_methods$match_value,
+        set_key = Filter_methods$set_key,
+        set_keys = CompositeFilter_methods$set_keys
+    ),
+    active = list(
+        is_composite = Filter_active$is_composite
     )
 )
 
@@ -61,6 +219,96 @@ common_CompositeFilter <- genepix_class(
 #' The substring to match.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{filter_column()}}{
+#' Yield column values that match the filter.
+#' }
+#' \item{\code{filter_rows()}}{
+#' Yield rows that match the filter.
+#' }
+#' \item{\code{get_key()}}{
+#' Return the key configured for row matching.
+#' }
+#' \item{\code{is_composite}}{
+#' Return whether this filter combines multiple child filters.
+#' }
+#' \item{\code{match_column()}}{
+#' Check if each value in a column matches the filter.
+#'
+#'
+#' \strong{Args:}
+#' \cr
+#' values (Iterable[Any | None]): The values in the column.
+#' \cr
+#' na_values (set[Any] | None, optional): Set of values to be considered as NA values. Defaults to None.
+#' \cr
+#' map_fn (Callable[[Any], Any] | None, optional): Function to be applied to each value before matching. Defaults to None.
+#'
+#'
+#' \strong{Yields:}
+#' \cr
+#' bool: True if the value matches the filter, False otherwise.
+#' }
+#' \item{\code{match_row()}}{
+#' Check if a row matches the filter.
+#'
+#'
+#' \strong{Args:}
+#' \cr
+#' row (dict[Hashable, Any | None]): The row to be checked.
+#' \cr
+#' na_values (set[Any] | None, optional): Set of values to be considered as NA values. Defaults to None.
+#' \cr
+#' map_fn (Callable[[Any], Any] | None, optional): Function to be applied to each value before matching. Defaults to None.
+#' \cr
+#' is_model (bool, optional): Whether each row is a model instance. Defaults to False.
+#'
+#'
+#' \strong{Returns:}
+#' \cr
+#' bool: True if the row matches the filter, False otherwise.
+#' }
+#' \item{\code{match_rows()}}{
+#' Check if each row in a collection of rows matches the filter.
+#'
+#'
+#' \strong{Args:}
+#' \cr
+#' rows (Iterable[dict[Hashable, Any | None]]): The collection of rows.
+#' \cr
+#' na_values (set[Any] | None, optional): Set of values to be considered as NA values. Defaults to None.
+#' \cr
+#' map_fn (Callable[[Any], Any] | None, optional): Function to be applied to each value before matching. Defaults to None.
+#' \cr
+#' is_model (bool, optional): Whether each row is a model instance. Defaults to False.
+#'
+#'
+#' \strong{Yields:}
+#' \cr
+#' bool: True if the row matches the filter, False otherwise.
+#' }
+#' \item{\code{match_value()}}{
+#' Check if a value matches the filter.
+#'
+#'
+#' \strong{Args:}
+#' \cr
+#' value (Any | None): The value to be checked.
+#' \cr
+#' na_values (set[Any] | None, optional): Set of values to be considered as NA values. Defaults to None.
+#' \cr
+#' map_fn (Callable[[Any], Any] | None, optional): Function to be applied to the value before matching. Defaults to None.
+#'
+#'
+#' \strong{Returns:}
+#' \cr
+#' bool: True if the value matches the filter, False otherwise.
+#' }
+#' \item{\code{set_key()}}{
+#' Set the row key directly or transform the existing key.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -71,6 +319,19 @@ common_ContainsStringFilter <- genepix_class(
         `key` = field_spec(t_any, optional = TRUE),
         `type` = field_spec(t_literal("CONTAINS_STRING"), default = "CONTAINS_STRING"),
         `value` = field_spec(t_string, required = TRUE, min_length = 1L)
+    ),
+    methods = list(
+        filter_column = Filter_methods$filter_column,
+        filter_rows = Filter_methods$filter_rows,
+        get_key = Filter_methods$get_key,
+        match_column = Filter_methods$match_column,
+        match_row = Filter_methods$match_row,
+        match_rows = Filter_methods$match_rows,
+        match_value = Filter_methods$match_value,
+        set_key = Filter_methods$set_key
+    ),
+    active = list(
+        is_composite = Filter_active$is_composite
     )
 )
 
@@ -102,6 +363,96 @@ common_ContainsStringFilter <- genepix_class(
 #' The censor of the upper bound.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{filter_column()}}{
+#' Yield column values that match the filter.
+#' }
+#' \item{\code{filter_rows()}}{
+#' Yield rows that match the filter.
+#' }
+#' \item{\code{get_key()}}{
+#' Return the key configured for row matching.
+#' }
+#' \item{\code{is_composite}}{
+#' Return whether this filter combines multiple child filters.
+#' }
+#' \item{\code{match_column()}}{
+#' Check if each value in a column matches the filter.
+#'
+#'
+#' \strong{Args:}
+#' \cr
+#' values (Iterable[Any | None]): The values in the column.
+#' \cr
+#' na_values (set[Any] | None, optional): Set of values to be considered as NA values. Defaults to None.
+#' \cr
+#' map_fn (Callable[[Any], Any] | None, optional): Function to be applied to each value before matching. Defaults to None.
+#'
+#'
+#' \strong{Yields:}
+#' \cr
+#' bool: True if the value matches the filter, False otherwise.
+#' }
+#' \item{\code{match_row()}}{
+#' Check if a row matches the filter.
+#'
+#'
+#' \strong{Args:}
+#' \cr
+#' row (dict[Hashable, Any | None]): The row to be checked.
+#' \cr
+#' na_values (set[Any] | None, optional): Set of values to be considered as NA values. Defaults to None.
+#' \cr
+#' map_fn (Callable[[Any], Any] | None, optional): Function to be applied to each value before matching. Defaults to None.
+#' \cr
+#' is_model (bool, optional): Whether each row is a model instance. Defaults to False.
+#'
+#'
+#' \strong{Returns:}
+#' \cr
+#' bool: True if the row matches the filter, False otherwise.
+#' }
+#' \item{\code{match_rows()}}{
+#' Check if each row in a collection of rows matches the filter.
+#'
+#'
+#' \strong{Args:}
+#' \cr
+#' rows (Iterable[dict[Hashable, Any | None]]): The collection of rows.
+#' \cr
+#' na_values (set[Any] | None, optional): Set of values to be considered as NA values. Defaults to None.
+#' \cr
+#' map_fn (Callable[[Any], Any] | None, optional): Function to be applied to each value before matching. Defaults to None.
+#' \cr
+#' is_model (bool, optional): Whether each row is a model instance. Defaults to False.
+#'
+#'
+#' \strong{Yields:}
+#' \cr
+#' bool: True if the row matches the filter, False otherwise.
+#' }
+#' \item{\code{match_value()}}{
+#' Check if a value matches the filter.
+#'
+#'
+#' \strong{Args:}
+#' \cr
+#' value (Any | None): The value to be checked.
+#' \cr
+#' na_values (set[Any] | None, optional): Set of values to be considered as NA values. Defaults to None.
+#' \cr
+#' map_fn (Callable[[Any], Any] | None, optional): Function to be applied to the value before matching. Defaults to None.
+#'
+#'
+#' \strong{Returns:}
+#' \cr
+#' bool: True if the value matches the filter, False otherwise.
+#' }
+#' \item{\code{set_key()}}{
+#' Set the row key directly or transform the existing key.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -115,6 +466,19 @@ common_DateRangeFilter <- genepix_class(
         `lower_bound_censor` = field_spec(t_enum(c("<", "<=", "=", ">=", ">", "!=")), default = ">="),
         `upper_bound` = field_spec(t_date, optional = TRUE),
         `upper_bound_censor` = field_spec(t_enum(c("<", "<=", "=", ">=", ">", "!=")), default = "<")
+    ),
+    methods = list(
+        filter_column = Filter_methods$filter_column,
+        filter_rows = Filter_methods$filter_rows,
+        get_key = Filter_methods$get_key,
+        match_column = Filter_methods$match_column,
+        match_row = Filter_methods$match_row,
+        match_rows = Filter_methods$match_rows,
+        match_value = Filter_methods$match_value,
+        set_key = Filter_methods$set_key
+    ),
+    active = list(
+        is_composite = Filter_active$is_composite
     )
 )
 
@@ -146,6 +510,96 @@ common_DateRangeFilter <- genepix_class(
 #' The censor of the upper bound.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{filter_column()}}{
+#' Yield column values that match the filter.
+#' }
+#' \item{\code{filter_rows()}}{
+#' Yield rows that match the filter.
+#' }
+#' \item{\code{get_key()}}{
+#' Return the key configured for row matching.
+#' }
+#' \item{\code{is_composite}}{
+#' Return whether this filter combines multiple child filters.
+#' }
+#' \item{\code{match_column()}}{
+#' Check if each value in a column matches the filter.
+#'
+#'
+#' \strong{Args:}
+#' \cr
+#' values (Iterable[Any | None]): The values in the column.
+#' \cr
+#' na_values (set[Any] | None, optional): Set of values to be considered as NA values. Defaults to None.
+#' \cr
+#' map_fn (Callable[[Any], Any] | None, optional): Function to be applied to each value before matching. Defaults to None.
+#'
+#'
+#' \strong{Yields:}
+#' \cr
+#' bool: True if the value matches the filter, False otherwise.
+#' }
+#' \item{\code{match_row()}}{
+#' Check if a row matches the filter.
+#'
+#'
+#' \strong{Args:}
+#' \cr
+#' row (dict[Hashable, Any | None]): The row to be checked.
+#' \cr
+#' na_values (set[Any] | None, optional): Set of values to be considered as NA values. Defaults to None.
+#' \cr
+#' map_fn (Callable[[Any], Any] | None, optional): Function to be applied to each value before matching. Defaults to None.
+#' \cr
+#' is_model (bool, optional): Whether each row is a model instance. Defaults to False.
+#'
+#'
+#' \strong{Returns:}
+#' \cr
+#' bool: True if the row matches the filter, False otherwise.
+#' }
+#' \item{\code{match_rows()}}{
+#' Check if each row in a collection of rows matches the filter.
+#'
+#'
+#' \strong{Args:}
+#' \cr
+#' rows (Iterable[dict[Hashable, Any | None]]): The collection of rows.
+#' \cr
+#' na_values (set[Any] | None, optional): Set of values to be considered as NA values. Defaults to None.
+#' \cr
+#' map_fn (Callable[[Any], Any] | None, optional): Function to be applied to each value before matching. Defaults to None.
+#' \cr
+#' is_model (bool, optional): Whether each row is a model instance. Defaults to False.
+#'
+#'
+#' \strong{Yields:}
+#' \cr
+#' bool: True if the row matches the filter, False otherwise.
+#' }
+#' \item{\code{match_value()}}{
+#' Check if a value matches the filter.
+#'
+#'
+#' \strong{Args:}
+#' \cr
+#' value (Any | None): The value to be checked.
+#' \cr
+#' na_values (set[Any] | None, optional): Set of values to be considered as NA values. Defaults to None.
+#' \cr
+#' map_fn (Callable[[Any], Any] | None, optional): Function to be applied to the value before matching. Defaults to None.
+#'
+#'
+#' \strong{Returns:}
+#' \cr
+#' bool: True if the value matches the filter, False otherwise.
+#' }
+#' \item{\code{set_key()}}{
+#' Set the row key directly or transform the existing key.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -159,6 +613,19 @@ common_DatetimeRangeFilter <- genepix_class(
         `lower_bound_censor` = field_spec(t_enum(c("<", "<=", "=", ">=", ">", "!=")), default = ">="),
         `upper_bound` = field_spec(t_datetime, optional = TRUE),
         `upper_bound_censor` = field_spec(t_enum(c("<", "<=", "=", ">=", ">", "!=")), default = "<")
+    ),
+    methods = list(
+        filter_column = Filter_methods$filter_column,
+        filter_rows = Filter_methods$filter_rows,
+        get_key = Filter_methods$get_key,
+        match_column = Filter_methods$match_column,
+        match_row = Filter_methods$match_row,
+        match_rows = Filter_methods$match_rows,
+        match_value = Filter_methods$match_value,
+        set_key = Filter_methods$set_key
+    ),
+    active = list(
+        is_composite = Filter_active$is_composite
     )
 )
 
@@ -181,6 +648,96 @@ common_DatetimeRangeFilter <- genepix_class(
 #' The boolean value to match.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{filter_column()}}{
+#' Yield column values that match the filter.
+#' }
+#' \item{\code{filter_rows()}}{
+#' Yield rows that match the filter.
+#' }
+#' \item{\code{get_key()}}{
+#' Return the key configured for row matching.
+#' }
+#' \item{\code{is_composite}}{
+#' Return whether this filter combines multiple child filters.
+#' }
+#' \item{\code{match_column()}}{
+#' Check if each value in a column matches the filter.
+#'
+#'
+#' \strong{Args:}
+#' \cr
+#' values (Iterable[Any | None]): The values in the column.
+#' \cr
+#' na_values (set[Any] | None, optional): Set of values to be considered as NA values. Defaults to None.
+#' \cr
+#' map_fn (Callable[[Any], Any] | None, optional): Function to be applied to each value before matching. Defaults to None.
+#'
+#'
+#' \strong{Yields:}
+#' \cr
+#' bool: True if the value matches the filter, False otherwise.
+#' }
+#' \item{\code{match_row()}}{
+#' Check if a row matches the filter.
+#'
+#'
+#' \strong{Args:}
+#' \cr
+#' row (dict[Hashable, Any | None]): The row to be checked.
+#' \cr
+#' na_values (set[Any] | None, optional): Set of values to be considered as NA values. Defaults to None.
+#' \cr
+#' map_fn (Callable[[Any], Any] | None, optional): Function to be applied to each value before matching. Defaults to None.
+#' \cr
+#' is_model (bool, optional): Whether each row is a model instance. Defaults to False.
+#'
+#'
+#' \strong{Returns:}
+#' \cr
+#' bool: True if the row matches the filter, False otherwise.
+#' }
+#' \item{\code{match_rows()}}{
+#' Check if each row in a collection of rows matches the filter.
+#'
+#'
+#' \strong{Args:}
+#' \cr
+#' rows (Iterable[dict[Hashable, Any | None]]): The collection of rows.
+#' \cr
+#' na_values (set[Any] | None, optional): Set of values to be considered as NA values. Defaults to None.
+#' \cr
+#' map_fn (Callable[[Any], Any] | None, optional): Function to be applied to each value before matching. Defaults to None.
+#' \cr
+#' is_model (bool, optional): Whether each row is a model instance. Defaults to False.
+#'
+#'
+#' \strong{Yields:}
+#' \cr
+#' bool: True if the row matches the filter, False otherwise.
+#' }
+#' \item{\code{match_value()}}{
+#' Check if a value matches the filter.
+#'
+#'
+#' \strong{Args:}
+#' \cr
+#' value (Any | None): The value to be checked.
+#' \cr
+#' na_values (set[Any] | None, optional): Set of values to be considered as NA values. Defaults to None.
+#' \cr
+#' map_fn (Callable[[Any], Any] | None, optional): Function to be applied to the value before matching. Defaults to None.
+#'
+#'
+#' \strong{Returns:}
+#' \cr
+#' bool: True if the value matches the filter, False otherwise.
+#' }
+#' \item{\code{set_key()}}{
+#' Set the row key directly or transform the existing key.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -191,6 +748,19 @@ common_EqualsBooleanFilter <- genepix_class(
         `key` = field_spec(t_any, optional = TRUE),
         `type` = field_spec(t_literal("EQUALS_BOOLEAN"), default = "EQUALS_BOOLEAN"),
         `value` = field_spec(t_logical, required = TRUE)
+    ),
+    methods = list(
+        filter_column = Filter_methods$filter_column,
+        filter_rows = Filter_methods$filter_rows,
+        get_key = Filter_methods$get_key,
+        match_column = Filter_methods$match_column,
+        match_row = Filter_methods$match_row,
+        match_rows = Filter_methods$match_rows,
+        match_value = Filter_methods$match_value,
+        set_key = Filter_methods$set_key
+    ),
+    active = list(
+        is_composite = Filter_active$is_composite
     )
 )
 
@@ -213,6 +783,96 @@ common_EqualsBooleanFilter <- genepix_class(
 #' The value to match.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{filter_column()}}{
+#' Yield column values that match the filter.
+#' }
+#' \item{\code{filter_rows()}}{
+#' Yield rows that match the filter.
+#' }
+#' \item{\code{get_key()}}{
+#' Return the key configured for row matching.
+#' }
+#' \item{\code{is_composite}}{
+#' Return whether this filter combines multiple child filters.
+#' }
+#' \item{\code{match_column()}}{
+#' Check if each value in a column matches the filter.
+#'
+#'
+#' \strong{Args:}
+#' \cr
+#' values (Iterable[Any | None]): The values in the column.
+#' \cr
+#' na_values (set[Any] | None, optional): Set of values to be considered as NA values. Defaults to None.
+#' \cr
+#' map_fn (Callable[[Any], Any] | None, optional): Function to be applied to each value before matching. Defaults to None.
+#'
+#'
+#' \strong{Yields:}
+#' \cr
+#' bool: True if the value matches the filter, False otherwise.
+#' }
+#' \item{\code{match_row()}}{
+#' Check if a row matches the filter.
+#'
+#'
+#' \strong{Args:}
+#' \cr
+#' row (dict[Hashable, Any | None]): The row to be checked.
+#' \cr
+#' na_values (set[Any] | None, optional): Set of values to be considered as NA values. Defaults to None.
+#' \cr
+#' map_fn (Callable[[Any], Any] | None, optional): Function to be applied to each value before matching. Defaults to None.
+#' \cr
+#' is_model (bool, optional): Whether each row is a model instance. Defaults to False.
+#'
+#'
+#' \strong{Returns:}
+#' \cr
+#' bool: True if the row matches the filter, False otherwise.
+#' }
+#' \item{\code{match_rows()}}{
+#' Check if each row in a collection of rows matches the filter.
+#'
+#'
+#' \strong{Args:}
+#' \cr
+#' rows (Iterable[dict[Hashable, Any | None]]): The collection of rows.
+#' \cr
+#' na_values (set[Any] | None, optional): Set of values to be considered as NA values. Defaults to None.
+#' \cr
+#' map_fn (Callable[[Any], Any] | None, optional): Function to be applied to each value before matching. Defaults to None.
+#' \cr
+#' is_model (bool, optional): Whether each row is a model instance. Defaults to False.
+#'
+#'
+#' \strong{Yields:}
+#' \cr
+#' bool: True if the row matches the filter, False otherwise.
+#' }
+#' \item{\code{match_value()}}{
+#' Check if a value matches the filter.
+#'
+#'
+#' \strong{Args:}
+#' \cr
+#' value (Any | None): The value to be checked.
+#' \cr
+#' na_values (set[Any] | None, optional): Set of values to be considered as NA values. Defaults to None.
+#' \cr
+#' map_fn (Callable[[Any], Any] | None, optional): Function to be applied to the value before matching. Defaults to None.
+#'
+#'
+#' \strong{Returns:}
+#' \cr
+#' bool: True if the value matches the filter, False otherwise.
+#' }
+#' \item{\code{set_key()}}{
+#' Set the row key directly or transform the existing key.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -223,6 +883,19 @@ common_EqualsFilter <- genepix_class(
         `key` = field_spec(t_any, optional = TRUE),
         `type` = field_spec(t_literal("BASE"), default = "BASE"),
         `value` = field_spec(t_any, optional = TRUE)
+    ),
+    methods = list(
+        filter_column = Filter_methods$filter_column,
+        filter_rows = Filter_methods$filter_rows,
+        get_key = Filter_methods$get_key,
+        match_column = Filter_methods$match_column,
+        match_row = Filter_methods$match_row,
+        match_rows = Filter_methods$match_rows,
+        match_value = Filter_methods$match_value,
+        set_key = Filter_methods$set_key
+    ),
+    active = list(
+        is_composite = Filter_active$is_composite
     )
 )
 
@@ -245,6 +918,96 @@ common_EqualsFilter <- genepix_class(
 #' The number to match.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{filter_column()}}{
+#' Yield column values that match the filter.
+#' }
+#' \item{\code{filter_rows()}}{
+#' Yield rows that match the filter.
+#' }
+#' \item{\code{get_key()}}{
+#' Return the key configured for row matching.
+#' }
+#' \item{\code{is_composite}}{
+#' Return whether this filter combines multiple child filters.
+#' }
+#' \item{\code{match_column()}}{
+#' Check if each value in a column matches the filter.
+#'
+#'
+#' \strong{Args:}
+#' \cr
+#' values (Iterable[Any | None]): The values in the column.
+#' \cr
+#' na_values (set[Any] | None, optional): Set of values to be considered as NA values. Defaults to None.
+#' \cr
+#' map_fn (Callable[[Any], Any] | None, optional): Function to be applied to each value before matching. Defaults to None.
+#'
+#'
+#' \strong{Yields:}
+#' \cr
+#' bool: True if the value matches the filter, False otherwise.
+#' }
+#' \item{\code{match_row()}}{
+#' Check if a row matches the filter.
+#'
+#'
+#' \strong{Args:}
+#' \cr
+#' row (dict[Hashable, Any | None]): The row to be checked.
+#' \cr
+#' na_values (set[Any] | None, optional): Set of values to be considered as NA values. Defaults to None.
+#' \cr
+#' map_fn (Callable[[Any], Any] | None, optional): Function to be applied to each value before matching. Defaults to None.
+#' \cr
+#' is_model (bool, optional): Whether each row is a model instance. Defaults to False.
+#'
+#'
+#' \strong{Returns:}
+#' \cr
+#' bool: True if the row matches the filter, False otherwise.
+#' }
+#' \item{\code{match_rows()}}{
+#' Check if each row in a collection of rows matches the filter.
+#'
+#'
+#' \strong{Args:}
+#' \cr
+#' rows (Iterable[dict[Hashable, Any | None]]): The collection of rows.
+#' \cr
+#' na_values (set[Any] | None, optional): Set of values to be considered as NA values. Defaults to None.
+#' \cr
+#' map_fn (Callable[[Any], Any] | None, optional): Function to be applied to each value before matching. Defaults to None.
+#' \cr
+#' is_model (bool, optional): Whether each row is a model instance. Defaults to False.
+#'
+#'
+#' \strong{Yields:}
+#' \cr
+#' bool: True if the row matches the filter, False otherwise.
+#' }
+#' \item{\code{match_value()}}{
+#' Check if a value matches the filter.
+#'
+#'
+#' \strong{Args:}
+#' \cr
+#' value (Any | None): The value to be checked.
+#' \cr
+#' na_values (set[Any] | None, optional): Set of values to be considered as NA values. Defaults to None.
+#' \cr
+#' map_fn (Callable[[Any], Any] | None, optional): Function to be applied to the value before matching. Defaults to None.
+#'
+#'
+#' \strong{Returns:}
+#' \cr
+#' bool: True if the value matches the filter, False otherwise.
+#' }
+#' \item{\code{set_key()}}{
+#' Set the row key directly or transform the existing key.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -255,6 +1018,19 @@ common_EqualsNumberFilter <- genepix_class(
         `key` = field_spec(t_any, optional = TRUE),
         `type` = field_spec(t_literal("EQUALS_NUMBER"), default = "EQUALS_NUMBER"),
         `value` = field_spec(t_number, required = TRUE)
+    ),
+    methods = list(
+        filter_column = Filter_methods$filter_column,
+        filter_rows = Filter_methods$filter_rows,
+        get_key = Filter_methods$get_key,
+        match_column = Filter_methods$match_column,
+        match_row = Filter_methods$match_row,
+        match_rows = Filter_methods$match_rows,
+        match_value = Filter_methods$match_value,
+        set_key = Filter_methods$set_key
+    ),
+    active = list(
+        is_composite = Filter_active$is_composite
     )
 )
 
@@ -277,6 +1053,96 @@ common_EqualsNumberFilter <- genepix_class(
 #' The string to match.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{filter_column()}}{
+#' Yield column values that match the filter.
+#' }
+#' \item{\code{filter_rows()}}{
+#' Yield rows that match the filter.
+#' }
+#' \item{\code{get_key()}}{
+#' Return the key configured for row matching.
+#' }
+#' \item{\code{is_composite}}{
+#' Return whether this filter combines multiple child filters.
+#' }
+#' \item{\code{match_column()}}{
+#' Check if each value in a column matches the filter.
+#'
+#'
+#' \strong{Args:}
+#' \cr
+#' values (Iterable[Any | None]): The values in the column.
+#' \cr
+#' na_values (set[Any] | None, optional): Set of values to be considered as NA values. Defaults to None.
+#' \cr
+#' map_fn (Callable[[Any], Any] | None, optional): Function to be applied to each value before matching. Defaults to None.
+#'
+#'
+#' \strong{Yields:}
+#' \cr
+#' bool: True if the value matches the filter, False otherwise.
+#' }
+#' \item{\code{match_row()}}{
+#' Check if a row matches the filter.
+#'
+#'
+#' \strong{Args:}
+#' \cr
+#' row (dict[Hashable, Any | None]): The row to be checked.
+#' \cr
+#' na_values (set[Any] | None, optional): Set of values to be considered as NA values. Defaults to None.
+#' \cr
+#' map_fn (Callable[[Any], Any] | None, optional): Function to be applied to each value before matching. Defaults to None.
+#' \cr
+#' is_model (bool, optional): Whether each row is a model instance. Defaults to False.
+#'
+#'
+#' \strong{Returns:}
+#' \cr
+#' bool: True if the row matches the filter, False otherwise.
+#' }
+#' \item{\code{match_rows()}}{
+#' Check if each row in a collection of rows matches the filter.
+#'
+#'
+#' \strong{Args:}
+#' \cr
+#' rows (Iterable[dict[Hashable, Any | None]]): The collection of rows.
+#' \cr
+#' na_values (set[Any] | None, optional): Set of values to be considered as NA values. Defaults to None.
+#' \cr
+#' map_fn (Callable[[Any], Any] | None, optional): Function to be applied to each value before matching. Defaults to None.
+#' \cr
+#' is_model (bool, optional): Whether each row is a model instance. Defaults to False.
+#'
+#'
+#' \strong{Yields:}
+#' \cr
+#' bool: True if the row matches the filter, False otherwise.
+#' }
+#' \item{\code{match_value()}}{
+#' Check if a value matches the filter.
+#'
+#'
+#' \strong{Args:}
+#' \cr
+#' value (Any | None): The value to be checked.
+#' \cr
+#' na_values (set[Any] | None, optional): Set of values to be considered as NA values. Defaults to None.
+#' \cr
+#' map_fn (Callable[[Any], Any] | None, optional): Function to be applied to the value before matching. Defaults to None.
+#'
+#'
+#' \strong{Returns:}
+#' \cr
+#' bool: True if the value matches the filter, False otherwise.
+#' }
+#' \item{\code{set_key()}}{
+#' Set the row key directly or transform the existing key.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -287,6 +1153,19 @@ common_EqualsStringFilter <- genepix_class(
         `key` = field_spec(t_any, optional = TRUE),
         `type` = field_spec(t_literal("EQUALS_STRING"), default = "EQUALS_STRING"),
         `value` = field_spec(t_string, required = TRUE)
+    ),
+    methods = list(
+        filter_column = Filter_methods$filter_column,
+        filter_rows = Filter_methods$filter_rows,
+        get_key = Filter_methods$get_key,
+        match_column = Filter_methods$match_column,
+        match_row = Filter_methods$match_row,
+        match_rows = Filter_methods$match_rows,
+        match_value = Filter_methods$match_value,
+        set_key = Filter_methods$set_key
+    ),
+    active = list(
+        is_composite = Filter_active$is_composite
     )
 )
 
@@ -309,6 +1188,96 @@ common_EqualsStringFilter <- genepix_class(
 #' The UUID to match.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{filter_column()}}{
+#' Yield column values that match the filter.
+#' }
+#' \item{\code{filter_rows()}}{
+#' Yield rows that match the filter.
+#' }
+#' \item{\code{get_key()}}{
+#' Return the key configured for row matching.
+#' }
+#' \item{\code{is_composite}}{
+#' Return whether this filter combines multiple child filters.
+#' }
+#' \item{\code{match_column()}}{
+#' Check if each value in a column matches the filter.
+#'
+#'
+#' \strong{Args:}
+#' \cr
+#' values (Iterable[Any | None]): The values in the column.
+#' \cr
+#' na_values (set[Any] | None, optional): Set of values to be considered as NA values. Defaults to None.
+#' \cr
+#' map_fn (Callable[[Any], Any] | None, optional): Function to be applied to each value before matching. Defaults to None.
+#'
+#'
+#' \strong{Yields:}
+#' \cr
+#' bool: True if the value matches the filter, False otherwise.
+#' }
+#' \item{\code{match_row()}}{
+#' Check if a row matches the filter.
+#'
+#'
+#' \strong{Args:}
+#' \cr
+#' row (dict[Hashable, Any | None]): The row to be checked.
+#' \cr
+#' na_values (set[Any] | None, optional): Set of values to be considered as NA values. Defaults to None.
+#' \cr
+#' map_fn (Callable[[Any], Any] | None, optional): Function to be applied to each value before matching. Defaults to None.
+#' \cr
+#' is_model (bool, optional): Whether each row is a model instance. Defaults to False.
+#'
+#'
+#' \strong{Returns:}
+#' \cr
+#' bool: True if the row matches the filter, False otherwise.
+#' }
+#' \item{\code{match_rows()}}{
+#' Check if each row in a collection of rows matches the filter.
+#'
+#'
+#' \strong{Args:}
+#' \cr
+#' rows (Iterable[dict[Hashable, Any | None]]): The collection of rows.
+#' \cr
+#' na_values (set[Any] | None, optional): Set of values to be considered as NA values. Defaults to None.
+#' \cr
+#' map_fn (Callable[[Any], Any] | None, optional): Function to be applied to each value before matching. Defaults to None.
+#' \cr
+#' is_model (bool, optional): Whether each row is a model instance. Defaults to False.
+#'
+#'
+#' \strong{Yields:}
+#' \cr
+#' bool: True if the row matches the filter, False otherwise.
+#' }
+#' \item{\code{match_value()}}{
+#' Check if a value matches the filter.
+#'
+#'
+#' \strong{Args:}
+#' \cr
+#' value (Any | None): The value to be checked.
+#' \cr
+#' na_values (set[Any] | None, optional): Set of values to be considered as NA values. Defaults to None.
+#' \cr
+#' map_fn (Callable[[Any], Any] | None, optional): Function to be applied to the value before matching. Defaults to None.
+#'
+#'
+#' \strong{Returns:}
+#' \cr
+#' bool: True if the value matches the filter, False otherwise.
+#' }
+#' \item{\code{set_key()}}{
+#' Set the row key directly or transform the existing key.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -319,6 +1288,19 @@ common_EqualsUuidFilter <- genepix_class(
         `key` = field_spec(t_any, optional = TRUE),
         `type` = field_spec(t_literal("EQUALS_UUID"), default = "EQUALS_UUID"),
         `value` = field_spec(t_uuid, required = TRUE)
+    ),
+    methods = list(
+        filter_column = Filter_methods$filter_column,
+        filter_rows = Filter_methods$filter_rows,
+        get_key = Filter_methods$get_key,
+        match_column = Filter_methods$match_column,
+        match_row = Filter_methods$match_row,
+        match_rows = Filter_methods$match_rows,
+        match_value = Filter_methods$match_value,
+        set_key = Filter_methods$set_key
+    ),
+    active = list(
+        is_composite = Filter_active$is_composite
     )
 )
 
@@ -338,6 +1320,83 @@ common_EqualsUuidFilter <- genepix_class(
 #' \item{\code{type}}{one of EXISTS.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{filter_column()}}{
+#' Yield column values that match the filter.
+#' }
+#' \item{\code{filter_rows()}}{
+#' Yield rows that match the filter.
+#' }
+#' \item{\code{get_key()}}{
+#' Return the key configured for row matching.
+#' }
+#' \item{\code{is_composite}}{
+#' Return whether this filter combines multiple child filters.
+#' }
+#' \item{\code{match_column()}}{
+#' Yield existence matches for each value in a column.
+#' }
+#' \item{\code{match_row()}}{
+#' Return whether the filter key exists in a row with a value.
+#'
+#'
+#' \strong{Args:}
+#' \cr
+#' row: Row to inspect.
+#' \cr
+#' na_values: Values treated as unavailable.
+#' \cr
+#' map_fn: Ignored compatibility mapping argument.
+#' \cr
+#' is_model: Whether the row is a model instance.
+#'
+#'
+#' \strong{Returns:}
+#' \cr
+#' Whether the configured key has a usable value.
+#'
+#'
+#' \strong{Raises:}
+#' \cr
+#' ValueError: If no row key is configured.
+#' }
+#' \item{\code{match_rows()}}{
+#' Yield existence matches for each row.
+#'
+#'
+#' \strong{Args:}
+#' \cr
+#' rows: Rows to inspect.
+#' \cr
+#' na_values: Values treated as unavailable.
+#' \cr
+#' map_fn: Ignored compatibility mapping argument.
+#' \cr
+#' is_model: Whether the rows are model instances.
+#'
+#'
+#' \strong{Yields:}
+#' \cr
+#' Whether each row has a usable value at the configured key.
+#'
+#'
+#' \strong{Returns:}
+#' \cr
+#' An iterator over row match results.
+#'
+#'
+#' \strong{Raises:}
+#' \cr
+#' ValueError: If no row key is configured.
+#' }
+#' \item{\code{match_value()}}{
+#' Return whether a scalar value exists, respecting inversion.
+#' }
+#' \item{\code{set_key()}}{
+#' Set the row key directly or transform the existing key.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -347,6 +1406,19 @@ common_ExistsFilter <- genepix_class(
         `invert` = field_spec(t_logical, default = FALSE),
         `key` = field_spec(t_any, optional = TRUE),
         `type` = field_spec(t_literal("EXISTS"), default = "EXISTS")
+    ),
+    methods = list(
+        filter_column = Filter_methods$filter_column,
+        filter_rows = Filter_methods$filter_rows,
+        get_key = Filter_methods$get_key,
+        match_column = ExistsFilter_methods$match_column,
+        match_row = ExistsFilter_methods$match_row,
+        match_rows = ExistsFilter_methods$match_rows,
+        match_value = ExistsFilter_methods$match_value,
+        set_key = Filter_methods$set_key
+    ),
+    active = list(
+        is_composite = Filter_active$is_composite
     )
 )
 
@@ -369,6 +1441,96 @@ common_ExistsFilter <- genepix_class(
 #' The values to match.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{filter_column()}}{
+#' Yield column values that match the filter.
+#' }
+#' \item{\code{filter_rows()}}{
+#' Yield rows that match the filter.
+#' }
+#' \item{\code{get_key()}}{
+#' Return the key configured for row matching.
+#' }
+#' \item{\code{is_composite}}{
+#' Return whether this filter combines multiple child filters.
+#' }
+#' \item{\code{match_column()}}{
+#' Check if each value in a column matches the filter.
+#'
+#'
+#' \strong{Args:}
+#' \cr
+#' values (Iterable[Any | None]): The values in the column.
+#' \cr
+#' na_values (set[Any] | None, optional): Set of values to be considered as NA values. Defaults to None.
+#' \cr
+#' map_fn (Callable[[Any], Any] | None, optional): Function to be applied to each value before matching. Defaults to None.
+#'
+#'
+#' \strong{Yields:}
+#' \cr
+#' bool: True if the value matches the filter, False otherwise.
+#' }
+#' \item{\code{match_row()}}{
+#' Check if a row matches the filter.
+#'
+#'
+#' \strong{Args:}
+#' \cr
+#' row (dict[Hashable, Any | None]): The row to be checked.
+#' \cr
+#' na_values (set[Any] | None, optional): Set of values to be considered as NA values. Defaults to None.
+#' \cr
+#' map_fn (Callable[[Any], Any] | None, optional): Function to be applied to each value before matching. Defaults to None.
+#' \cr
+#' is_model (bool, optional): Whether each row is a model instance. Defaults to False.
+#'
+#'
+#' \strong{Returns:}
+#' \cr
+#' bool: True if the row matches the filter, False otherwise.
+#' }
+#' \item{\code{match_rows()}}{
+#' Check if each row in a collection of rows matches the filter.
+#'
+#'
+#' \strong{Args:}
+#' \cr
+#' rows (Iterable[dict[Hashable, Any | None]]): The collection of rows.
+#' \cr
+#' na_values (set[Any] | None, optional): Set of values to be considered as NA values. Defaults to None.
+#' \cr
+#' map_fn (Callable[[Any], Any] | None, optional): Function to be applied to each value before matching. Defaults to None.
+#' \cr
+#' is_model (bool, optional): Whether each row is a model instance. Defaults to False.
+#'
+#'
+#' \strong{Yields:}
+#' \cr
+#' bool: True if the row matches the filter, False otherwise.
+#' }
+#' \item{\code{match_value()}}{
+#' Check if a value matches the filter.
+#'
+#'
+#' \strong{Args:}
+#' \cr
+#' value (Any | None): The value to be checked.
+#' \cr
+#' na_values (set[Any] | None, optional): Set of values to be considered as NA values. Defaults to None.
+#' \cr
+#' map_fn (Callable[[Any], Any] | None, optional): Function to be applied to the value before matching. Defaults to None.
+#'
+#'
+#' \strong{Returns:}
+#' \cr
+#' bool: True if the value matches the filter, False otherwise.
+#' }
+#' \item{\code{set_key()}}{
+#' Set the row key directly or transform the existing key.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -379,6 +1541,19 @@ common_HashableSetFilter <- genepix_class(
         `key` = field_spec(t_any, optional = TRUE),
         `type` = field_spec(t_literal("BASE"), default = "BASE"),
         `members` = field_spec(t_list(t_any, set = TRUE), required = TRUE)
+    ),
+    methods = list(
+        filter_column = Filter_methods$filter_column,
+        filter_rows = Filter_methods$filter_rows,
+        get_key = Filter_methods$get_key,
+        match_column = Filter_methods$match_column,
+        match_row = Filter_methods$match_row,
+        match_rows = Filter_methods$match_rows,
+        match_value = Filter_methods$match_value,
+        set_key = Filter_methods$set_key
+    ),
+    active = list(
+        is_composite = Filter_active$is_composite
     )
 )
 
@@ -506,6 +1681,36 @@ common_LogItem <- genepix_class(
 #' \item{\code{type}}{one of NO_FILTER.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{filter_column()}}{
+#' Yield every column value when the filter is not inverted.
+#' }
+#' \item{\code{filter_rows()}}{
+#' Yield every row when the filter is not inverted.
+#' }
+#' \item{\code{get_key()}}{
+#' Return the key configured for row matching.
+#' }
+#' \item{\code{is_composite}}{
+#' Return whether this filter combines multiple child filters.
+#' }
+#' \item{\code{match_column()}}{
+#' Yield a pass-through match for every column value.
+#' }
+#' \item{\code{match_row()}}{
+#' Return the pass-through result for a row.
+#' }
+#' \item{\code{match_rows()}}{
+#' Yield a pass-through match for every row unless inverted.
+#' }
+#' \item{\code{match_value()}}{
+#' Match every scalar value unless the filter is inverted.
+#' }
+#' \item{\code{set_key()}}{
+#' Set the row key directly or transform the existing key.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -515,6 +1720,19 @@ common_NoFilter <- genepix_class(
         `invert` = field_spec(t_logical, default = FALSE),
         `key` = field_spec(t_literal(FALSE), default = FALSE),
         `type` = field_spec(t_literal("NO_FILTER"), default = "NO_FILTER")
+    ),
+    methods = list(
+        filter_column = NoFilter_methods$filter_column,
+        filter_rows = NoFilter_methods$filter_rows,
+        get_key = Filter_methods$get_key,
+        match_column = NoFilter_methods$match_column,
+        match_row = NoFilter_methods$match_row,
+        match_rows = NoFilter_methods$match_rows,
+        match_value = NoFilter_methods$match_value,
+        set_key = Filter_methods$set_key
+    ),
+    active = list(
+        is_composite = Filter_active$is_composite
     )
 )
 
@@ -546,6 +1764,96 @@ common_NoFilter <- genepix_class(
 #' The censor of the upper bound.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{filter_column()}}{
+#' Yield column values that match the filter.
+#' }
+#' \item{\code{filter_rows()}}{
+#' Yield rows that match the filter.
+#' }
+#' \item{\code{get_key()}}{
+#' Return the key configured for row matching.
+#' }
+#' \item{\code{is_composite}}{
+#' Return whether this filter combines multiple child filters.
+#' }
+#' \item{\code{match_column()}}{
+#' Check if each value in a column matches the filter.
+#'
+#'
+#' \strong{Args:}
+#' \cr
+#' values (Iterable[Any | None]): The values in the column.
+#' \cr
+#' na_values (set[Any] | None, optional): Set of values to be considered as NA values. Defaults to None.
+#' \cr
+#' map_fn (Callable[[Any], Any] | None, optional): Function to be applied to each value before matching. Defaults to None.
+#'
+#'
+#' \strong{Yields:}
+#' \cr
+#' bool: True if the value matches the filter, False otherwise.
+#' }
+#' \item{\code{match_row()}}{
+#' Check if a row matches the filter.
+#'
+#'
+#' \strong{Args:}
+#' \cr
+#' row (dict[Hashable, Any | None]): The row to be checked.
+#' \cr
+#' na_values (set[Any] | None, optional): Set of values to be considered as NA values. Defaults to None.
+#' \cr
+#' map_fn (Callable[[Any], Any] | None, optional): Function to be applied to each value before matching. Defaults to None.
+#' \cr
+#' is_model (bool, optional): Whether each row is a model instance. Defaults to False.
+#'
+#'
+#' \strong{Returns:}
+#' \cr
+#' bool: True if the row matches the filter, False otherwise.
+#' }
+#' \item{\code{match_rows()}}{
+#' Check if each row in a collection of rows matches the filter.
+#'
+#'
+#' \strong{Args:}
+#' \cr
+#' rows (Iterable[dict[Hashable, Any | None]]): The collection of rows.
+#' \cr
+#' na_values (set[Any] | None, optional): Set of values to be considered as NA values. Defaults to None.
+#' \cr
+#' map_fn (Callable[[Any], Any] | None, optional): Function to be applied to each value before matching. Defaults to None.
+#' \cr
+#' is_model (bool, optional): Whether each row is a model instance. Defaults to False.
+#'
+#'
+#' \strong{Yields:}
+#' \cr
+#' bool: True if the row matches the filter, False otherwise.
+#' }
+#' \item{\code{match_value()}}{
+#' Check if a value matches the filter.
+#'
+#'
+#' \strong{Args:}
+#' \cr
+#' value (Any | None): The value to be checked.
+#' \cr
+#' na_values (set[Any] | None, optional): Set of values to be considered as NA values. Defaults to None.
+#' \cr
+#' map_fn (Callable[[Any], Any] | None, optional): Function to be applied to the value before matching. Defaults to None.
+#'
+#'
+#' \strong{Returns:}
+#' \cr
+#' bool: True if the value matches the filter, False otherwise.
+#' }
+#' \item{\code{set_key()}}{
+#' Set the row key directly or transform the existing key.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -559,6 +1867,19 @@ common_NumberRangeFilter <- genepix_class(
         `lower_bound_censor` = field_spec(t_enum(c("<", "<=", "=", ">=", ">", "!=")), default = ">="),
         `upper_bound` = field_spec(t_number, optional = TRUE),
         `upper_bound_censor` = field_spec(t_enum(c("<", "<=", "=", ">=", ">", "!=")), default = "<")
+    ),
+    methods = list(
+        filter_column = Filter_methods$filter_column,
+        filter_rows = Filter_methods$filter_rows,
+        get_key = Filter_methods$get_key,
+        match_column = Filter_methods$match_column,
+        match_row = Filter_methods$match_row,
+        match_rows = Filter_methods$match_rows,
+        match_value = Filter_methods$match_value,
+        set_key = Filter_methods$set_key
+    ),
+    active = list(
+        is_composite = Filter_active$is_composite
     )
 )
 
@@ -581,6 +1902,96 @@ common_NumberRangeFilter <- genepix_class(
 #' The numbers to match.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{filter_column()}}{
+#' Yield column values that match the filter.
+#' }
+#' \item{\code{filter_rows()}}{
+#' Yield rows that match the filter.
+#' }
+#' \item{\code{get_key()}}{
+#' Return the key configured for row matching.
+#' }
+#' \item{\code{is_composite}}{
+#' Return whether this filter combines multiple child filters.
+#' }
+#' \item{\code{match_column()}}{
+#' Check if each value in a column matches the filter.
+#'
+#'
+#' \strong{Args:}
+#' \cr
+#' values (Iterable[Any | None]): The values in the column.
+#' \cr
+#' na_values (set[Any] | None, optional): Set of values to be considered as NA values. Defaults to None.
+#' \cr
+#' map_fn (Callable[[Any], Any] | None, optional): Function to be applied to each value before matching. Defaults to None.
+#'
+#'
+#' \strong{Yields:}
+#' \cr
+#' bool: True if the value matches the filter, False otherwise.
+#' }
+#' \item{\code{match_row()}}{
+#' Check if a row matches the filter.
+#'
+#'
+#' \strong{Args:}
+#' \cr
+#' row (dict[Hashable, Any | None]): The row to be checked.
+#' \cr
+#' na_values (set[Any] | None, optional): Set of values to be considered as NA values. Defaults to None.
+#' \cr
+#' map_fn (Callable[[Any], Any] | None, optional): Function to be applied to each value before matching. Defaults to None.
+#' \cr
+#' is_model (bool, optional): Whether each row is a model instance. Defaults to False.
+#'
+#'
+#' \strong{Returns:}
+#' \cr
+#' bool: True if the row matches the filter, False otherwise.
+#' }
+#' \item{\code{match_rows()}}{
+#' Check if each row in a collection of rows matches the filter.
+#'
+#'
+#' \strong{Args:}
+#' \cr
+#' rows (Iterable[dict[Hashable, Any | None]]): The collection of rows.
+#' \cr
+#' na_values (set[Any] | None, optional): Set of values to be considered as NA values. Defaults to None.
+#' \cr
+#' map_fn (Callable[[Any], Any] | None, optional): Function to be applied to each value before matching. Defaults to None.
+#' \cr
+#' is_model (bool, optional): Whether each row is a model instance. Defaults to False.
+#'
+#'
+#' \strong{Yields:}
+#' \cr
+#' bool: True if the row matches the filter, False otherwise.
+#' }
+#' \item{\code{match_value()}}{
+#' Check if a value matches the filter.
+#'
+#'
+#' \strong{Args:}
+#' \cr
+#' value (Any | None): The value to be checked.
+#' \cr
+#' na_values (set[Any] | None, optional): Set of values to be considered as NA values. Defaults to None.
+#' \cr
+#' map_fn (Callable[[Any], Any] | None, optional): Function to be applied to the value before matching. Defaults to None.
+#'
+#'
+#' \strong{Returns:}
+#' \cr
+#' bool: True if the value matches the filter, False otherwise.
+#' }
+#' \item{\code{set_key()}}{
+#' Set the row key directly or transform the existing key.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -591,6 +2002,19 @@ common_NumberSetFilter <- genepix_class(
         `key` = field_spec(t_any, optional = TRUE),
         `type` = field_spec(t_literal("NUMBER_SET"), default = "NUMBER_SET"),
         `members` = field_spec(t_list(t_number, set = TRUE), required = TRUE)
+    ),
+    methods = list(
+        filter_column = Filter_methods$filter_column,
+        filter_rows = Filter_methods$filter_rows,
+        get_key = Filter_methods$get_key,
+        match_column = Filter_methods$match_column,
+        match_row = Filter_methods$match_row,
+        match_rows = Filter_methods$match_rows,
+        match_value = Filter_methods$match_value,
+        set_key = Filter_methods$set_key
+    ),
+    active = list(
+        is_composite = Filter_active$is_composite
     )
 )
 
@@ -627,6 +2051,99 @@ common_NumberSetFilter <- genepix_class(
 #' The censor of the upper bound.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{filter_column()}}{
+#' Yield column values that match the filter.
+#' }
+#' \item{\code{filter_rows()}}{
+#' Yield rows that match the filter.
+#' }
+#' \item{\code{common_PartialDateRangeFilter$fromisoformat()}}{
+#' Parse an ISO-formatted datetime string.
+#' }
+#' \item{\code{get_key()}}{
+#' Return the key configured for row matching.
+#' }
+#' \item{\code{is_composite}}{
+#' Return whether this filter combines multiple child filters.
+#' }
+#' \item{\code{match_column()}}{
+#' Check if each value in a column matches the filter.
+#'
+#'
+#' \strong{Args:}
+#' \cr
+#' values (Iterable[Any | None]): The values in the column.
+#' \cr
+#' na_values (set[Any] | None, optional): Set of values to be considered as NA values. Defaults to None.
+#' \cr
+#' map_fn (Callable[[Any], Any] | None, optional): Function to be applied to each value before matching. Defaults to None.
+#'
+#'
+#' \strong{Yields:}
+#' \cr
+#' bool: True if the value matches the filter, False otherwise.
+#' }
+#' \item{\code{match_row()}}{
+#' Check if a row matches the filter.
+#'
+#'
+#' \strong{Args:}
+#' \cr
+#' row (dict[Hashable, Any | None]): The row to be checked.
+#' \cr
+#' na_values (set[Any] | None, optional): Set of values to be considered as NA values. Defaults to None.
+#' \cr
+#' map_fn (Callable[[Any], Any] | None, optional): Function to be applied to each value before matching. Defaults to None.
+#' \cr
+#' is_model (bool, optional): Whether each row is a model instance. Defaults to False.
+#'
+#'
+#' \strong{Returns:}
+#' \cr
+#' bool: True if the row matches the filter, False otherwise.
+#' }
+#' \item{\code{match_rows()}}{
+#' Check if each row in a collection of rows matches the filter.
+#'
+#'
+#' \strong{Args:}
+#' \cr
+#' rows (Iterable[dict[Hashable, Any | None]]): The collection of rows.
+#' \cr
+#' na_values (set[Any] | None, optional): Set of values to be considered as NA values. Defaults to None.
+#' \cr
+#' map_fn (Callable[[Any], Any] | None, optional): Function to be applied to each value before matching. Defaults to None.
+#' \cr
+#' is_model (bool, optional): Whether each row is a model instance. Defaults to False.
+#'
+#'
+#' \strong{Yields:}
+#' \cr
+#' bool: True if the row matches the filter, False otherwise.
+#' }
+#' \item{\code{match_value()}}{
+#' Check if a value matches the filter.
+#'
+#'
+#' \strong{Args:}
+#' \cr
+#' value (Any | None): The value to be checked.
+#' \cr
+#' na_values (set[Any] | None, optional): Set of values to be considered as NA values. Defaults to None.
+#' \cr
+#' map_fn (Callable[[Any], Any] | None, optional): Function to be applied to the value before matching. Defaults to None.
+#'
+#'
+#' \strong{Returns:}
+#' \cr
+#' bool: True if the value matches the filter, False otherwise.
+#' }
+#' \item{\code{set_key()}}{
+#' Set the row key directly or transform the existing key.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -640,6 +2157,22 @@ common_PartialDateRangeFilter <- genepix_class(
         `lower_bound_censor` = field_spec(t_enum(c("<", "<=", "=", ">=", ">", "!=")), default = ">="),
         `upper_bound` = field_spec(t_string, optional = TRUE),
         `upper_bound_censor` = field_spec(t_enum(c("<", "<=", "=", ">=", ">", "!=")), default = "<")
+    ),
+    methods = list(
+        filter_column = Filter_methods$filter_column,
+        filter_rows = Filter_methods$filter_rows,
+        get_key = Filter_methods$get_key,
+        match_column = Filter_methods$match_column,
+        match_row = Filter_methods$match_row,
+        match_rows = Filter_methods$match_rows,
+        match_value = Filter_methods$match_value,
+        set_key = Filter_methods$set_key
+    ),
+    static = list(
+        fromisoformat = PartialDateRangeFilter_static$fromisoformat
+    ),
+    active = list(
+        is_composite = Filter_active$is_composite
     )
 )
 
@@ -657,6 +2190,15 @@ common_PartialDateRangeFilter <- genepix_class(
 #' \item{\code{permission_type}}{one of CREATE, READ, UPDATE, DELETE, EXECUTE. Required.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{name}}{
+#' Return the canonical permission name.
+#' }
+#' \item{\code{sort_key}}{
+#' Return the stable sort key for this permission.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -665,6 +2207,10 @@ common_Permission <- genepix_class(
     fields = list(
         `command_name` = field_spec(t_string, required = TRUE),
         `permission_type` = field_spec(t_enum(c("CREATE", "READ", "UPDATE", "DELETE", "EXECUTE")), required = TRUE)
+    ),
+    active = list(
+        name = Permission_active$name,
+        sort_key = Permission_active$sort_key
     )
 )
 
@@ -702,6 +2248,96 @@ common_Permission <- genepix_class(
 #' The censor of the upper bound.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{filter_column()}}{
+#' Yield column values that match the filter.
+#' }
+#' \item{\code{filter_rows()}}{
+#' Yield rows that match the filter.
+#' }
+#' \item{\code{get_key()}}{
+#' Return the key configured for row matching.
+#' }
+#' \item{\code{is_composite}}{
+#' Return whether this filter combines multiple child filters.
+#' }
+#' \item{\code{match_column()}}{
+#' Check if each value in a column matches the filter.
+#'
+#'
+#' \strong{Args:}
+#' \cr
+#' values (Iterable[Any | None]): The values in the column.
+#' \cr
+#' na_values (set[Any] | None, optional): Set of values to be considered as NA values. Defaults to None.
+#' \cr
+#' map_fn (Callable[[Any], Any] | None, optional): Function to be applied to each value before matching. Defaults to None.
+#'
+#'
+#' \strong{Yields:}
+#' \cr
+#' bool: True if the value matches the filter, False otherwise.
+#' }
+#' \item{\code{match_row()}}{
+#' Check if a row matches the filter.
+#'
+#'
+#' \strong{Args:}
+#' \cr
+#' row (dict[Hashable, Any | None]): The row to be checked.
+#' \cr
+#' na_values (set[Any] | None, optional): Set of values to be considered as NA values. Defaults to None.
+#' \cr
+#' map_fn (Callable[[Any], Any] | None, optional): Function to be applied to each value before matching. Defaults to None.
+#' \cr
+#' is_model (bool, optional): Whether each row is a model instance. Defaults to False.
+#'
+#'
+#' \strong{Returns:}
+#' \cr
+#' bool: True if the row matches the filter, False otherwise.
+#' }
+#' \item{\code{match_rows()}}{
+#' Check if each row in a collection of rows matches the filter.
+#'
+#'
+#' \strong{Args:}
+#' \cr
+#' rows (Iterable[dict[Hashable, Any | None]]): The collection of rows.
+#' \cr
+#' na_values (set[Any] | None, optional): Set of values to be considered as NA values. Defaults to None.
+#' \cr
+#' map_fn (Callable[[Any], Any] | None, optional): Function to be applied to each value before matching. Defaults to None.
+#' \cr
+#' is_model (bool, optional): Whether each row is a model instance. Defaults to False.
+#'
+#'
+#' \strong{Yields:}
+#' \cr
+#' bool: True if the row matches the filter, False otherwise.
+#' }
+#' \item{\code{match_value()}}{
+#' Check if a value matches the filter.
+#'
+#'
+#' \strong{Args:}
+#' \cr
+#' value (Any | None): The value to be checked.
+#' \cr
+#' na_values (set[Any] | None, optional): Set of values to be considered as NA values. Defaults to None.
+#' \cr
+#' map_fn (Callable[[Any], Any] | None, optional): Function to be applied to the value before matching. Defaults to None.
+#'
+#'
+#' \strong{Returns:}
+#' \cr
+#' bool: True if the value matches the filter, False otherwise.
+#' }
+#' \item{\code{set_key()}}{
+#' Set the row key directly or transform the existing key.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -715,6 +2351,19 @@ common_RangeFilter <- genepix_class(
         `lower_bound_censor` = field_spec(t_enum(c("<", "<=", "=", ">=", ">", "!=")), default = ">="),
         `upper_bound` = field_spec(t_any, optional = TRUE),
         `upper_bound_censor` = field_spec(t_enum(c("<", "<=", "=", ">=", ">", "!=")), default = "<")
+    ),
+    methods = list(
+        filter_column = Filter_methods$filter_column,
+        filter_rows = Filter_methods$filter_rows,
+        get_key = Filter_methods$get_key,
+        match_column = Filter_methods$match_column,
+        match_row = Filter_methods$match_row,
+        match_rows = Filter_methods$match_rows,
+        match_value = Filter_methods$match_value,
+        set_key = Filter_methods$set_key
+    ),
+    active = list(
+        is_composite = Filter_active$is_composite
     )
 )
 
@@ -742,6 +2391,96 @@ common_RangeFilter <- genepix_class(
 #' The regular expression to match.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{filter_column()}}{
+#' Yield column values that match the filter.
+#' }
+#' \item{\code{filter_rows()}}{
+#' Yield rows that match the filter.
+#' }
+#' \item{\code{get_key()}}{
+#' Return the key configured for row matching.
+#' }
+#' \item{\code{is_composite}}{
+#' Return whether this filter combines multiple child filters.
+#' }
+#' \item{\code{match_column()}}{
+#' Check if each value in a column matches the filter.
+#'
+#'
+#' \strong{Args:}
+#' \cr
+#' values (Iterable[Any | None]): The values in the column.
+#' \cr
+#' na_values (set[Any] | None, optional): Set of values to be considered as NA values. Defaults to None.
+#' \cr
+#' map_fn (Callable[[Any], Any] | None, optional): Function to be applied to each value before matching. Defaults to None.
+#'
+#'
+#' \strong{Yields:}
+#' \cr
+#' bool: True if the value matches the filter, False otherwise.
+#' }
+#' \item{\code{match_row()}}{
+#' Check if a row matches the filter.
+#'
+#'
+#' \strong{Args:}
+#' \cr
+#' row (dict[Hashable, Any | None]): The row to be checked.
+#' \cr
+#' na_values (set[Any] | None, optional): Set of values to be considered as NA values. Defaults to None.
+#' \cr
+#' map_fn (Callable[[Any], Any] | None, optional): Function to be applied to each value before matching. Defaults to None.
+#' \cr
+#' is_model (bool, optional): Whether each row is a model instance. Defaults to False.
+#'
+#'
+#' \strong{Returns:}
+#' \cr
+#' bool: True if the row matches the filter, False otherwise.
+#' }
+#' \item{\code{match_rows()}}{
+#' Check if each row in a collection of rows matches the filter.
+#'
+#'
+#' \strong{Args:}
+#' \cr
+#' rows (Iterable[dict[Hashable, Any | None]]): The collection of rows.
+#' \cr
+#' na_values (set[Any] | None, optional): Set of values to be considered as NA values. Defaults to None.
+#' \cr
+#' map_fn (Callable[[Any], Any] | None, optional): Function to be applied to each value before matching. Defaults to None.
+#' \cr
+#' is_model (bool, optional): Whether each row is a model instance. Defaults to False.
+#'
+#'
+#' \strong{Yields:}
+#' \cr
+#' bool: True if the row matches the filter, False otherwise.
+#' }
+#' \item{\code{match_value()}}{
+#' Check if a value matches the filter.
+#'
+#'
+#' \strong{Args:}
+#' \cr
+#' value (Any | None): The value to be checked.
+#' \cr
+#' na_values (set[Any] | None, optional): Set of values to be considered as NA values. Defaults to None.
+#' \cr
+#' map_fn (Callable[[Any], Any] | None, optional): Function to be applied to the value before matching. Defaults to None.
+#'
+#'
+#' \strong{Returns:}
+#' \cr
+#' bool: True if the value matches the filter, False otherwise.
+#' }
+#' \item{\code{set_key()}}{
+#' Set the row key directly or transform the existing key.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -752,6 +2491,19 @@ common_RegexFilter <- genepix_class(
         `key` = field_spec(t_any, optional = TRUE),
         `type` = field_spec(t_literal("REGEX"), default = "REGEX"),
         `pattern` = field_spec(t_string, required = TRUE)
+    ),
+    methods = list(
+        filter_column = Filter_methods$filter_column,
+        filter_rows = Filter_methods$filter_rows,
+        get_key = Filter_methods$get_key,
+        match_column = Filter_methods$match_column,
+        match_row = Filter_methods$match_row,
+        match_rows = Filter_methods$match_rows,
+        match_value = Filter_methods$match_value,
+        set_key = Filter_methods$set_key
+    ),
+    active = list(
+        is_composite = Filter_active$is_composite
     )
 )
 
@@ -783,6 +2535,96 @@ common_RegexFilter <- genepix_class(
 #' Whether the match is case sensitive.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{filter_column()}}{
+#' Yield column values that match the filter.
+#' }
+#' \item{\code{filter_rows()}}{
+#' Yield rows that match the filter.
+#' }
+#' \item{\code{get_key()}}{
+#' Return the key configured for row matching.
+#' }
+#' \item{\code{is_composite}}{
+#' Return whether this filter combines multiple child filters.
+#' }
+#' \item{\code{match_column()}}{
+#' Check if each value in a column matches the filter.
+#'
+#'
+#' \strong{Args:}
+#' \cr
+#' values (Iterable[Any | None]): The values in the column.
+#' \cr
+#' na_values (set[Any] | None, optional): Set of values to be considered as NA values. Defaults to None.
+#' \cr
+#' map_fn (Callable[[Any], Any] | None, optional): Function to be applied to each value before matching. Defaults to None.
+#'
+#'
+#' \strong{Yields:}
+#' \cr
+#' bool: True if the value matches the filter, False otherwise.
+#' }
+#' \item{\code{match_row()}}{
+#' Check if a row matches the filter.
+#'
+#'
+#' \strong{Args:}
+#' \cr
+#' row (dict[Hashable, Any | None]): The row to be checked.
+#' \cr
+#' na_values (set[Any] | None, optional): Set of values to be considered as NA values. Defaults to None.
+#' \cr
+#' map_fn (Callable[[Any], Any] | None, optional): Function to be applied to each value before matching. Defaults to None.
+#' \cr
+#' is_model (bool, optional): Whether each row is a model instance. Defaults to False.
+#'
+#'
+#' \strong{Returns:}
+#' \cr
+#' bool: True if the row matches the filter, False otherwise.
+#' }
+#' \item{\code{match_rows()}}{
+#' Check if each row in a collection of rows matches the filter.
+#'
+#'
+#' \strong{Args:}
+#' \cr
+#' rows (Iterable[dict[Hashable, Any | None]]): The collection of rows.
+#' \cr
+#' na_values (set[Any] | None, optional): Set of values to be considered as NA values. Defaults to None.
+#' \cr
+#' map_fn (Callable[[Any], Any] | None, optional): Function to be applied to each value before matching. Defaults to None.
+#' \cr
+#' is_model (bool, optional): Whether each row is a model instance. Defaults to False.
+#'
+#'
+#' \strong{Yields:}
+#' \cr
+#' bool: True if the row matches the filter, False otherwise.
+#' }
+#' \item{\code{match_value()}}{
+#' Check if a value matches the filter.
+#'
+#'
+#' \strong{Args:}
+#' \cr
+#' value (Any | None): The value to be checked.
+#' \cr
+#' na_values (set[Any] | None, optional): Set of values to be considered as NA values. Defaults to None.
+#' \cr
+#' map_fn (Callable[[Any], Any] | None, optional): Function to be applied to the value before matching. Defaults to None.
+#'
+#'
+#' \strong{Returns:}
+#' \cr
+#' bool: True if the value matches the filter, False otherwise.
+#' }
+#' \item{\code{set_key()}}{
+#' Set the row key directly or transform the existing key.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -794,6 +2636,19 @@ common_StringSetFilter <- genepix_class(
         `type` = field_spec(t_literal("CONCEPT_SET"), default = "CONCEPT_SET"),
         `members` = field_spec(t_list(t_string, set = TRUE), required = TRUE),
         `case_sensitive` = field_spec(t_logical, default = FALSE)
+    ),
+    methods = list(
+        filter_column = Filter_methods$filter_column,
+        filter_rows = Filter_methods$filter_rows,
+        get_key = Filter_methods$get_key,
+        match_column = Filter_methods$match_column,
+        match_row = Filter_methods$match_row,
+        match_rows = Filter_methods$match_rows,
+        match_value = Filter_methods$match_value,
+        set_key = Filter_methods$set_key
+    ),
+    active = list(
+        is_composite = Filter_active$is_composite
     )
 )
 
@@ -821,6 +2676,96 @@ common_StringSetFilter <- genepix_class(
 #' The UUIDs to match.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{filter_column()}}{
+#' Yield column values that match the filter.
+#' }
+#' \item{\code{filter_rows()}}{
+#' Yield rows that match the filter.
+#' }
+#' \item{\code{get_key()}}{
+#' Return the key configured for row matching.
+#' }
+#' \item{\code{is_composite}}{
+#' Return whether this filter combines multiple child filters.
+#' }
+#' \item{\code{match_column()}}{
+#' Check if each value in a column matches the filter.
+#'
+#'
+#' \strong{Args:}
+#' \cr
+#' values (Iterable[Any | None]): The values in the column.
+#' \cr
+#' na_values (set[Any] | None, optional): Set of values to be considered as NA values. Defaults to None.
+#' \cr
+#' map_fn (Callable[[Any], Any] | None, optional): Function to be applied to each value before matching. Defaults to None.
+#'
+#'
+#' \strong{Yields:}
+#' \cr
+#' bool: True if the value matches the filter, False otherwise.
+#' }
+#' \item{\code{match_row()}}{
+#' Check if a row matches the filter.
+#'
+#'
+#' \strong{Args:}
+#' \cr
+#' row (dict[Hashable, Any | None]): The row to be checked.
+#' \cr
+#' na_values (set[Any] | None, optional): Set of values to be considered as NA values. Defaults to None.
+#' \cr
+#' map_fn (Callable[[Any], Any] | None, optional): Function to be applied to each value before matching. Defaults to None.
+#' \cr
+#' is_model (bool, optional): Whether each row is a model instance. Defaults to False.
+#'
+#'
+#' \strong{Returns:}
+#' \cr
+#' bool: True if the row matches the filter, False otherwise.
+#' }
+#' \item{\code{match_rows()}}{
+#' Check if each row in a collection of rows matches the filter.
+#'
+#'
+#' \strong{Args:}
+#' \cr
+#' rows (Iterable[dict[Hashable, Any | None]]): The collection of rows.
+#' \cr
+#' na_values (set[Any] | None, optional): Set of values to be considered as NA values. Defaults to None.
+#' \cr
+#' map_fn (Callable[[Any], Any] | None, optional): Function to be applied to each value before matching. Defaults to None.
+#' \cr
+#' is_model (bool, optional): Whether each row is a model instance. Defaults to False.
+#'
+#'
+#' \strong{Yields:}
+#' \cr
+#' bool: True if the row matches the filter, False otherwise.
+#' }
+#' \item{\code{match_value()}}{
+#' Check if a value matches the filter.
+#'
+#'
+#' \strong{Args:}
+#' \cr
+#' value (Any | None): The value to be checked.
+#' \cr
+#' na_values (set[Any] | None, optional): Set of values to be considered as NA values. Defaults to None.
+#' \cr
+#' map_fn (Callable[[Any], Any] | None, optional): Function to be applied to the value before matching. Defaults to None.
+#'
+#'
+#' \strong{Returns:}
+#' \cr
+#' bool: True if the value matches the filter, False otherwise.
+#' }
+#' \item{\code{set_key()}}{
+#' Set the row key directly or transform the existing key.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -831,5 +2776,18 @@ common_UuidSetFilter <- genepix_class(
         `key` = field_spec(t_any, optional = TRUE),
         `type` = field_spec(t_literal("UUID_SET"), default = "UUID_SET"),
         `members` = field_spec(t_list(t_uuid, set = TRUE), required = TRUE)
+    ),
+    methods = list(
+        filter_column = Filter_methods$filter_column,
+        filter_rows = Filter_methods$filter_rows,
+        get_key = Filter_methods$get_key,
+        match_column = Filter_methods$match_column,
+        match_row = Filter_methods$match_row,
+        match_rows = Filter_methods$match_rows,
+        match_value = Filter_methods$match_value,
+        set_key = Filter_methods$set_key
+    ),
+    active = list(
+        is_composite = Filter_active$is_composite
     )
 )

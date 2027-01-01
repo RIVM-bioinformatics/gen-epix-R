@@ -198,4 +198,222 @@ A mapping from locus codes to repeat numbers for all detected loci, in any order
 }
 }
 
+\section{Methods}{
+
+\describe{
+\item{\code{get_aligned_nucleotide_seq()}}{
+Return the lower-case aligned nucleotide sequence for an SNP profile.
+
+
+\strong{Args:}
+\cr
+ref_seq: Reserved reference sequence input.
+\cr
+**kwargs: Reserved compatibility arguments.
+
+
+\strong{Returns:}
+\cr
+The stored aligned nucleotide sequence.
+
+
+\strong{Raises:}
+\cr
+ValueError: If this is not an SNP profile.
+}
+\item{\code{get_allele_array()}}{
+Return allele IDs as an (n_loci,) S16 numpy array.
+
+Each element is a 16-byte UUID; missing loci (null UUID) appear as
+b"\\\\x00" * 16 matching the _NULL_ALLELE sentinel in distance kernels.
+Zero-copy frombuffer view of the decoded base64 blob.
+
+
+\strong{Returns:}
+\cr
+A one-dimensional array of 16-byte allele identifiers.
+
+
+\strong{Raises:}
+\cr
+ValueError: If this is not an allele profile.
+\cr
+NotImplementedError: If its allele representation is unsupported.
+}
+\item{\code{get_allele_id_bytes()}}{
+Return ordered allele IDs as raw 16-byte chunks.
+
+
+\strong{Args:}
+\cr
+**kwargs: Reserved compatibility arguments.
+
+
+\strong{Returns:}
+\cr
+One UUID byte sequence or ``None`` for each locus.
+
+
+\strong{Raises:}
+\cr
+ValueError: If this is not an allele profile.
+\cr
+NotImplementedError: If its allele representation is unsupported.
+}
+\item{\code{get_allele_ids()}}{
+Return ordered allele identifiers from this profile.
+
+
+\strong{Args:}
+\cr
+**kwargs: Reserved compatibility arguments.
+
+
+\strong{Returns:}
+\cr
+One identifier or ``None`` for each locus.
+
+
+\strong{Raises:}
+\cr
+ValueError: If this is not an allele profile.
+\cr
+NotImplementedError: If its allele representation is unsupported.
+}
+\item{\code{seqdb_SeqProfileForUpload$get_allele_profile_hash()}}{
+Return the deterministic content hash for ordered allele identifiers.
+}
+\item{\code{get_kmer_frequency_map()}}{
+Return the k-mer frequency map from this profile.
+
+
+\strong{Args:}
+\cr
+**kwargs: Reserved compatibility arguments.
+
+
+\strong{Returns:}
+\cr
+Frequencies keyed by k-mer string.
+
+
+\strong{Raises:}
+\cr
+NotImplementedError: If the k-mer representation is unsupported.
+}
+\item{\code{seqdb_SeqProfileForUpload$get_kmer_profile_hash()}}{
+Return the deterministic content hash for a k-mer frequency map.
+}
+\item{\code{get_missing_seq_ranges()}}{
+Return ordered inclusive missing sequence ranges from NextClade content.
+
+
+\strong{Args:}
+\cr
+ref_seq_length: Length of the reference sequence.
+
+
+\strong{Returns:}
+\cr
+One-based inclusive start and end position pairs.
+
+
+\strong{Raises:}
+\cr
+NotImplementedError: If the SNP representation is unsupported.
+}
+\item{\code{seqdb_SeqProfileForUpload$get_mlva_profile_hash()}}{
+Return the deterministic content hash for ordered MLVA repeat numbers.
+}
+\item{\code{get_n_loci()}}{
+Return the number of non-null loci in this allele profile.
+
+
+\strong{Args:}
+\cr
+**kwargs: Reserved compatibility arguments.
+
+
+\strong{Returns:}
+\cr
+The number of loci with an allele identifier.
+
+
+\strong{Raises:}
+\cr
+ValueError: If this is not an allele profile.
+\cr
+NotImplementedError: If its allele representation is unsupported.
+}
+\item{\code{seqdb_SeqProfileForUpload$get_ordered_allele_ids_representation()}}{
+Return ordered allele identifiers in their encoded profile representation.
+}
+\item{\code{seqdb_SeqProfileForUpload$get_ordered_repeat_numbers_representation()}}{
+Return ordered MLVA repeat numbers in their JSON profile representation.
+}
+\item{\code{get_repeat_numbers()}}{
+Return MLVA repeat numbers from this profile.
+
+
+\strong{Args:}
+\cr
+**kwargs: Reserved compatibility arguments.
+
+
+\strong{Returns:}
+\cr
+The ordered repeat-number representation.
+
+
+\strong{Raises:}
+\cr
+NotImplementedError: If the MLVA representation is unsupported.
+}
+\item{\code{seqdb_SeqProfileForUpload$get_snp_profile_hash()}}{
+Return a deterministic hash for SNPs in position-sorted order.
+}
+\item{\code{get_snps()}}{
+Return ordered, lower-case SNP substitutions from NextClade content.
+
+
+\strong{Args:}
+\cr
+**kwargs: Reserved compatibility arguments.
+
+
+\strong{Returns:}
+\cr
+One-based position and nucleotide pairs in position order.
+
+
+\strong{Raises:}
+\cr
+NotImplementedError: If the SNP representation is unsupported.
+}
+\item{\code{seqdb_SeqProfileForUpload$get_sort_key()}}{
+Return the quality-control sort key for an instance.
+
+The quality result is primary, followed by the optional numeric quality
+result and subsequently score. The qc_result is considered leading as it is
+mandatory, and the qc_score is considered secondary as it is optional and may be
+less reliable.
+}
+\item{\code{qc_result}}{
+Return the manual quality result if provided, otherwise the automated one.
+
+Deliberately not a cached_property: qc_result_human/qc_result_machine are
+mutable after construction (e.g. a manual review added post-creation), and a
+cached value would silently go stale on such mutation, including across
+model_copy(). The computation is trivial, so there is no cost to
+recomputing on every access.
+}
+\item{\code{set_created()}}{
+Record the current UTC time and user as both creation and modification.
+}
+\item{\code{set_modified()}}{
+Record the current UTC time and user as the latest modification.
+}
+}
+}
+
 \keyword{internal}

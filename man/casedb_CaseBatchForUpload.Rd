@@ -247,4 +247,62 @@ The cases to be uploaded.
 }
 }
 
+\section{Methods}{
+
+\describe{
+\item{\code{get_all_children_for_upload()}}{
+Return all uploaded children of one model class across the batch.
+
+
+\strong{Args:}
+\cr
+child_model_class: The domain child model class to collect.
+
+
+\strong{Returns:}
+\cr
+The child upload payloads for the requested model class.
+}
+\item{\code{get_n_parents()}}{
+Get the number of parent objects in this batch.
+}
+\item{\code{casedb_CaseBatchForUpload$get_parent_class()}}{
+Get the ParentForUpload class corresponding to this batch class.
+}
+\item{\code{get_parents_for_upload()}}{
+Get the list of objects to be uploaded in this batch.
+}
+\item{\code{has_read_sets}}{
+Indicates whether there are any read sets in the cases.
+}
+\item{\code{has_samples()}}{
+Return whether any case has read sets or sequences for a seqdb sample.
+}
+\item{\code{has_seqs}}{
+Indicates whether there are any sequences in the cases.
+}
+\item{\code{casedb_CaseBatchForUpload$merge()}}{
+Merge several batches of this type into one, concatenating parents.
+
+A classmethod rather than an instance method: merging N batches is a
+symmetric operation, and an instance method (a.merge(b)) would bias
+id/created_at toward the receiver. id/created_at default to fresh
+values, since a merge produces a genuinely different unit of work and
+propagating a source id would give two distinct batches the same id.
+The merged batch is fully re-validated (duplicate parent/child ids and
+cross-parent links are exactly the violations a merge can manufacture).
+}
+\item{\code{subset()}}{
+Return a new batch keeping only the parents matching predicate.
+
+Whole-parent granularity: a parent is kept with all its children or not
+at all, since splitting one parent across batches would break the
+batch's child-id and intra-parent-link validators.
+}
+\item{\code{subset_by_index()}}{
+Return a new batch keeping only the parents at the given indices.
+}
+}
+}
+
 \keyword{internal}

@@ -78,6 +78,45 @@
 #' The locus.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{get_nucleotide_seq()}}{
+#' Return the nucleotide sequence represented by this model.
+#'
+#'
+#' \strong{Args:}
+#' \cr
+#' ref_seq_str: Reference sequence required for reference-based content.
+#'
+#'
+#' \strong{Returns:}
+#' \cr
+#' The sequence as a nucleotide string when the format is directly supported.
+#'
+#'
+#' \strong{Raises:}
+#' \cr
+#' ValueError: If a required reference sequence or valid mutation position is
+#' missing.
+#' \cr
+#' NotImplementedError: If the sequence format or required NextClade features
+#' cannot yet be converted.
+#' }
+#' \item{\code{get_ref_seq_id()}}{
+#' Return the unverified reference ID embedded in a reference-based frame.
+#' }
+#' \item{\code{seqdb_Allele$get_seq_hash()}}{
+#' Compute a UUID hash for a nucleotide sequence.
+#'
+#' Callers are responsible for normalizing the sequence first.
+#' }
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -93,6 +132,15 @@ seqdb_Allele <- genepix_class(
         `length` = field_spec(t_integer, default = 0L, ge = 0L),
         `locus_id` = field_spec(t_uuid, required = TRUE),
         `locus` = field_spec(t_model("seqdb_Locus"), optional = TRUE)
+    ),
+    methods = list(
+        get_nucleotide_seq = BaseSeq_methods$get_nucleotide_seq,
+        get_ref_seq_id = BaseSeq_methods$get_ref_seq_id,
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
+    ),
+    static = list(
+        get_seq_hash = BaseSeq_static$get_seq_hash
     )
 )
 
@@ -182,6 +230,45 @@ seqdb_Allele <- genepix_class(
 #' The locus.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{get_nucleotide_seq()}}{
+#' Return the nucleotide sequence represented by this model.
+#'
+#'
+#' \strong{Args:}
+#' \cr
+#' ref_seq_str: Reference sequence required for reference-based content.
+#'
+#'
+#' \strong{Returns:}
+#' \cr
+#' The sequence as a nucleotide string when the format is directly supported.
+#'
+#'
+#' \strong{Raises:}
+#' \cr
+#' ValueError: If a required reference sequence or valid mutation position is
+#' missing.
+#' \cr
+#' NotImplementedError: If the sequence format or required NextClade features
+#' cannot yet be converted.
+#' }
+#' \item{\code{get_ref_seq_id()}}{
+#' Return the unverified reference ID embedded in a reference-based frame.
+#' }
+#' \item{\code{seqdb_AlleleForUpload$get_seq_hash()}}{
+#' Compute a UUID hash for a nucleotide sequence.
+#'
+#' Callers are responsible for normalizing the sequence first.
+#' }
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -197,6 +284,15 @@ seqdb_AlleleForUpload <- genepix_class(
         `length` = field_spec(t_integer, default = 0L, ge = 0L),
         `locus_id` = field_spec(t_uuid, default = "00000000-0000-0000-0000-000000000000"),
         `locus` = field_spec(t_model("seqdb_Locus"), optional = TRUE)
+    ),
+    methods = list(
+        get_nucleotide_seq = BaseSeq_methods$get_nucleotide_seq,
+        get_ref_seq_id = BaseSeq_methods$get_ref_seq_id,
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
+    ),
+    static = list(
+        get_seq_hash = BaseSeq_static$get_seq_hash
     )
 )
 
@@ -320,6 +416,32 @@ seqdb_AlleleForUpload <- genepix_class(
 #' The unique identifier for the object.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{seqdb_AstMeasurement$get_sort_key()}}{
+#' Return the quality-control sort key for an instance.
+#'
+#' The quality result is primary, followed by the optional numeric quality
+#' result and subsequently score. The qc_result is considered leading as it is
+#' mandatory, and the qc_score is considered secondary as it is optional and may be
+#' less reliable.
+#' }
+#' \item{\code{qc_result}}{
+#' Return the manual quality result if provided, otherwise the automated one.
+#'
+#' Deliberately not a cached_property: qc_result_human/qc_result_machine are
+#' mutable after construction (e.g. a manual review added post-creation), and a
+#' cached value would silently go stale on such mutation, including across
+#' model_copy(). The computation is trivial, so there is no cost to
+#' recomputing on every access.
+#' }
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -342,6 +464,16 @@ seqdb_AstMeasurement <- genepix_class(
         `modified_at` = field_spec(t_datetime, optional = TRUE),
         `modified_by` = field_spec(t_uuid, optional = TRUE),
         `id` = field_spec(t_uuid, optional = TRUE)
+    ),
+    static = list(
+        get_sort_key = QualityMixin_static$get_sort_key
+    ),
+    active = list(
+        qc_result = QualityMixin_active$qc_result
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -475,6 +607,32 @@ seqdb_AstMeasurement <- genepix_class(
 #' The unique identifier for the object.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{seqdb_AstPrediction$get_sort_key()}}{
+#' Return the quality-control sort key for an instance.
+#'
+#' The quality result is primary, followed by the optional numeric quality
+#' result and subsequently score. The qc_result is considered leading as it is
+#' mandatory, and the qc_score is considered secondary as it is optional and may be
+#' less reliable.
+#' }
+#' \item{\code{qc_result}}{
+#' Return the manual quality result if provided, otherwise the automated one.
+#'
+#' Deliberately not a cached_property: qc_result_human/qc_result_machine are
+#' mutable after construction (e.g. a manual review added post-creation), and a
+#' cached value would silently go stale on such mutation, including across
+#' model_copy(). The computation is trivial, so there is no cost to
+#' recomputing on every access.
+#' }
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -499,6 +657,16 @@ seqdb_AstPrediction <- genepix_class(
         `modified_at` = field_spec(t_datetime, optional = TRUE),
         `modified_by` = field_spec(t_uuid, optional = TRUE),
         `id` = field_spec(t_uuid, optional = TRUE)
+    ),
+    static = list(
+        get_sort_key = QualityMixin_static$get_sort_key
+    ),
+    active = list(
+        qc_result = QualityMixin_active$qc_result
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -529,6 +697,85 @@ seqdb_AstPrediction <- genepix_class(
 #' The UUID of the sequence distance profile that contains the calculated distances.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{add_error()}}{
+#' Append an ERROR-severity log item and update the status.
+#' }
+#' \item{\code{add_info()}}{
+#' Append an INFO-severity log item.
+#' }
+#' \item{\code{add_logs()}}{
+#' Add log items to the upload result.
+#'
+#' If any of the added log items has severity ERROR, the upload status is set to
+#' FAILED.
+#' }
+#' \item{\code{add_warning()}}{
+#' Append a WARN-severity log item.
+#' }
+#' \item{\code{get_errors()}}{
+#' Return a list of log items with ERROR severity.
+#' }
+#' \item{\code{get_infos()}}{
+#' Return a list of log items with INFO severity.
+#' }
+#' \item{\code{get_warnings()}}{
+#' Return a list of log items with WARN severity.
+#' }
+#' \item{\code{has_errors()}}{
+#' Return True if any log item has ERROR severity.
+#' }
+#' \item{\code{has_infos()}}{
+#' Return True if any log item has INFO severity.
+#' }
+#' \item{\code{has_log_code()}}{
+#' Return True if any log item carries the given code.
+#' }
+#' \item{\code{has_warnings()}}{
+#' Return True if any log item has WARN severity.
+#' }
+#' \item{\code{is_completed()}}{
+#' Return True if the completion log code is present.
+#' }
+#' \item{\code{is_failed()}}{
+#' Return True if status is FAILED.
+#' }
+#' \item{\code{is_mixed()}}{
+#' Return True if status is MIXED.
+#' }
+#' \item{\code{is_pending()}}{
+#' Return True if status is PENDING.
+#' }
+#' \item{\code{is_success()}}{
+#' Return True if status is SUCCESS.
+#' }
+#' \item{\code{is_unsuccessful()}}{
+#' Return True if status is FAILED or MIXED.
+#'
+#' PENDING is deliberately excluded: a result that hasn't concluded yet
+#' isn't unsuccessful, it's undetermined. Equivalent to
+#' ``is_failed() or is_mixed()``, the recurring "did this batch/result
+#' fail at least partially" check duplicated across every consumer
+#' before this method existed.
+#' }
+#' \item{\code{set_completed()}}{
+#' Write the completion log entry and set status to SUCCESS if still PENDING.
+#'
+#' Uses ``== PENDING`` rather than ``!= ERROR`` so that subclasses can call
+#' their own status-propagation logic before calling super(), without the base
+#' method overwriting an already-set MIXED or ERROR status.
+#' }
+#' \item{\code{set_failed()}}{
+#' Set status to FAILED.
+#' }
+#' \item{\code{set_mixed()}}{
+#' Set status to MIXED.
+#' }
+#' \item{\code{set_success()}}{
+#' Set status to SUCCESS.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -540,7 +787,31 @@ seqdb_CalculateSeqDistancesEtlResult <- genepix_class(
         `type` = field_spec(t_string, default = ""),
         `source_id` = field_spec(t_string, optional = TRUE),
         `seq_distance_profile_id` = field_spec(t_uuid, required = TRUE)
-    )
+    ),
+    methods = list(
+        add_error = Result_methods$add_error,
+        add_info = ResultStatusMixin_methods$add_info,
+        add_logs = Result_methods$add_logs,
+        add_warning = Result_methods$add_warning,
+        get_errors = Result_methods$get_errors,
+        get_infos = Result_methods$get_infos,
+        get_warnings = Result_methods$get_warnings,
+        has_errors = Result_methods$has_errors,
+        has_infos = Result_methods$has_infos,
+        has_log_code = ResultStatusMixin_methods$has_log_code,
+        has_warnings = Result_methods$has_warnings,
+        is_completed = ResultStatusMixin_methods$is_completed,
+        is_failed = ResultStatusMixin_methods$is_failed,
+        is_mixed = ResultStatusMixin_methods$is_mixed,
+        is_pending = ResultStatusMixin_methods$is_pending,
+        is_success = ResultStatusMixin_methods$is_success,
+        is_unsuccessful = ResultStatusMixin_methods$is_unsuccessful,
+        set_completed = ResultStatusMixin_methods$set_completed,
+        set_failed = ResultStatusMixin_methods$set_failed,
+        set_mixed = ResultStatusMixin_methods$set_mixed,
+        set_success = ResultStatusMixin_methods$set_success
+    ),
+    constants = list(COMPLETED_CODE = "a5b6c7d8", COMPLETED_MESSAGE = "Load completed.")
 )
 
 #' @noMd
@@ -595,6 +866,62 @@ seqdb_CalculateSeqDistancesEtlResult <- genepix_class(
 #' The length of the sequence. Derived from the sequence if possible and if the value is set to zero. If set to zero and it is not possible to derive the length, an error is raised.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{get_nucleotide_seq()}}{
+#' Return the nucleotide sequence represented by this model.
+#'
+#'
+#' \strong{Args:}
+#' \cr
+#' ref_seq_str: Reference sequence required for reference-based content.
+#'
+#'
+#' \strong{Returns:}
+#' \cr
+#' The sequence as a nucleotide string when the format is directly supported.
+#'
+#'
+#' \strong{Raises:}
+#' \cr
+#' ValueError: If a required reference sequence or valid mutation position is
+#' missing.
+#' \cr
+#' NotImplementedError: If the sequence format or required NextClade features
+#' cannot yet be converted.
+#' }
+#' \item{\code{get_ref_seq_id()}}{
+#' Return the unverified reference ID embedded in a reference-based frame.
+#' }
+#' \item{\code{seqdb_Contig$get_seq_hash()}}{
+#' Compute a UUID hash for a nucleotide sequence.
+#'
+#' Callers are responsible for normalizing the sequence first.
+#' }
+#' \item{\code{seqdb_Contig$get_sort_key()}}{
+#' Return the quality-control sort key for an instance.
+#'
+#' The quality result is primary, followed by the optional numeric quality
+#' result and subsequently score. The qc_result is considered leading as it is
+#' mandatory, and the qc_score is considered secondary as it is optional and may be
+#' less reliable.
+#' }
+#' \item{\code{qc_result}}{
+#' Return the manual quality result if provided, otherwise the automated one.
+#'
+#' Deliberately not a cached_property: qc_result_human/qc_result_machine are
+#' mutable after construction (e.g. a manual review added post-creation), and a
+#' cached value would silently go stale on such mutation, including across
+#' model_copy(). The computation is trivial, so there is no cost to
+#' recomputing on every access.
+#' }
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -612,6 +939,19 @@ seqdb_Contig <- genepix_class(
         `seq` = field_spec(t_string, required = TRUE),
         `seq_format` = field_spec(t_enum(c("HASH_ONLY", "STR_DNA", "STR_DNA_INCL_GAP", "NEXTCLADE", "STR_DNA_GZB64", "STR_DNA_INCL_GAP_GZB64", "DNA_COMPACT_B64", "DNA_COMPACT_REF_BASED_B64", "JDNA_REF_BASED_B64"), codes = c(1L, 2L, 3L, 4L, 5L, 6L, 7L, 8L, 9L)), default = "STR_DNA"),
         `length` = field_spec(t_integer, default = 0L, ge = 0L)
+    ),
+    methods = list(
+        get_nucleotide_seq = BaseSeq_methods$get_nucleotide_seq,
+        get_ref_seq_id = BaseSeq_methods$get_ref_seq_id,
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
+    ),
+    static = list(
+        get_seq_hash = BaseSeq_static$get_seq_hash,
+        get_sort_key = QualityMixin_static$get_sort_key
+    ),
+    active = list(
+        qc_result = QualityMixin_active$qc_result
     )
 )
 
@@ -638,6 +978,15 @@ seqdb_Contig <- genepix_class(
 #' The content of the file.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -649,6 +998,10 @@ seqdb_File <- genepix_class(
         `modified_by` = field_spec(t_uuid, optional = TRUE),
         `id` = field_spec(t_uuid, optional = TRUE),
         `content` = field_spec(t_bytes, required = TRUE)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -768,6 +1121,32 @@ seqdb_File <- genepix_class(
 #' Whether the source profile failed the requested QC filter.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{get_profile_distance_map()}}{
+#' Decode the stored JSON profile-distance map.
+#'
+#'
+#' \strong{Returns:}
+#' \cr
+#' Distances keyed by sequence-profile identifier.
+#'
+#'
+#' \strong{Raises:}
+#' \cr
+#' ValueError: If the content uses an unsupported sequence-distance format.
+#' \cr
+#' json.JSONDecodeError: If the content is not valid JSON.
+#' \cr
+#' ValueError: If a JSON map key is not a valid UUID.
+#' }
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -789,6 +1168,11 @@ seqdb_FilteredSeqDistance <- genepix_class(
         `seq_profile_id` = field_spec(t_uuid, required = TRUE),
         `seq_profile` = field_spec(t_model("seqdb_SeqProfile"), optional = TRUE),
         `is_qc_excluded` = field_spec(t_logical, required = TRUE)
+    ),
+    methods = list(
+        get_profile_distance_map = SeqDistance_methods$get_profile_distance_map,
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -848,6 +1232,15 @@ seqdb_FilteredSeqDistance <- genepix_class(
 #' AST measurements linked to the sample.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -870,6 +1263,10 @@ seqdb_FullSample <- genepix_class(
         `seq_profile_identifiers` = field_spec(t_list(t_model("seqdb_SeqProfileIdentifier")), default = list(factory = "empty")),
         `pcr_measurements` = field_spec(t_list(t_model("seqdb_PcrMeasurement")), default = list(factory = "empty")),
         `ast_measurements` = field_spec(t_list(t_model("seqdb_AstMeasurement")), default = list(factory = "empty"))
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -923,6 +1320,15 @@ seqdb_FullSample <- genepix_class(
 #' A code for the gene product, only in case the locus is a gene and if available. An empty string is treated as None.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -938,6 +1344,10 @@ seqdb_Locus <- genepix_class(
         `description` = field_spec(t_string, optional = TRUE),
         `locus_type` = field_spec(t_enum(c("GENE", "INTERGENIC_REGION", "TANDEM_REPEAT", "PCR", "OTHER", "UNKNOWN")), default = "UNKNOWN"),
         `gene_product_code` = field_spec(t_string, optional = TRUE, max_length = 255L)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -973,6 +1383,15 @@ seqdb_Locus <- genepix_class(
 #' Mapping from locus codes to locus IDs. Each code may have a max length of 255 characters.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -985,6 +1404,10 @@ seqdb_LocusCodeMap <- genepix_class(
         `id` = field_spec(t_uuid, optional = TRUE),
         `code` = field_spec(t_string, required = TRUE, max_length = 255L),
         `code_map` = field_spec(t_dict(t_uuid), required = TRUE)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -1032,6 +1455,18 @@ seqdb_LocusCodeMap <- genepix_class(
 #' The ordered IDs of the loci in the locus set.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{n_loci}}{
+#' Return the number of loci in this set.
+#' }
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -1045,6 +1480,13 @@ seqdb_LocusSet <- genepix_class(
         `code` = field_spec(t_string, required = TRUE, max_length = 255L),
         `name` = field_spec(t_string, required = TRUE, max_length = 255L),
         `locus_ids` = field_spec(t_list(t_uuid), required = TRUE)
+    ),
+    active = list(
+        n_loci = LocusSet_active$n_loci
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -1168,6 +1610,32 @@ seqdb_LocusSet <- genepix_class(
 #' The unique identifier for the object.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{seqdb_PcrMeasurement$get_sort_key()}}{
+#' Return the quality-control sort key for an instance.
+#'
+#' The quality result is primary, followed by the optional numeric quality
+#' result and subsequently score. The qc_result is considered leading as it is
+#' mandatory, and the qc_score is considered secondary as it is optional and may be
+#' less reliable.
+#' }
+#' \item{\code{qc_result}}{
+#' Return the manual quality result if provided, otherwise the automated one.
+#'
+#' Deliberately not a cached_property: qc_result_human/qc_result_machine are
+#' mutable after construction (e.g. a manual review added post-creation), and a
+#' cached value would silently go stale on such mutation, including across
+#' model_copy(). The computation is trivial, so there is no cost to
+#' recomputing on every access.
+#' }
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -1190,6 +1658,16 @@ seqdb_PcrMeasurement <- genepix_class(
         `modified_at` = field_spec(t_datetime, optional = TRUE),
         `modified_by` = field_spec(t_uuid, optional = TRUE),
         `id` = field_spec(t_uuid, optional = TRUE)
+    ),
+    static = list(
+        get_sort_key = QualityMixin_static$get_sort_key
+    ),
+    active = list(
+        qc_result = QualityMixin_active$qc_result
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -1237,6 +1715,15 @@ seqdb_PcrMeasurement <- genepix_class(
 #' The Newick representation of the phylogenetic tree.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -1254,6 +1741,10 @@ seqdb_PhylogeneticTree <- genepix_class(
         `profile_ids` = field_spec(t_list(t_uuid), optional = TRUE),
         `qc_excluded_profile_ids` = field_spec(t_list(t_uuid), default = list(factory = "empty")),
         `newick_repr` = field_spec(t_string, required = TRUE)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -1364,6 +1855,83 @@ seqdb_PhylogeneticTree <- genepix_class(
 #' A dictionary of additional properties specific to the protocol. Must be JSON-serializable. Can also be passed as a JSON string.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{seqdb_Protocol$derive_id()}}{
+#' Return the reproducible id of a commit-derived protocol.
+#'
+#' The id is the uuid5 of the dot-delimited string representations of the
+#' arguments, in signature order, in ID_NAMESPACE.
+#'
+#'
+#' \strong{Args:}
+#' \cr
+#' git_commit_hash: The commit hash identifying the protocol version.
+#' \cr
+#' protocol_type: The type of protocol.
+#' \cr
+#' ref_seq_id: The reference sequence used, if any.
+#' \cr
+#' seq_category_set_id: The sequence category set used, if any.
+#' \cr
+#' locus_set_id: The locus set used, if any.
+#' \cr
+#' seq_profile_type: The sequence profile type, if any.
+#' \cr
+#' seq_distance_type: The sequence distance type, if any.
+#'
+#'
+#' \strong{Returns:}
+#' \cr
+#' The id derived from the protocol fields.
+#'
+#'
+#' \strong{Raises:}
+#' \cr
+#' ValueError: If the commit hash is missing or the fields are incompatible
+#' with the protocol or profile type.
+#' }
+#' \item{\code{get_seq_profile_type_for_distance_protocol()}}{
+#' Return the sequence-profile type used by this distance protocol.
+#'
+#'
+#' \strong{Returns:}
+#' \cr
+#' The profile type associated with this protocol's distance type.
+#'
+#'
+#' \strong{Raises:}
+#' \cr
+#' ValueError: If this is not a distance protocol or its distance type has no
+#' associated profile type.
+#' }
+#' \item{\code{seqdb_Protocol$get_set_field()}}{
+#' Return the set field that identifies a protocol's results.
+#'
+#' It is the set the protocol's results are expressed against: the seq category set
+#' of a classification, the locus set of a locus-based profile and the reference
+#' sequence of a reference-based profile. Other protocol types are identified without
+#' a set.
+#'
+#'
+#' \strong{Args:}
+#' \cr
+#' protocol_type: The protocol type.
+#' \cr
+#' seq_profile_type: The profile type, for a SEQ_PROFILE protocol.
+#'
+#'
+#' \strong{Returns:}
+#' \cr
+#' ``seq_category_set_id``, ``locus_set_id``, ``ref_seq_id`` or None.
+#' }
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -1391,6 +1959,15 @@ seqdb_Protocol <- genepix_class(
         `is_integer_distance` = field_spec(t_logical, optional = TRUE),
         `max_stored_distance` = field_spec(t_number, optional = TRUE),
         `props` = field_spec(t_dict(t_any), default = list(factory = "empty"))
+    ),
+    static = list(
+        derive_id = Protocol_static$derive_id,
+        get_set_field = Protocol_static$get_set_field
+    ),
+    methods = list(
+        get_seq_profile_type_for_distance_protocol = Protocol_methods$get_seq_profile_type_for_distance_protocol,
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -1530,6 +2107,100 @@ seqdb_Protocol <- genepix_class(
 #' The code of the reference sequence, for a reference-based SEQ_PROFILE protocol or an optional reference-sequence reference. The upload resolves it to ref_seq_id.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{seqdb_ProtocolForUpload$derive_id()}}{
+#' Return the reproducible id of a commit-derived protocol.
+#'
+#' The id is the uuid5 of the dot-delimited string representations of the
+#' arguments, in signature order, in ID_NAMESPACE.
+#'
+#'
+#' \strong{Args:}
+#' \cr
+#' git_commit_hash: The commit hash identifying the protocol version.
+#' \cr
+#' protocol_type: The type of protocol.
+#' \cr
+#' ref_seq_id: The reference sequence used, if any.
+#' \cr
+#' seq_category_set_id: The sequence category set used, if any.
+#' \cr
+#' locus_set_id: The locus set used, if any.
+#' \cr
+#' seq_profile_type: The sequence profile type, if any.
+#' \cr
+#' seq_distance_type: The sequence distance type, if any.
+#'
+#'
+#' \strong{Returns:}
+#' \cr
+#' The id derived from the protocol fields.
+#'
+#'
+#' \strong{Raises:}
+#' \cr
+#' ValueError: If the commit hash is missing or the fields are incompatible
+#' with the protocol or profile type.
+#' }
+#' \item{\code{get_derived_id()}}{
+#' Return the id derived from this protocol's identity fields.
+#' }
+#' \item{\code{get_seq_profile_type_for_distance_protocol()}}{
+#' Return the sequence-profile type used by this distance protocol.
+#'
+#'
+#' \strong{Returns:}
+#' \cr
+#' The profile type associated with this protocol's distance type.
+#'
+#'
+#' \strong{Raises:}
+#' \cr
+#' ValueError: If this is not a distance protocol or its distance type has no
+#' associated profile type.
+#' }
+#' \item{\code{seqdb_ProtocolForUpload$get_set_field()}}{
+#' Return the set field that identifies a protocol's results.
+#'
+#' It is the set the protocol's results are expressed against: the seq category set
+#' of a classification, the locus set of a locus-based profile and the reference
+#' sequence of a reference-based profile. Other protocol types are identified without
+#' a set.
+#'
+#'
+#' \strong{Args:}
+#' \cr
+#' protocol_type: The protocol type.
+#' \cr
+#' seq_profile_type: The profile type, for a SEQ_PROFILE protocol.
+#'
+#'
+#' \strong{Returns:}
+#' \cr
+#' ``seq_category_set_id``, ``locus_set_id``, ``ref_seq_id`` or None.
+#' }
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' \item{\code{to_protocol()}}{
+#' Return the protocol to store after verifying its derived identity.
+#'
+#'
+#' \strong{Returns:}
+#' \cr
+#' The protocol without the upload-only fields and with its derived id.
+#'
+#'
+#' \strong{Raises:}
+#' \cr
+#' ValueError: If a set id is unresolved or the supplied id differs from the
+#' derived id.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -1560,6 +2231,17 @@ seqdb_ProtocolForUpload <- genepix_class(
         `locus_set_code` = field_spec(t_string, optional = TRUE, min_length = 1L, max_length = 255L),
         `seq_category_set_code` = field_spec(t_string, optional = TRUE, min_length = 1L, max_length = 255L),
         `ref_seq_code` = field_spec(t_string, optional = TRUE, min_length = 1L, max_length = 255L)
+    ),
+    static = list(
+        derive_id = Protocol_static$derive_id,
+        get_set_field = Protocol_static$get_set_field
+    ),
+    methods = list(
+        get_derived_id = ProtocolForUpload_methods$get_derived_id,
+        get_seq_profile_type_for_distance_protocol = Protocol_methods$get_seq_profile_type_for_distance_protocol,
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified,
+        to_protocol = ProtocolForUpload_methods$to_protocol
     )
 )
 
@@ -1589,6 +2271,15 @@ seqdb_ProtocolForUpload <- genepix_class(
 #' The name of the protocol set
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -1601,6 +2292,10 @@ seqdb_ProtocolSet <- genepix_class(
         `id` = field_spec(t_uuid, optional = TRUE),
         `code` = field_spec(t_string, required = TRUE, max_length = 255L),
         `name` = field_spec(t_string, required = TRUE, max_length = 255L)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -1639,6 +2334,15 @@ seqdb_ProtocolSet <- genepix_class(
 #' The protocol.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -1653,6 +2357,10 @@ seqdb_ProtocolSetMember <- genepix_class(
         `protocol_set` = field_spec(t_model("seqdb_ProtocolSet"), optional = TRUE),
         `protocol_id` = field_spec(t_uuid, required = TRUE),
         `protocol` = field_spec(t_model("seqdb_Protocol"), optional = TRUE)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -1776,6 +2484,35 @@ seqdb_ProtocolSetMember <- genepix_class(
 #' A code for the read set for further reference
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{seqdb_ReadSet$get_sort_key()}}{
+#' Return the quality-control sort key for an instance.
+#'
+#' The quality result is primary, followed by the optional numeric quality
+#' result and subsequently score. The qc_result is considered leading as it is
+#' mandatory, and the qc_score is considered secondary as it is optional and may be
+#' less reliable.
+#' }
+#' \item{\code{is_available}}{
+#' Return whether forward or reverse reads have a URI or file link.
+#' }
+#' \item{\code{qc_result}}{
+#' Return the manual quality result if provided, otherwise the automated one.
+#'
+#' Deliberately not a cached_property: qc_result_human/qc_result_machine are
+#' mutable after construction (e.g. a manual review added post-creation), and a
+#' cached value would silently go stale on such mutation, including across
+#' model_copy(). The computation is trivial, so there is no cost to
+#' recomputing on every access.
+#' }
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -1806,6 +2543,17 @@ seqdb_ReadSet <- genepix_class(
         `rev_reads_hash` = field_spec(t_uuid, optional = TRUE),
         `sequencing_run_code` = field_spec(t_string, optional = TRUE, max_length = 255L),
         `code` = field_spec(t_string, optional = TRUE, max_length = 255L)
+    ),
+    static = list(
+        get_sort_key = QualityMixin_static$get_sort_key
+    ),
+    active = list(
+        is_available = ReadSet_active$is_available,
+        qc_result = QualityMixin_active$qc_result
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -1958,6 +2706,35 @@ seqdb_ReadSet <- genepix_class(
 #' The code of the protocol. Must be present if protocol_id is not present. The use of protocol_code is meant for situations where the protocol_id is not known, but the code is and/or improves human interpretation.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{seqdb_ReadSetForUpload$get_sort_key()}}{
+#' Return the quality-control sort key for an instance.
+#'
+#' The quality result is primary, followed by the optional numeric quality
+#' result and subsequently score. The qc_result is considered leading as it is
+#' mandatory, and the qc_score is considered secondary as it is optional and may be
+#' less reliable.
+#' }
+#' \item{\code{is_available}}{
+#' Return whether forward or reverse reads have a URI or file link.
+#' }
+#' \item{\code{qc_result}}{
+#' Return the manual quality result if provided, otherwise the automated one.
+#'
+#' Deliberately not a cached_property: qc_result_human/qc_result_machine are
+#' mutable after construction (e.g. a manual review added post-creation), and a
+#' cached value would silently go stale on such mutation, including across
+#' model_copy(). The computation is trivial, so there is no cost to
+#' recomputing on every access.
+#' }
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -1990,6 +2767,17 @@ seqdb_ReadSetForUpload <- genepix_class(
         `sequencing_run_code` = field_spec(t_string, optional = TRUE, max_length = 255L),
         `code` = field_spec(t_string, optional = TRUE, max_length = 255L),
         `protocol_code` = field_spec(t_string, optional = TRUE, max_length = 255L)
+    ),
+    static = list(
+        get_sort_key = QualityMixin_static$get_sort_key
+    ),
+    active = list(
+        is_available = ReadSet_active$is_available,
+        qc_result = QualityMixin_active$qc_result
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -2049,6 +2837,15 @@ seqdb_ReadSetForUpload <- genepix_class(
 #' The read set associated with this identifier.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -2064,6 +2861,10 @@ seqdb_ReadSetIdentifier <- genepix_class(
         `external_id` = field_spec(t_string, required = TRUE, max_length = 255L),
         `internal_id` = field_spec(t_uuid, required = TRUE),
         `read_set` = field_spec(t_model("seqdb_ReadSet"), optional = TRUE)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -2139,6 +2940,45 @@ seqdb_ReadSetIdentifier <- genepix_class(
 #' The index (ordinal number) of the reference allele for the locus.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{get_nucleotide_seq()}}{
+#' Return the nucleotide sequence represented by this model.
+#'
+#'
+#' \strong{Args:}
+#' \cr
+#' ref_seq_str: Reference sequence required for reference-based content.
+#'
+#'
+#' \strong{Returns:}
+#' \cr
+#' The sequence as a nucleotide string when the format is directly supported.
+#'
+#'
+#' \strong{Raises:}
+#' \cr
+#' ValueError: If a required reference sequence or valid mutation position is
+#' missing.
+#' \cr
+#' NotImplementedError: If the sequence format or required NextClade features
+#' cannot yet be converted.
+#' }
+#' \item{\code{get_ref_seq_id()}}{
+#' Return the unverified reference ID embedded in a reference-based frame.
+#' }
+#' \item{\code{seqdb_RefAllele$get_seq_hash()}}{
+#' Compute a UUID hash for a nucleotide sequence.
+#'
+#' Callers are responsible for normalizing the sequence first.
+#' }
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -2155,6 +2995,15 @@ seqdb_RefAllele <- genepix_class(
         `locus_id` = field_spec(t_uuid, required = TRUE),
         `locus` = field_spec(t_model("seqdb_Locus"), optional = TRUE),
         `index` = field_spec(t_integer, required = TRUE)
+    ),
+    methods = list(
+        get_nucleotide_seq = BaseSeq_methods$get_nucleotide_seq,
+        get_ref_seq_id = BaseSeq_methods$get_ref_seq_id,
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
+    ),
+    static = list(
+        get_seq_hash = BaseSeq_static$get_seq_hash
     )
 )
 
@@ -2241,6 +3090,45 @@ seqdb_RefAllele <- genepix_class(
 #' The GenBank accession code of the reference sequence
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{get_nucleotide_seq()}}{
+#' Return the nucleotide sequence represented by this model.
+#'
+#'
+#' \strong{Args:}
+#' \cr
+#' ref_seq_str: Reference sequence required for reference-based content.
+#'
+#'
+#' \strong{Returns:}
+#' \cr
+#' The sequence as a nucleotide string when the format is directly supported.
+#'
+#'
+#' \strong{Raises:}
+#' \cr
+#' ValueError: If a required reference sequence or valid mutation position is
+#' missing.
+#' \cr
+#' NotImplementedError: If the sequence format or required NextClade features
+#' cannot yet be converted.
+#' }
+#' \item{\code{get_ref_seq_id()}}{
+#' Return the unverified reference ID embedded in a reference-based frame.
+#' }
+#' \item{\code{seqdb_RefSeq$get_seq_hash()}}{
+#' Compute a UUID hash for a nucleotide sequence.
+#'
+#' Callers are responsible for normalizing the sequence first.
+#' }
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -2260,6 +3148,15 @@ seqdb_RefSeq <- genepix_class(
         `taxon_id` = field_spec(t_uuid, required = TRUE),
         `taxon` = field_spec(t_model("seqdb_Taxon"), optional = TRUE),
         `genbank_accession_code` = field_spec(t_string, optional = TRUE, max_length = 255L)
+    ),
+    methods = list(
+        get_nucleotide_seq = BaseSeq_methods$get_nucleotide_seq,
+        get_ref_seq_id = BaseSeq_methods$get_ref_seq_id,
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
+    ),
+    static = list(
+        get_seq_hash = BaseSeq_static$get_seq_hash
     )
 )
 
@@ -2308,6 +3205,15 @@ seqdb_RefSeq <- genepix_class(
 #' The casedb case(s) derived from this sample, as \{case_id: case_type_id\}. Used to trace the sample forward to casedb; the cases trace back through Case.seqdb_sample_trace. UUID keys and values are serialized as strings.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -2324,6 +3230,10 @@ seqdb_Sample <- genepix_class(
         `props` = field_spec(t_dict(t_any), default = list(factory = "empty")),
         `omopdb_specimen_trace` = field_spec(t_dict(t_uuid), default = list(factory = "empty")),
         `casedb_case_trace` = field_spec(t_dict(t_uuid), default = list(factory = "empty"))
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -2453,6 +3363,127 @@ seqdb_Sample <- genepix_class(
 #' Sequence categories that classifications in this batch reference by code and that may not be stored yet. A category whose code is already stored is skipped and the stored one is used, also when its name differs. A new one is created in the same unit of work as the samples, with a warning. Codes must be unique within the batch.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{get_all_children_for_upload()}}{
+#' Return all uploaded children of one model class across the batch.
+#'
+#'
+#' \strong{Args:}
+#' \cr
+#' child_model_class: The domain child model class to collect.
+#'
+#'
+#' \strong{Returns:}
+#' \cr
+#' The child upload payloads for the requested model class.
+#' }
+#' \item{\code{get_missing_allele_ids()}}{
+#' Return referenced allele ids that are absent from self.alleles.
+#' }
+#' \item{\code{get_n_parents()}}{
+#' Get the number of parent objects in this batch.
+#' }
+#' \item{\code{seqdb_SampleBatchForUpload$get_parent_class()}}{
+#' Get the ParentForUpload class corresponding to this batch class.
+#' }
+#' \item{\code{get_parents_for_upload()}}{
+#' Get the list of objects to be uploaded in this batch.
+#' }
+#' \item{\code{get_referenced_allele_ids()}}{
+#' Return every allele id referenced by any sample's allele profiles.
+#'
+#' Handles all three SeqProfileForUpload allele representations
+#' (locus_allele_id_map, allele_ids, content) rather than trusting a
+#' single one, since a profile can be normalized to carry more than one
+#' of them at once (e.g. allele_ids input also derives content).
+#'
+#'
+#' \strong{Raises:}
+#' \cr
+#' NotImplementedError: If an allele profile has no supported
+#' representation from which to determine allele IDs.
+#' }
+#' \item{\code{get_referenced_protocol_codes()}}{
+#' Return every protocol code referenced by any child of any sample.
+#' }
+#' \item{\code{get_referenced_protocol_ids()}}{
+#' Return every protocol id referenced by any child of any sample.
+#'
+#' Children that reference their protocol by code only (protocol_id is the null
+#' ID) are not included; see get_referenced_protocol_codes.
+#' }
+#' \item{\code{get_referenced_seq_category_keys()}}{
+#' Return the category ids and codes that any classification references.
+#' }
+#' \item{\code{get_unreferenced_protocols()}}{
+#' Return the batch protocols that no child references, by id or by code.
+#' }
+#' \item{\code{get_unreferenced_seq_categories()}}{
+#' Return the batch categories that no classification references.
+#' }
+#' \item{\code{has_ast_measurements}}{
+#' Indicates whether there are any AST measurements in the sample set.
+#' }
+#' \item{\code{has_pcr_measurements}}{
+#' Indicates whether there are any PCR measurements in the sample set.
+#' }
+#' \item{\code{has_read_sets}}{
+#' Indicates whether there are any read sets in the sample set.
+#' }
+#' \item{\code{has_seq_classifications}}{
+#' Indicates whether there are any seq classifications in the sample set.
+#' }
+#' \item{\code{has_seq_profiles}}{
+#' Indicates whether there are any sequence profiles in the sample set.
+#' }
+#' \item{\code{has_seq_taxonomies}}{
+#' Indicates whether there are any seq taxonomies in the sample set.
+#' }
+#' \item{\code{has_seqs}}{
+#' Indicates whether there are any sequences in the sample set.
+#' }
+#' \item{\code{seqdb_SampleBatchForUpload$merge()}}{
+#' Merge batches, unioning alleles, protocols and categories before pruning.
+#'
+#' Union rather than the base class's plain "copy batches[0]" behavior:
+#' result.alleles must cover every source's alleles or the merged batch
+#' can reference alleles present in neither source (a hard error
+#' server-side). Stays None only when every source's alleles is None -
+#' a non-None result here can manufacture a spurious "missing allele"
+#' requirement out of nothing. Protocols are unioned the same way, since a child may
+#' reference a protocol that only another source carries. A protocol whose id awaits
+#' set-code resolution is deduplicated by code instead. Categories are unioned by
+#' code.
+#' }
+#' \item{\code{subset()}}{
+#' Return a new batch keeping only the parents matching predicate.
+#'
+#' Whole-parent granularity: a parent is kept with all its children or not
+#' at all, since splitting one parent across batches would break the
+#' batch's child-id and intra-parent-link validators.
+#' }
+#' \item{\code{subset_by_index()}}{
+#' Return a new batch keeping only the parents at the given indices.
+#' }
+#' \item{\code{trim_alleles()}}{
+#' Drop alleles from self.alleles that no profile references, in place.
+#'
+#' also_exclude additionally drops alleles already known to exist
+#' elsewhere (e.g. already stored on a remote seqdb instance) even
+#' though they are referenced: the server only needs to be sent alleles
+#' it doesn't have yet. This is the one place allele trimming happens,
+#' so a caller preparing a batch for upload to a remote instance can
+#' pass its already-stored allele ids here rather than filtering
+#' separately.
+#' }
+#' \item{\code{trim_protocols()}}{
+#' Drop protocols from self.protocols that no child references, in place.
+#' }
+#' \item{\code{trim_seq_categories()}}{
+#' Drop categories from self.seq_categories that nothing references, in place.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -2465,7 +3496,38 @@ seqdb_SampleBatchForUpload <- genepix_class(
         `alleles` = field_spec(t_list(t_model("seqdb_AlleleForUpload")), optional = TRUE),
         `protocols` = field_spec(t_list(t_model("seqdb_ProtocolForUpload")), optional = TRUE),
         `seq_categories` = field_spec(t_list(t_model("seqdb_SeqCategoryForUpload")), optional = TRUE)
-    )
+    ),
+    methods = list(
+        get_all_children_for_upload = BaseBatchForUpload_methods$get_all_children_for_upload,
+        get_missing_allele_ids = SampleBatchForUpload_methods$get_missing_allele_ids,
+        get_n_parents = BaseBatchForUpload_methods$get_n_parents,
+        get_parents_for_upload = BaseBatchForUpload_methods$get_parents_for_upload,
+        get_referenced_allele_ids = SampleBatchForUpload_methods$get_referenced_allele_ids,
+        get_referenced_protocol_codes = SampleBatchForUpload_methods$get_referenced_protocol_codes,
+        get_referenced_protocol_ids = SampleBatchForUpload_methods$get_referenced_protocol_ids,
+        get_referenced_seq_category_keys = SampleBatchForUpload_methods$get_referenced_seq_category_keys,
+        get_unreferenced_protocols = SampleBatchForUpload_methods$get_unreferenced_protocols,
+        get_unreferenced_seq_categories = SampleBatchForUpload_methods$get_unreferenced_seq_categories,
+        subset = BaseBatchForUpload_methods$subset,
+        subset_by_index = BaseBatchForUpload_methods$subset_by_index,
+        trim_alleles = SampleBatchForUpload_methods$trim_alleles,
+        trim_protocols = SampleBatchForUpload_methods$trim_protocols,
+        trim_seq_categories = SampleBatchForUpload_methods$trim_seq_categories
+    ),
+    class_methods = list(
+        get_parent_class = BaseBatchForUpload_class_methods$get_parent_class,
+        merge = SampleBatchForUpload_class_methods$merge
+    ),
+    active = list(
+        has_ast_measurements = SampleBatchForUpload_active$has_ast_measurements,
+        has_pcr_measurements = SampleBatchForUpload_active$has_pcr_measurements,
+        has_read_sets = SampleBatchForUpload_active$has_read_sets,
+        has_seq_classifications = SampleBatchForUpload_active$has_seq_classifications,
+        has_seq_profiles = SampleBatchForUpload_active$has_seq_profiles,
+        has_seq_taxonomies = SampleBatchForUpload_active$has_seq_taxonomies,
+        has_seqs = SampleBatchForUpload_active$has_seqs
+    ),
+    constants = list(PARENTS_FOR_UPLOAD_FIELD_NAME = "samples", PARENT_FOR_UPLOAD_CLASS = "seqdb_SampleForUpload")
 )
 
 #' @noMd
@@ -2695,6 +3757,109 @@ seqdb_SampleBatchForUpload <- genepix_class(
 #' The results of calculating distances between sequences, if this was performed as part of the upload.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{add_error()}}{
+#' Append an ERROR-severity log item and update the status.
+#' }
+#' \item{\code{add_info()}}{
+#' Append an INFO-severity log item.
+#' }
+#' \item{\code{add_logs()}}{
+#' Add log items to the upload result.
+#'
+#' If any of the added log items has severity ERROR, the upload status is set to
+#' FAILED.
+#' }
+#' \item{\code{add_warning()}}{
+#' Append a WARN-severity log item.
+#' }
+#' \item{\code{get_errors()}}{
+#' Return a list of log items with ERROR severity.
+#' }
+#' \item{\code{get_identifier_upload_results()}}{
+#' Get the upload results for the identifiers associated with the model, if any.
+#' }
+#' \item{\code{get_infos()}}{
+#' Return a list of log items with INFO severity.
+#' }
+#' \item{\code{get_parent_results()}}{
+#' Get the list of parent upload results in this batch upload result.
+#' }
+#' \item{\code{get_status_count()}}{
+#' Count statuses across this batch result and its parent results.
+#'
+#'
+#' \strong{Args:}
+#' \cr
+#' include_self: Whether to include this batch result's status.
+#'
+#'
+#' \strong{Returns:}
+#' \cr
+#' A count for every ETL status.
+#' }
+#' \item{\code{get_warnings()}}{
+#' Return a list of log items with WARN severity.
+#' }
+#' \item{\code{has_errors()}}{
+#' Return True if any log item has ERROR severity.
+#' }
+#' \item{\code{has_infos()}}{
+#' Return True if any log item has INFO severity.
+#' }
+#' \item{\code{has_log_code()}}{
+#' Return True if any log item carries the given code.
+#' }
+#' \item{\code{has_warnings()}}{
+#' Return True if any log item has WARN severity.
+#' }
+#' \item{\code{is_completed()}}{
+#' Return True if the completion log code is present.
+#' }
+#' \item{\code{is_failed()}}{
+#' Return True if status is FAILED.
+#' }
+#' \item{\code{is_mixed()}}{
+#' Return True if status is MIXED.
+#' }
+#' \item{\code{is_pending()}}{
+#' Return True if status is PENDING.
+#' }
+#' \item{\code{is_success()}}{
+#' Return True if status is SUCCESS.
+#' }
+#' \item{\code{is_unsuccessful()}}{
+#' Return True if status is FAILED or MIXED.
+#'
+#' PENDING is deliberately excluded: a result that hasn't concluded yet
+#' isn't unsuccessful, it's undetermined. Equivalent to
+#' ``is_failed() or is_mixed()``, the recurring "did this batch/result
+#' fail at least partially" check duplicated across every consumer
+#' before this method existed.
+#' }
+#' \item{\code{resolve_status()}}{
+#' Set this batch result's status based on the aggregate of its children.
+#'
+#' Only has effect when status is still PENDING.
+#' }
+#' \item{\code{set_completed()}}{
+#' Write the completion log entry and set status to SUCCESS if still PENDING.
+#'
+#' Uses ``== PENDING`` rather than ``!= ERROR`` so that subclasses can call
+#' their own status-propagation logic before calling super(), without the base
+#' method overwriting an already-set MIXED or ERROR status.
+#' }
+#' \item{\code{set_failed()}}{
+#' Set status to FAILED.
+#' }
+#' \item{\code{set_mixed()}}{
+#' Set status to MIXED.
+#' }
+#' \item{\code{set_success()}}{
+#' Set status to SUCCESS.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -2711,7 +3876,35 @@ seqdb_SampleBatchUploadResult <- genepix_class(
         `result_type` = field_spec(t_string, default = ""),
         `samples` = field_spec(t_list(t_model("seqdb_SampleUploadResult")), required = TRUE),
         `seq_distances` = field_spec(t_list(t_model("seqdb_CalculateSeqDistancesEtlResult")), optional = TRUE)
-    )
+    ),
+    methods = list(
+        add_error = Result_methods$add_error,
+        add_info = ResultStatusMixin_methods$add_info,
+        add_logs = Result_methods$add_logs,
+        add_warning = Result_methods$add_warning,
+        get_errors = Result_methods$get_errors,
+        get_identifier_upload_results = UploadResult_methods$get_identifier_upload_results,
+        get_infos = Result_methods$get_infos,
+        get_parent_results = BaseBatchUploadResult_methods$get_parent_results,
+        get_status_count = BaseBatchUploadResult_methods$get_status_count,
+        get_warnings = Result_methods$get_warnings,
+        has_errors = Result_methods$has_errors,
+        has_infos = Result_methods$has_infos,
+        has_log_code = ResultStatusMixin_methods$has_log_code,
+        has_warnings = Result_methods$has_warnings,
+        is_completed = ResultStatusMixin_methods$is_completed,
+        is_failed = ResultStatusMixin_methods$is_failed,
+        is_mixed = ResultStatusMixin_methods$is_mixed,
+        is_pending = ResultStatusMixin_methods$is_pending,
+        is_success = ResultStatusMixin_methods$is_success,
+        is_unsuccessful = ResultStatusMixin_methods$is_unsuccessful,
+        resolve_status = BaseBatchUploadResult_methods$resolve_status,
+        set_completed = ResultStatusMixin_methods$set_completed,
+        set_failed = ResultStatusMixin_methods$set_failed,
+        set_mixed = ResultStatusMixin_methods$set_mixed,
+        set_success = ResultStatusMixin_methods$set_success
+    ),
+    constants = list(BATCH_FOR_UPLOAD_CLASS = "seqdb_SampleBatchForUpload", COMPLETED_CODE = "a5b6c7d8", COMPLETED_MESSAGE = "Load completed.")
 )
 
 #' @noMd
@@ -2748,6 +3941,15 @@ seqdb_SampleBatchUploadResult <- genepix_class(
 #' The data collection.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -2762,6 +3964,10 @@ seqdb_SampleDataCollectionLink <- genepix_class(
         `sample` = field_spec(t_model("seqdb_Sample"), optional = TRUE),
         `data_collection_id` = field_spec(t_uuid, required = TRUE),
         `data_collection` = field_spec(t_model("commondb_DataCollection"), optional = TRUE)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -2958,6 +4164,35 @@ seqdb_SampleDataIssue <- genepix_class(
 #' The AST measurements associated with the sample. If None, this element is not taken into consideration during the upload.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{seqdb_SampleForUpload$get_child_order()}}{
+#' Return the child model classes in foreign-key dependency order.
+#'
+#' A child is always ordered after every sibling child it links to, so that
+#' processing children in this order never touches a foreign key pointing at
+#' a not-yet-created row. Derived from the children's ``Entity.links`` and
+#' ``CHILD_INTRA_PARENT_LINKS_MAP``, cached on ``CHILD_ORDER``.
+#'
+#'
+#' \strong{Raises:}
+#' \cr
+#' ValueError: If ``CHILD_ORDER`` is not a permutation of the child models.
+#' }
+#' \item{\code{get_identifiers()}}{
+#' Get the list of identifiers for upload, or an empty list if none are set.
+#' }
+#' \item{\code{get_parent()}}{
+#' Get the actual model contained in this for-upload model, if set.
+#' }
+#' \item{\code{replace_child_id()}}{
+#' Replace a child model ID and update its linked child references.
+#'
+#' This replaces an old ID with a new ID for a child model. Any children that
+#' linked to this child will have their references updated as well. This can be
+#' used to replace temporary IDs by actual existing IDs after verification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -2974,7 +4209,16 @@ seqdb_SampleForUpload <- genepix_class(
         `seq_profiles` = field_spec(t_list(t_model("seqdb_SeqProfileForUpload")), optional = TRUE),
         `pcr_measurements` = field_spec(t_list(t_model("seqdb_PcrMeasurement")), optional = TRUE),
         `ast_measurements` = field_spec(t_list(t_model("seqdb_AstMeasurement")), optional = TRUE)
-    )
+    ),
+    class_methods = list(
+        get_child_order = ParentForUpload_class_methods$get_child_order
+    ),
+    methods = list(
+        get_identifiers = ParentForUpload_methods$get_identifiers,
+        get_parent = ParentForUpload_methods$get_parent,
+        replace_child_id = ParentForUpload_methods$replace_child_id
+    ),
+    constants = list(CHILDREN_FIELD_NAME_MAP = list(seqdb_AstMeasurement = "ast_measurements", seqdb_PcrMeasurement = "pcr_measurements", seqdb_ReadSet = "read_sets", seqdb_Seq = "seqs", seqdb_SeqClassification = "seq_classifications", seqdb_SeqProfile = "seq_profiles", seqdb_SeqTaxonomy = "seq_taxonomies"), CHILD_FIELD_NAMES = c("read_sets", "seqs", "seq_taxonomies", "seq_classifications", "seq_profiles", "pcr_measurements", "ast_measurements"), CHILD_FOR_UPLOAD_CLASS_MAP = list(seqdb_AstMeasurement = "seqdb_AstMeasurement", seqdb_PcrMeasurement = "seqdb_PcrMeasurement", seqdb_ReadSet = "seqdb_ReadSetForUpload", seqdb_Seq = "seqdb_SeqForUpload", seqdb_SeqClassification = "seqdb_SeqClassificationForUpload", seqdb_SeqProfile = "seqdb_SeqProfileForUpload", seqdb_SeqTaxonomy = "seqdb_SeqTaxonomy"), CHILD_ID_FIELD_MAP = list(seqdb_AstMeasurement = "id", seqdb_PcrMeasurement = "id", seqdb_ReadSetForUpload = "id", seqdb_SeqClassificationForUpload = "id", seqdb_SeqForUpload = "id", seqdb_SeqProfileForUpload = "id", seqdb_SeqTaxonomy = "id"), CHILD_INTRA_PARENT_LINKS_MAP = list(seqdb_Seq = list(read_set2_id = "seqdb_ReadSet", read_set_id = "seqdb_ReadSet"), seqdb_SeqClassification = list(seq_id = "seqdb_Seq"), seqdb_SeqProfile = list(seq_id = "seqdb_Seq"), seqdb_SeqTaxonomy = list(seq_id = "seqdb_Seq")), CHILD_ORDER = c("seqdb_ReadSet", "seqdb_PcrMeasurement", "seqdb_AstMeasurement", "seqdb_Seq", "seqdb_SeqTaxonomy", "seqdb_SeqClassification", "seqdb_SeqProfile"), PARENT_FIELD_NAME = "sample")
 )
 
 #' @noMd
@@ -3030,6 +4274,15 @@ seqdb_SampleForUpload <- genepix_class(
 #' The internal identifier.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -3044,6 +4297,10 @@ seqdb_SampleIdentifier <- genepix_class(
         `identifier_issuer` = field_spec(t_model("commondb_IdentifierIssuer"), optional = TRUE),
         `external_id` = field_spec(t_string, required = TRUE, max_length = 255L),
         `internal_id` = field_spec(t_uuid, required = TRUE)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -3081,6 +4338,15 @@ seqdb_SampleIdentifier <- genepix_class(
 #' Upper bound of the last-modified datetime range to filter by (exclusive).
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -3094,6 +4360,10 @@ seqdb_SampleQuery <- genepix_class(
         `label` = field_spec(t_string, optional = TRUE),
         `modified_since` = field_spec(t_datetime, optional = TRUE),
         `modified_until` = field_spec(t_datetime, optional = TRUE)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -3126,6 +4396,15 @@ seqdb_SampleQuery <- genepix_class(
 #' Whether the number of results was limited.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -3139,6 +4418,10 @@ seqdb_SampleQueryResult <- genepix_class(
         `sample_query` = field_spec(t_model("seqdb_SampleQuery"), required = TRUE),
         `sample_ids` = field_spec(t_list(t_uuid), required = TRUE),
         `is_max_results_exceeded` = field_spec(t_logical, required = TRUE)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -3393,6 +4676,146 @@ seqdb_SampleQueryResult <- genepix_class(
 #' The results of uploading the AST measurements associated with the sample, if any were provided, in the same order as provided.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{add_error()}}{
+#' Append an ERROR-severity log item and update the status.
+#' }
+#' \item{\code{add_info()}}{
+#' Append an INFO-severity log item.
+#' }
+#' \item{\code{add_logs()}}{
+#' Add log items to the upload result.
+#'
+#' If any of the added log items has severity ERROR, the upload status is set to
+#' FAILED.
+#' }
+#' \item{\code{add_warning()}}{
+#' Append a WARN-severity log item.
+#' }
+#' \item{\code{convert_status()}}{
+#' Replace one status with another across this result and nested results.
+#'
+#' Child, parent, and identifier outcomes are updated in place.
+#' }
+#' \item{\code{seqdb_SampleUploadResult$get_child_results_field_names()}}{
+#' Return fields on this result that contain child result lists.
+#'
+#' The fields correspond to the associated ParentForUpload child mappings.
+#' }
+#' \item{\code{get_error_data_issues()}}{
+#' Get all data issues that are errors.
+#' }
+#' \item{\code{get_errors()}}{
+#' Get all data issues that are errors.
+#' }
+#' \item{\code{get_identifier_upload_results()}}{
+#' Return the nested upload results for this object's identifiers.
+#' }
+#' \item{\code{get_infos()}}{
+#' Return a list of log items with INFO severity.
+#' }
+#' \item{\code{get_status_count()}}{
+#' Count status occurrences across this result and its nested results.
+#'
+#'
+#' \strong{Args:}
+#' \cr
+#' include_self: Whether to include this parent result's status.
+#'
+#'
+#' \strong{Returns:}
+#' \cr
+#' A count for every ETL status.
+#' }
+#' \item{\code{get_warnings()}}{
+#' Return a list of log items with WARN severity.
+#' }
+#' \item{\code{has_errors()}}{
+#' Return True if any log item has ERROR severity.
+#' }
+#' \item{\code{has_infos()}}{
+#' Return True if any log item has INFO severity.
+#' }
+#' \item{\code{has_log_code()}}{
+#' Return True if any log item carries the given code.
+#' }
+#' \item{\code{has_warnings()}}{
+#' Return True if any log item has WARN severity.
+#' }
+#' \item{\code{is_completed()}}{
+#' Return True if the completion log code is present.
+#' }
+#' \item{\code{is_failed()}}{
+#' Return True if status is FAILED.
+#' }
+#' \item{\code{is_mixed()}}{
+#' Return True if status is MIXED.
+#' }
+#' \item{\code{is_pending()}}{
+#' Return True if status is PENDING.
+#' }
+#' \item{\code{is_success()}}{
+#' Return True if status is SUCCESS.
+#' }
+#' \item{\code{is_unsuccessful()}}{
+#' Return True if status is FAILED or MIXED.
+#'
+#' PENDING is deliberately excluded: a result that hasn't concluded yet
+#' isn't unsuccessful, it's undetermined. Equivalent to
+#' ``is_failed() or is_mixed()``, the recurring "did this batch/result
+#' fail at least partially" check duplicated across every consumer
+#' before this method existed.
+#' }
+#' \item{\code{mark_rolled_back()}}{
+#' Mark the results of objects that were written and then rolled back.
+#'
+#' Every CREATED, UPDATED or DELETED result in this result's tree gets an
+#' error, which makes it FAILED, so that no result claims a change that was
+#' not stored.
+#'
+#'
+#' \strong{Args:}
+#' \cr
+#' include_children: Whether to mark the child results and their
+#' identifiers too. False when the children were stored in another
+#' transaction that the rollback did not undo.
+#' }
+#' \item{\code{propagate_child_failures()}}{
+#' Mark this result as failed when nested results have failed.
+#'
+#' It includes nested children so that a client
+#' checking only a given result's own status does not miss a failure
+#' that was only recorded on a result nested underneath it.
+#' }
+#' \item{\code{propagate_identifier_failures()}}{
+#' Mark this result as failed when an identifier result has failed.
+#'
+#' This ensures a client checking only this result's own status does
+#' not miss a failure that was only recorded on a nested identifier.
+#' }
+#' \item{\code{set_completed()}}{
+#' Write the completion log entry and set status to SUCCESS if still PENDING.
+#'
+#' Uses ``== PENDING`` rather than ``!= ERROR`` so that subclasses can call
+#' their own status-propagation logic before calling super(), without the base
+#' method overwriting an already-set MIXED or ERROR status.
+#' }
+#' \item{\code{set_failed()}}{
+#' Set status to FAILED.
+#' }
+#' \item{\code{set_mixed()}}{
+#' Set status to MIXED.
+#' }
+#' \item{\code{set_success()}}{
+#' Set status to SUCCESS.
+#' }
+#' \item{\code{update_status_with_data_issues()}}{
+#' Update this result's status and logs from its data issues.
+#'
+#' Corresponding log items are added.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -3414,7 +4837,42 @@ seqdb_SampleUploadResult <- genepix_class(
         `seq_profiles` = field_spec(t_list(t_model("commondb_UploadResultWithIdentifiers")), optional = TRUE),
         `pcr_measurements` = field_spec(t_list(t_model("commondb_UploadResult")), optional = TRUE),
         `ast_measurements` = field_spec(t_list(t_model("commondb_UploadResult")), optional = TRUE)
-    )
+    ),
+    methods = list(
+        add_error = Result_methods$add_error,
+        add_info = ResultStatusMixin_methods$add_info,
+        add_logs = Result_methods$add_logs,
+        add_warning = Result_methods$add_warning,
+        convert_status = ParentUploadResult_methods$convert_status,
+        get_error_data_issues = ParentUploadResult_methods$get_error_data_issues,
+        get_errors = SampleUploadResult_methods$get_errors,
+        get_identifier_upload_results = UploadResultWithIdentifiers_methods$get_identifier_upload_results,
+        get_infos = Result_methods$get_infos,
+        get_status_count = ParentUploadResult_methods$get_status_count,
+        get_warnings = Result_methods$get_warnings,
+        has_errors = Result_methods$has_errors,
+        has_infos = Result_methods$has_infos,
+        has_log_code = ResultStatusMixin_methods$has_log_code,
+        has_warnings = Result_methods$has_warnings,
+        is_completed = ResultStatusMixin_methods$is_completed,
+        is_failed = ResultStatusMixin_methods$is_failed,
+        is_mixed = ResultStatusMixin_methods$is_mixed,
+        is_pending = ResultStatusMixin_methods$is_pending,
+        is_success = ResultStatusMixin_methods$is_success,
+        is_unsuccessful = ResultStatusMixin_methods$is_unsuccessful,
+        mark_rolled_back = ParentUploadResult_methods$mark_rolled_back,
+        propagate_child_failures = ParentUploadResult_methods$propagate_child_failures,
+        propagate_identifier_failures = UploadResultWithIdentifiers_methods$propagate_identifier_failures,
+        set_completed = ResultStatusMixin_methods$set_completed,
+        set_failed = ResultStatusMixin_methods$set_failed,
+        set_mixed = ResultStatusMixin_methods$set_mixed,
+        set_success = ResultStatusMixin_methods$set_success,
+        update_status_with_data_issues = ParentUploadResult_methods$update_status_with_data_issues
+    ),
+    class_methods = list(
+        get_child_results_field_names = ParentUploadResult_class_methods$get_child_results_field_names
+    ),
+    constants = list(COMPLETED_CODE = "a5b6c7d8", COMPLETED_MESSAGE = "Load completed.", PARENT_FOR_UPLOAD_CLASS = "seqdb_SampleForUpload")
 )
 
 #' @noMd
@@ -3541,6 +4999,86 @@ seqdb_SampleUploadResult <- genepix_class(
 #' The contigs that make up the sequence. No duplicate contigs are allowed. If zero contigs are provided, the sequence is considered to be not available yet.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{seqdb_Seq$get_nucleotide_seq_from_nextclade_format()}}{
+#' Reconstruct a nucleotide sequence from a NextClade representation.
+#'
+#'
+#' \strong{Args:}
+#' \cr
+#' ref_seq: Reference sequence used by the NextClade result.
+#' \cr
+#' nextclade_dict: NextClade substitutions, ranges, insertions, and alignment.
+#'
+#'
+#' \strong{Returns:}
+#' \cr
+#' The reconstructed lower-case nucleotide sequence.
+#'
+#'
+#' \strong{Raises:}
+#' \cr
+#' ValueError: If a substitution's reference nucleotide differs from ``ref_seq``.
+#' }
+#' \item{\code{get_ref_seq_ids()}}{
+#' Return the distinct reference identifiers declared by the contigs.
+#' }
+#' \item{\code{seqdb_Seq$get_sort_key()}}{
+#' Return the quality-control sort key for an instance.
+#'
+#' The quality result is primary, followed by the optional numeric quality
+#' result and subsequently score. The qc_result is considered leading as it is
+#' mandatory, and the qc_score is considered secondary as it is optional and may be
+#' less reliable.
+#' }
+#' \item{\code{is_available}}{
+#' Return whether the sequence has at least one processed contig.
+#' }
+#' \item{\code{length}}{
+#' Return the total contig length, or zero when no contigs are available.
+#' }
+#' \item{\code{max_contig_length}}{
+#' Return the longest contig length, or zero when no contigs are available.
+#' }
+#' \item{\code{median_contig_length}}{
+#' Return the median contig length, or zero when no contigs are available.
+#' }
+#' \item{\code{min_contig_length}}{
+#' Return the shortest contig length, or zero when no contigs are available.
+#' }
+#' \item{\code{n50}}{
+#' Return the assembly N50 contig length.
+#'
+#'
+#' \strong{Returns:}
+#' \cr
+#' The shortest contig length covering at least half the assembly, or zero.
+#'
+#'
+#' \strong{Raises:}
+#' \cr
+#' RuntimeError: If the N50 accumulation unexpectedly cannot find a breakpoint.
+#' }
+#' \item{\code{n_contigs}}{
+#' Return the number of contigs in this sequence.
+#' }
+#' \item{\code{qc_result}}{
+#' Return the manual quality result if provided, otherwise the automated one.
+#'
+#' Deliberately not a cached_property: qc_result_human/qc_result_machine are
+#' mutable after construction (e.g. a manual review added post-creation), and a
+#' cached value would silently go stale on such mutation, including across
+#' model_copy(). The computation is trivial, so there is no cost to
+#' recomputing on every access.
+#' }
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -3572,6 +5110,25 @@ seqdb_Seq <- genepix_class(
         `protocol_id` = field_spec(t_uuid, optional = TRUE),
         `protocol` = field_spec(t_model("seqdb_Protocol"), optional = TRUE),
         `contigs` = field_spec(t_list(t_model("seqdb_Contig")), json_string = TRUE, default = list(factory = "empty"))
+    ),
+    static = list(
+        get_nucleotide_seq_from_nextclade_format = Seq_static$get_nucleotide_seq_from_nextclade_format,
+        get_sort_key = QualityMixin_static$get_sort_key
+    ),
+    methods = list(
+        get_ref_seq_ids = Seq_methods$get_ref_seq_ids,
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
+    ),
+    active = list(
+        is_available = Seq_active$is_available,
+        length = Seq_active$length,
+        max_contig_length = Seq_active$max_contig_length,
+        median_contig_length = Seq_active$median_contig_length,
+        min_contig_length = Seq_active$min_contig_length,
+        n50 = Seq_active$n50,
+        n_contigs = Seq_active$n_contigs,
+        qc_result = QualityMixin_active$qc_result
     )
 )
 
@@ -3610,6 +5167,35 @@ seqdb_Seq <- genepix_class(
 #' The sequence category set
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{seqdb_SeqCategory$derive_id()}}{
+#' Return the reproducible id of a category.
+#'
+#' The id is the uuid5 of "<seq_category_set_code>.<code>" in ID_NAMESPACE, so that
+#' a category created by a sample upload and the same category in reference data get
+#' the same id. It depends on the codes only, not on the id of the set. The code is
+#' used as given: codes that differ only in case give different ids.
+#'
+#'
+#' \strong{Args:}
+#' \cr
+#' seq_category_set_code: The code of the category set.
+#' \cr
+#' code: The code of the category.
+#'
+#'
+#' \strong{Returns:}
+#' \cr
+#' The id derived from the set code and the code.
+#' }
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -3624,6 +5210,13 @@ seqdb_SeqCategory <- genepix_class(
         `name` = field_spec(t_string, required = TRUE, max_length = 255L),
         `seq_category_set_id` = field_spec(t_uuid, required = TRUE),
         `seq_category_set` = field_spec(t_model("seqdb_SeqCategorySet"), optional = TRUE)
+    ),
+    static = list(
+        derive_id = SeqCategory_static$derive_id
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -3685,6 +5278,44 @@ seqdb_SeqCategory <- genepix_class(
 #' The code of the sequence category set. Must be present if seq_category_set_id is not present. The upload resolves it to seq_category_set_id, or fills it in from seq_category_set_id.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{seqdb_SeqCategoryForUpload$derive_id()}}{
+#' Return the reproducible id of a category.
+#'
+#' The id is the uuid5 of "<seq_category_set_code>.<code>" in ID_NAMESPACE, so that
+#' a category created by a sample upload and the same category in reference data get
+#' the same id. It depends on the codes only, not on the id of the set. The code is
+#' used as given: codes that differ only in case give different ids.
+#'
+#'
+#' \strong{Args:}
+#' \cr
+#' seq_category_set_code: The code of the category set.
+#' \cr
+#' code: The code of the category.
+#'
+#'
+#' \strong{Returns:}
+#' \cr
+#' The id derived from the set code and the code.
+#' }
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' \item{\code{to_seq_category()}}{
+#' Return the category to store, without the upload-only fields.
+#'
+#'
+#' \strong{Raises:}
+#' \cr
+#' ValueError: If the set id or the set code is unresolved, or the id differs
+#' from the derived id.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -3700,6 +5331,14 @@ seqdb_SeqCategoryForUpload <- genepix_class(
         `seq_category_set_id` = field_spec(t_uuid, default = "00000000-0000-0000-0000-000000000000"),
         `seq_category_set` = field_spec(t_model("seqdb_SeqCategorySet"), optional = TRUE),
         `seq_category_set_code` = field_spec(t_string, optional = TRUE, min_length = 1L, max_length = 255L)
+    ),
+    static = list(
+        derive_id = SeqCategory_static$derive_id
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified,
+        to_seq_category = SeqCategoryForUpload_methods$to_seq_category
     )
 )
 
@@ -3729,6 +5368,15 @@ seqdb_SeqCategoryForUpload <- genepix_class(
 #' The name of the category set
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -3741,6 +5389,10 @@ seqdb_SeqCategorySet <- genepix_class(
         `id` = field_spec(t_uuid, optional = TRUE),
         `code` = field_spec(t_string, required = TRUE, max_length = 255L),
         `name` = field_spec(t_string, required = TRUE, max_length = 255L)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -3880,6 +5532,32 @@ seqdb_SeqCategorySet <- genepix_class(
 #' The primary category.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{seqdb_SeqClassification$get_sort_key()}}{
+#' Return the quality-control sort key for an instance.
+#'
+#' The quality result is primary, followed by the optional numeric quality
+#' result and subsequently score. The qc_result is considered leading as it is
+#' mandatory, and the qc_score is considered secondary as it is optional and may be
+#' less reliable.
+#' }
+#' \item{\code{qc_result}}{
+#' Return the manual quality result if provided, otherwise the automated one.
+#'
+#' Deliberately not a cached_property: qc_result_human/qc_result_machine are
+#' mutable after construction (e.g. a manual review added post-creation), and a
+#' cached value would silently go stale on such mutation, including across
+#' model_copy(). The computation is trivial, so there is no cost to
+#' recomputing on every access.
+#' }
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -3906,6 +5584,16 @@ seqdb_SeqClassification <- genepix_class(
         `id` = field_spec(t_uuid, optional = TRUE),
         `primary_category_id` = field_spec(t_uuid, required = TRUE),
         `primary_category` = field_spec(t_model("seqdb_SeqCategory"), optional = TRUE)
+    ),
+    static = list(
+        get_sort_key = QualityMixin_static$get_sort_key
+    ),
+    active = list(
+        qc_result = QualityMixin_active$qc_result
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -4072,6 +5760,32 @@ seqdb_SeqClassification <- genepix_class(
 #' The code of the primary category. Must be present if primary_category_id is not present. The use of primary_category_code is meant for situations where the primary_category_id is not known, but the code is and/or improves human interpretation.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{seqdb_SeqClassificationForUpload$get_sort_key()}}{
+#' Return the quality-control sort key for an instance.
+#'
+#' The quality result is primary, followed by the optional numeric quality
+#' result and subsequently score. The qc_result is considered leading as it is
+#' mandatory, and the qc_score is considered secondary as it is optional and may be
+#' less reliable.
+#' }
+#' \item{\code{qc_result}}{
+#' Return the manual quality result if provided, otherwise the automated one.
+#'
+#' Deliberately not a cached_property: qc_result_human/qc_result_machine are
+#' mutable after construction (e.g. a manual review added post-creation), and a
+#' cached value would silently go stale on such mutation, including across
+#' model_copy(). The computation is trivial, so there is no cost to
+#' recomputing on every access.
+#' }
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -4100,6 +5814,16 @@ seqdb_SeqClassificationForUpload <- genepix_class(
         `primary_category` = field_spec(t_model("seqdb_SeqCategory"), optional = TRUE),
         `protocol_code` = field_spec(t_string, optional = TRUE, max_length = 255L),
         `primary_category_code` = field_spec(t_string, optional = TRUE, max_length = 255L)
+    ),
+    static = list(
+        get_sort_key = QualityMixin_static$get_sort_key
+    ),
+    active = list(
+        qc_result = QualityMixin_active$qc_result
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -4208,6 +5932,32 @@ seqdb_SeqClassificationForUpload <- genepix_class(
 #' The sequence profile.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{get_profile_distance_map()}}{
+#' Decode the stored JSON profile-distance map.
+#'
+#'
+#' \strong{Returns:}
+#' \cr
+#' Distances keyed by sequence-profile identifier.
+#'
+#'
+#' \strong{Raises:}
+#' \cr
+#' ValueError: If the content uses an unsupported sequence-distance format.
+#' \cr
+#' json.JSONDecodeError: If the content is not valid JSON.
+#' \cr
+#' ValueError: If a JSON map key is not a valid UUID.
+#' }
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -4228,6 +5978,11 @@ seqdb_SeqDistance <- genepix_class(
         `id` = field_spec(t_uuid, optional = TRUE),
         `seq_profile_id` = field_spec(t_uuid, required = TRUE),
         `seq_profile` = field_spec(t_model("seqdb_SeqProfile"), optional = TRUE)
+    ),
+    methods = list(
+        get_profile_distance_map = SeqDistance_methods$get_profile_distance_map,
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -4384,6 +6139,86 @@ seqdb_SeqDistance <- genepix_class(
 #' The code of the protocol. Must be present if protocol_id is not present. The use of protocol_code is meant for situations where the protocol_id is not known, but the code is and/or improves human interpretation.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{seqdb_SeqForUpload$get_nucleotide_seq_from_nextclade_format()}}{
+#' Reconstruct a nucleotide sequence from a NextClade representation.
+#'
+#'
+#' \strong{Args:}
+#' \cr
+#' ref_seq: Reference sequence used by the NextClade result.
+#' \cr
+#' nextclade_dict: NextClade substitutions, ranges, insertions, and alignment.
+#'
+#'
+#' \strong{Returns:}
+#' \cr
+#' The reconstructed lower-case nucleotide sequence.
+#'
+#'
+#' \strong{Raises:}
+#' \cr
+#' ValueError: If a substitution's reference nucleotide differs from ``ref_seq``.
+#' }
+#' \item{\code{get_ref_seq_ids()}}{
+#' Return the distinct reference identifiers declared by the contigs.
+#' }
+#' \item{\code{seqdb_SeqForUpload$get_sort_key()}}{
+#' Return the quality-control sort key for an instance.
+#'
+#' The quality result is primary, followed by the optional numeric quality
+#' result and subsequently score. The qc_result is considered leading as it is
+#' mandatory, and the qc_score is considered secondary as it is optional and may be
+#' less reliable.
+#' }
+#' \item{\code{is_available}}{
+#' Return whether the sequence has at least one processed contig.
+#' }
+#' \item{\code{length}}{
+#' Return the total contig length, or zero when no contigs are available.
+#' }
+#' \item{\code{max_contig_length}}{
+#' Return the longest contig length, or zero when no contigs are available.
+#' }
+#' \item{\code{median_contig_length}}{
+#' Return the median contig length, or zero when no contigs are available.
+#' }
+#' \item{\code{min_contig_length}}{
+#' Return the shortest contig length, or zero when no contigs are available.
+#' }
+#' \item{\code{n50}}{
+#' Return the assembly N50 contig length.
+#'
+#'
+#' \strong{Returns:}
+#' \cr
+#' The shortest contig length covering at least half the assembly, or zero.
+#'
+#'
+#' \strong{Raises:}
+#' \cr
+#' RuntimeError: If the N50 accumulation unexpectedly cannot find a breakpoint.
+#' }
+#' \item{\code{n_contigs}}{
+#' Return the number of contigs in this sequence.
+#' }
+#' \item{\code{qc_result}}{
+#' Return the manual quality result if provided, otherwise the automated one.
+#'
+#' Deliberately not a cached_property: qc_result_human/qc_result_machine are
+#' mutable after construction (e.g. a manual review added post-creation), and a
+#' cached value would silently go stale on such mutation, including across
+#' model_copy(). The computation is trivial, so there is no cost to
+#' recomputing on every access.
+#' }
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -4417,6 +6252,25 @@ seqdb_SeqForUpload <- genepix_class(
         `protocol` = field_spec(t_model("seqdb_Protocol"), optional = TRUE),
         `contigs` = field_spec(t_list(t_model("seqdb_Contig")), json_string = TRUE, default = list(factory = "empty")),
         `protocol_code` = field_spec(t_string, optional = TRUE, max_length = 255L)
+    ),
+    static = list(
+        get_nucleotide_seq_from_nextclade_format = Seq_static$get_nucleotide_seq_from_nextclade_format,
+        get_sort_key = QualityMixin_static$get_sort_key
+    ),
+    methods = list(
+        get_ref_seq_ids = Seq_methods$get_ref_seq_ids,
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
+    ),
+    active = list(
+        is_available = Seq_active$is_available,
+        length = Seq_active$length,
+        max_contig_length = Seq_active$max_contig_length,
+        median_contig_length = Seq_active$median_contig_length,
+        min_contig_length = Seq_active$min_contig_length,
+        n50 = Seq_active$n50,
+        n_contigs = Seq_active$n_contigs,
+        qc_result = QualityMixin_active$qc_result
     )
 )
 
@@ -4476,6 +6330,15 @@ seqdb_SeqForUpload <- genepix_class(
 #' The sequence associated with this identifier.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -4491,6 +6354,10 @@ seqdb_SeqIdentifier <- genepix_class(
         `external_id` = field_spec(t_string, required = TRUE, max_length = 255L),
         `internal_id` = field_spec(t_uuid, required = TRUE),
         `seq` = field_spec(t_model("seqdb_Seq"), optional = TRUE)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -4629,6 +6496,221 @@ seqdb_SeqIdentifier <- genepix_class(
 #' The type of the sequence profile.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{get_aligned_nucleotide_seq()}}{
+#' Return the lower-case aligned nucleotide sequence for an SNP profile.
+#'
+#'
+#' \strong{Args:}
+#' \cr
+#' ref_seq: Reserved reference sequence input.
+#' \cr
+#' **kwargs: Reserved compatibility arguments.
+#'
+#'
+#' \strong{Returns:}
+#' \cr
+#' The stored aligned nucleotide sequence.
+#'
+#'
+#' \strong{Raises:}
+#' \cr
+#' ValueError: If this is not an SNP profile.
+#' }
+#' \item{\code{get_allele_array()}}{
+#' Return allele IDs as an (n_loci,) S16 numpy array.
+#'
+#' Each element is a 16-byte UUID; missing loci (null UUID) appear as
+#' b"\\\\x00" * 16 matching the _NULL_ALLELE sentinel in distance kernels.
+#' Zero-copy frombuffer view of the decoded base64 blob.
+#'
+#'
+#' \strong{Returns:}
+#' \cr
+#' A one-dimensional array of 16-byte allele identifiers.
+#'
+#'
+#' \strong{Raises:}
+#' \cr
+#' ValueError: If this is not an allele profile.
+#' \cr
+#' NotImplementedError: If its allele representation is unsupported.
+#' }
+#' \item{\code{get_allele_id_bytes()}}{
+#' Return ordered allele IDs as raw 16-byte chunks.
+#'
+#'
+#' \strong{Args:}
+#' \cr
+#' **kwargs: Reserved compatibility arguments.
+#'
+#'
+#' \strong{Returns:}
+#' \cr
+#' One UUID byte sequence or ``None`` for each locus.
+#'
+#'
+#' \strong{Raises:}
+#' \cr
+#' ValueError: If this is not an allele profile.
+#' \cr
+#' NotImplementedError: If its allele representation is unsupported.
+#' }
+#' \item{\code{get_allele_ids()}}{
+#' Return ordered allele identifiers from this profile.
+#'
+#'
+#' \strong{Args:}
+#' \cr
+#' **kwargs: Reserved compatibility arguments.
+#'
+#'
+#' \strong{Returns:}
+#' \cr
+#' One identifier or ``None`` for each locus.
+#'
+#'
+#' \strong{Raises:}
+#' \cr
+#' ValueError: If this is not an allele profile.
+#' \cr
+#' NotImplementedError: If its allele representation is unsupported.
+#' }
+#' \item{\code{seqdb_SeqProfile$get_allele_profile_hash()}}{
+#' Return the deterministic content hash for ordered allele identifiers.
+#' }
+#' \item{\code{get_kmer_frequency_map()}}{
+#' Return the k-mer frequency map from this profile.
+#'
+#'
+#' \strong{Args:}
+#' \cr
+#' **kwargs: Reserved compatibility arguments.
+#'
+#'
+#' \strong{Returns:}
+#' \cr
+#' Frequencies keyed by k-mer string.
+#'
+#'
+#' \strong{Raises:}
+#' \cr
+#' NotImplementedError: If the k-mer representation is unsupported.
+#' }
+#' \item{\code{seqdb_SeqProfile$get_kmer_profile_hash()}}{
+#' Return the deterministic content hash for a k-mer frequency map.
+#' }
+#' \item{\code{get_missing_seq_ranges()}}{
+#' Return ordered inclusive missing sequence ranges from NextClade content.
+#'
+#'
+#' \strong{Args:}
+#' \cr
+#' ref_seq_length: Length of the reference sequence.
+#'
+#'
+#' \strong{Returns:}
+#' \cr
+#' One-based inclusive start and end position pairs.
+#'
+#'
+#' \strong{Raises:}
+#' \cr
+#' NotImplementedError: If the SNP representation is unsupported.
+#' }
+#' \item{\code{seqdb_SeqProfile$get_mlva_profile_hash()}}{
+#' Return the deterministic content hash for ordered MLVA repeat numbers.
+#' }
+#' \item{\code{get_n_loci()}}{
+#' Return the number of non-null loci in this allele profile.
+#'
+#'
+#' \strong{Args:}
+#' \cr
+#' **kwargs: Reserved compatibility arguments.
+#'
+#'
+#' \strong{Returns:}
+#' \cr
+#' The number of loci with an allele identifier.
+#'
+#'
+#' \strong{Raises:}
+#' \cr
+#' ValueError: If this is not an allele profile.
+#' \cr
+#' NotImplementedError: If its allele representation is unsupported.
+#' }
+#' \item{\code{seqdb_SeqProfile$get_ordered_allele_ids_representation()}}{
+#' Return ordered allele identifiers in their encoded profile representation.
+#' }
+#' \item{\code{seqdb_SeqProfile$get_ordered_repeat_numbers_representation()}}{
+#' Return ordered MLVA repeat numbers in their JSON profile representation.
+#' }
+#' \item{\code{get_repeat_numbers()}}{
+#' Return MLVA repeat numbers from this profile.
+#'
+#'
+#' \strong{Args:}
+#' \cr
+#' **kwargs: Reserved compatibility arguments.
+#'
+#'
+#' \strong{Returns:}
+#' \cr
+#' The ordered repeat-number representation.
+#'
+#'
+#' \strong{Raises:}
+#' \cr
+#' NotImplementedError: If the MLVA representation is unsupported.
+#' }
+#' \item{\code{seqdb_SeqProfile$get_snp_profile_hash()}}{
+#' Return a deterministic hash for SNPs in position-sorted order.
+#' }
+#' \item{\code{get_snps()}}{
+#' Return ordered, lower-case SNP substitutions from NextClade content.
+#'
+#'
+#' \strong{Args:}
+#' \cr
+#' **kwargs: Reserved compatibility arguments.
+#'
+#'
+#' \strong{Returns:}
+#' \cr
+#' One-based position and nucleotide pairs in position order.
+#'
+#'
+#' \strong{Raises:}
+#' \cr
+#' NotImplementedError: If the SNP representation is unsupported.
+#' }
+#' \item{\code{seqdb_SeqProfile$get_sort_key()}}{
+#' Return the quality-control sort key for an instance.
+#'
+#' The quality result is primary, followed by the optional numeric quality
+#' result and subsequently score. The qc_result is considered leading as it is
+#' mandatory, and the qc_score is considered secondary as it is optional and may be
+#' less reliable.
+#' }
+#' \item{\code{qc_result}}{
+#' Return the manual quality result if provided, otherwise the automated one.
+#'
+#' Deliberately not a cached_property: qc_result_human/qc_result_machine are
+#' mutable after construction (e.g. a manual review added post-creation), and a
+#' cached value would silently go stale on such mutation, including across
+#' model_copy(). The computation is trivial, so there is no cost to
+#' recomputing on every access.
+#' }
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -4654,6 +6736,31 @@ seqdb_SeqProfile <- genepix_class(
         `modified_by` = field_spec(t_uuid, optional = TRUE),
         `id` = field_spec(t_uuid, optional = TRUE),
         `seq_profile_type` = field_spec(t_enum(c("SNP", "LOCUS", "ALLELE", "MLVA", "KMER"), codes = c(1L, 2L, 3L, 4L, 5L)), required = TRUE)
+    ),
+    methods = list(
+        get_aligned_nucleotide_seq = SeqProfile_methods$get_aligned_nucleotide_seq,
+        get_allele_array = SeqProfile_methods$get_allele_array,
+        get_allele_id_bytes = SeqProfile_methods$get_allele_id_bytes,
+        get_allele_ids = SeqProfile_methods$get_allele_ids,
+        get_kmer_frequency_map = SeqProfile_methods$get_kmer_frequency_map,
+        get_missing_seq_ranges = SeqProfile_methods$get_missing_seq_ranges,
+        get_n_loci = SeqProfile_methods$get_n_loci,
+        get_repeat_numbers = SeqProfile_methods$get_repeat_numbers,
+        get_snps = SeqProfile_methods$get_snps,
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
+    ),
+    static = list(
+        get_allele_profile_hash = SeqProfile_static$get_allele_profile_hash,
+        get_kmer_profile_hash = SeqProfile_static$get_kmer_profile_hash,
+        get_mlva_profile_hash = SeqProfile_static$get_mlva_profile_hash,
+        get_ordered_allele_ids_representation = SeqProfile_static$get_ordered_allele_ids_representation,
+        get_ordered_repeat_numbers_representation = SeqProfile_static$get_ordered_repeat_numbers_representation,
+        get_snp_profile_hash = SeqProfile_static$get_snp_profile_hash,
+        get_sort_key = QualityMixin_static$get_sort_key
+    ),
+    active = list(
+        qc_result = QualityMixin_active$qc_result
     )
 )
 
@@ -4851,6 +6958,221 @@ seqdb_SeqProfile <- genepix_class(
 #' A mapping from locus codes to repeat numbers for all detected loci, in any order and if available. Undetected loci must have None as repeat number or may be omitted. Must be present if kmer_profile is not provided: these 2 properties are different representations of the same data that can be chosen between.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{get_aligned_nucleotide_seq()}}{
+#' Return the lower-case aligned nucleotide sequence for an SNP profile.
+#'
+#'
+#' \strong{Args:}
+#' \cr
+#' ref_seq: Reserved reference sequence input.
+#' \cr
+#' **kwargs: Reserved compatibility arguments.
+#'
+#'
+#' \strong{Returns:}
+#' \cr
+#' The stored aligned nucleotide sequence.
+#'
+#'
+#' \strong{Raises:}
+#' \cr
+#' ValueError: If this is not an SNP profile.
+#' }
+#' \item{\code{get_allele_array()}}{
+#' Return allele IDs as an (n_loci,) S16 numpy array.
+#'
+#' Each element is a 16-byte UUID; missing loci (null UUID) appear as
+#' b"\\\\x00" * 16 matching the _NULL_ALLELE sentinel in distance kernels.
+#' Zero-copy frombuffer view of the decoded base64 blob.
+#'
+#'
+#' \strong{Returns:}
+#' \cr
+#' A one-dimensional array of 16-byte allele identifiers.
+#'
+#'
+#' \strong{Raises:}
+#' \cr
+#' ValueError: If this is not an allele profile.
+#' \cr
+#' NotImplementedError: If its allele representation is unsupported.
+#' }
+#' \item{\code{get_allele_id_bytes()}}{
+#' Return ordered allele IDs as raw 16-byte chunks.
+#'
+#'
+#' \strong{Args:}
+#' \cr
+#' **kwargs: Reserved compatibility arguments.
+#'
+#'
+#' \strong{Returns:}
+#' \cr
+#' One UUID byte sequence or ``None`` for each locus.
+#'
+#'
+#' \strong{Raises:}
+#' \cr
+#' ValueError: If this is not an allele profile.
+#' \cr
+#' NotImplementedError: If its allele representation is unsupported.
+#' }
+#' \item{\code{get_allele_ids()}}{
+#' Return ordered allele identifiers from this profile.
+#'
+#'
+#' \strong{Args:}
+#' \cr
+#' **kwargs: Reserved compatibility arguments.
+#'
+#'
+#' \strong{Returns:}
+#' \cr
+#' One identifier or ``None`` for each locus.
+#'
+#'
+#' \strong{Raises:}
+#' \cr
+#' ValueError: If this is not an allele profile.
+#' \cr
+#' NotImplementedError: If its allele representation is unsupported.
+#' }
+#' \item{\code{seqdb_SeqProfileForUpload$get_allele_profile_hash()}}{
+#' Return the deterministic content hash for ordered allele identifiers.
+#' }
+#' \item{\code{get_kmer_frequency_map()}}{
+#' Return the k-mer frequency map from this profile.
+#'
+#'
+#' \strong{Args:}
+#' \cr
+#' **kwargs: Reserved compatibility arguments.
+#'
+#'
+#' \strong{Returns:}
+#' \cr
+#' Frequencies keyed by k-mer string.
+#'
+#'
+#' \strong{Raises:}
+#' \cr
+#' NotImplementedError: If the k-mer representation is unsupported.
+#' }
+#' \item{\code{seqdb_SeqProfileForUpload$get_kmer_profile_hash()}}{
+#' Return the deterministic content hash for a k-mer frequency map.
+#' }
+#' \item{\code{get_missing_seq_ranges()}}{
+#' Return ordered inclusive missing sequence ranges from NextClade content.
+#'
+#'
+#' \strong{Args:}
+#' \cr
+#' ref_seq_length: Length of the reference sequence.
+#'
+#'
+#' \strong{Returns:}
+#' \cr
+#' One-based inclusive start and end position pairs.
+#'
+#'
+#' \strong{Raises:}
+#' \cr
+#' NotImplementedError: If the SNP representation is unsupported.
+#' }
+#' \item{\code{seqdb_SeqProfileForUpload$get_mlva_profile_hash()}}{
+#' Return the deterministic content hash for ordered MLVA repeat numbers.
+#' }
+#' \item{\code{get_n_loci()}}{
+#' Return the number of non-null loci in this allele profile.
+#'
+#'
+#' \strong{Args:}
+#' \cr
+#' **kwargs: Reserved compatibility arguments.
+#'
+#'
+#' \strong{Returns:}
+#' \cr
+#' The number of loci with an allele identifier.
+#'
+#'
+#' \strong{Raises:}
+#' \cr
+#' ValueError: If this is not an allele profile.
+#' \cr
+#' NotImplementedError: If its allele representation is unsupported.
+#' }
+#' \item{\code{seqdb_SeqProfileForUpload$get_ordered_allele_ids_representation()}}{
+#' Return ordered allele identifiers in their encoded profile representation.
+#' }
+#' \item{\code{seqdb_SeqProfileForUpload$get_ordered_repeat_numbers_representation()}}{
+#' Return ordered MLVA repeat numbers in their JSON profile representation.
+#' }
+#' \item{\code{get_repeat_numbers()}}{
+#' Return MLVA repeat numbers from this profile.
+#'
+#'
+#' \strong{Args:}
+#' \cr
+#' **kwargs: Reserved compatibility arguments.
+#'
+#'
+#' \strong{Returns:}
+#' \cr
+#' The ordered repeat-number representation.
+#'
+#'
+#' \strong{Raises:}
+#' \cr
+#' NotImplementedError: If the MLVA representation is unsupported.
+#' }
+#' \item{\code{seqdb_SeqProfileForUpload$get_snp_profile_hash()}}{
+#' Return a deterministic hash for SNPs in position-sorted order.
+#' }
+#' \item{\code{get_snps()}}{
+#' Return ordered, lower-case SNP substitutions from NextClade content.
+#'
+#'
+#' \strong{Args:}
+#' \cr
+#' **kwargs: Reserved compatibility arguments.
+#'
+#'
+#' \strong{Returns:}
+#' \cr
+#' One-based position and nucleotide pairs in position order.
+#'
+#'
+#' \strong{Raises:}
+#' \cr
+#' NotImplementedError: If the SNP representation is unsupported.
+#' }
+#' \item{\code{seqdb_SeqProfileForUpload$get_sort_key()}}{
+#' Return the quality-control sort key for an instance.
+#'
+#' The quality result is primary, followed by the optional numeric quality
+#' result and subsequently score. The qc_result is considered leading as it is
+#' mandatory, and the qc_score is considered secondary as it is optional and may be
+#' less reliable.
+#' }
+#' \item{\code{qc_result}}{
+#' Return the manual quality result if provided, otherwise the automated one.
+#'
+#' Deliberately not a cached_property: qc_result_human/qc_result_machine are
+#' mutable after construction (e.g. a manual review added post-creation), and a
+#' cached value would silently go stale on such mutation, including across
+#' model_copy(). The computation is trivial, so there is no cost to
+#' recomputing on every access.
+#' }
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -4881,11 +7203,36 @@ seqdb_SeqProfileForUpload <- genepix_class(
         `aligned_nucleotide_seq` = field_spec(t_string, optional = TRUE),
         `locus_code_map_id` = field_spec(t_uuid, optional = TRUE),
         `locus_code_map_code` = field_spec(t_string, optional = TRUE, max_length = 255L),
-        `allele_ids` = field_spec(t_list(t_uuid), optional = TRUE),
+        `allele_ids` = field_spec(t_list(t_uuid, nullable = TRUE), optional = TRUE),
         `locus_allele_id_map` = field_spec(t_dict(t_uuid), optional = TRUE),
-        `repeat_numbers` = field_spec(t_list(t_integer), optional = TRUE),
+        `repeat_numbers` = field_spec(t_list(t_integer, nullable = TRUE), optional = TRUE),
         `locus_repeat_number_map` = field_spec(t_dict(t_integer), optional = TRUE),
         `kmer_frequency_map` = field_spec(t_dict(t_number), optional = TRUE)
+    ),
+    methods = list(
+        get_aligned_nucleotide_seq = SeqProfile_methods$get_aligned_nucleotide_seq,
+        get_allele_array = SeqProfile_methods$get_allele_array,
+        get_allele_id_bytes = SeqProfile_methods$get_allele_id_bytes,
+        get_allele_ids = SeqProfile_methods$get_allele_ids,
+        get_kmer_frequency_map = SeqProfile_methods$get_kmer_frequency_map,
+        get_missing_seq_ranges = SeqProfile_methods$get_missing_seq_ranges,
+        get_n_loci = SeqProfile_methods$get_n_loci,
+        get_repeat_numbers = SeqProfile_methods$get_repeat_numbers,
+        get_snps = SeqProfile_methods$get_snps,
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
+    ),
+    static = list(
+        get_allele_profile_hash = SeqProfile_static$get_allele_profile_hash,
+        get_kmer_profile_hash = SeqProfile_static$get_kmer_profile_hash,
+        get_mlva_profile_hash = SeqProfile_static$get_mlva_profile_hash,
+        get_ordered_allele_ids_representation = SeqProfile_static$get_ordered_allele_ids_representation,
+        get_ordered_repeat_numbers_representation = SeqProfile_static$get_ordered_repeat_numbers_representation,
+        get_snp_profile_hash = SeqProfile_static$get_snp_profile_hash,
+        get_sort_key = QualityMixin_static$get_sort_key
+    ),
+    active = list(
+        qc_result = QualityMixin_active$qc_result
     )
 )
 
@@ -4945,6 +7292,15 @@ seqdb_SeqProfileForUpload <- genepix_class(
 #' The sequence profile associated with this identifier.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -4960,6 +7316,10 @@ seqdb_SeqProfileIdentifier <- genepix_class(
         `external_id` = field_spec(t_string, required = TRUE, max_length = 255L),
         `internal_id` = field_spec(t_uuid, required = TRUE),
         `seq_profile` = field_spec(t_model("seqdb_SeqProfile"), optional = TRUE)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -5099,6 +7459,32 @@ seqdb_SeqProfileIdentifier <- genepix_class(
 #' The primary taxon.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{seqdb_SeqTaxonomy$get_sort_key()}}{
+#' Return the quality-control sort key for an instance.
+#'
+#' The quality result is primary, followed by the optional numeric quality
+#' result and subsequently score. The qc_result is considered leading as it is
+#' mandatory, and the qc_score is considered secondary as it is optional and may be
+#' less reliable.
+#' }
+#' \item{\code{qc_result}}{
+#' Return the manual quality result if provided, otherwise the automated one.
+#'
+#' Deliberately not a cached_property: qc_result_human/qc_result_machine are
+#' mutable after construction (e.g. a manual review added post-creation), and a
+#' cached value would silently go stale on such mutation, including across
+#' model_copy(). The computation is trivial, so there is no cost to
+#' recomputing on every access.
+#' }
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -5125,6 +7511,16 @@ seqdb_SeqTaxonomy <- genepix_class(
         `id` = field_spec(t_uuid, optional = TRUE),
         `primary_taxon_id` = field_spec(t_uuid, required = TRUE),
         `primary_taxon` = field_spec(t_model("seqdb_Taxon"), optional = TRUE)
+    ),
+    static = list(
+        get_sort_key = QualityMixin_static$get_sort_key
+    ),
+    active = list(
+        qc_result = QualityMixin_active$qc_result
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -5189,6 +7585,15 @@ seqdb_SeqTaxonomy <- genepix_class(
 #' The IDs of the ancestor taxa, sorted from highest to lowest rank
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -5207,6 +7612,10 @@ seqdb_Taxon <- genepix_class(
         `snomed_sctid` = field_spec(t_integer, optional = TRUE),
         `ncbi_ancestor_taxids` = field_spec(t_list(t_integer), optional = TRUE),
         `ancestor_taxon_ids` = field_spec(t_list(t_uuid), required = TRUE)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -5236,6 +7645,15 @@ seqdb_Taxon <- genepix_class(
 #' The name of the taxon set
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -5248,6 +7666,10 @@ seqdb_TaxonSet <- genepix_class(
         `id` = field_spec(t_uuid, optional = TRUE),
         `code` = field_spec(t_string, required = TRUE, max_length = 255L),
         `name` = field_spec(t_string, required = TRUE, max_length = 255L)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -5283,6 +7705,15 @@ seqdb_TaxonSet <- genepix_class(
 #' The taxon
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -5297,6 +7728,10 @@ seqdb_TaxonSetMember <- genepix_class(
         `taxon_set` = field_spec(t_model("seqdb_TaxonSet"), required = TRUE),
         `taxon_id` = field_spec(t_uuid, required = TRUE),
         `taxon` = field_spec(t_model("seqdb_Taxon"), required = TRUE)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -5348,6 +7783,15 @@ seqdb_TaxonSetMember <- genepix_class(
 #' The rank of the tree algorithm, if relevant.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -5365,6 +7809,10 @@ seqdb_TreeAlgorithm <- genepix_class(
         `tree_algorithm_class` = field_spec(t_model("seqdb_TreeAlgorithmClass"), optional = TRUE),
         `is_ultrametric` = field_spec(t_logical, required = TRUE),
         `rank` = field_spec(t_integer, optional = TRUE)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )
 
@@ -5403,6 +7851,15 @@ seqdb_TreeAlgorithm <- genepix_class(
 #' The rank of the tree algorithm class, if relevant.
 #' }
 #' }
+#' @section Methods:
+#' \describe{
+#' \item{\code{set_created()}}{
+#' Record the current UTC time and user as both creation and modification.
+#' }
+#' \item{\code{set_modified()}}{
+#' Record the current UTC time and user as the latest modification.
+#' }
+#' }
 #' @keywords internal
 NULL
 
@@ -5418,5 +7875,9 @@ seqdb_TreeAlgorithmClass <- genepix_class(
         `is_seq_based` = field_spec(t_logical, required = TRUE),
         `is_dist_based` = field_spec(t_logical, required = TRUE),
         `rank` = field_spec(t_integer, optional = TRUE)
+    ),
+    methods = list(
+        set_created = ModelNoId_methods$set_created,
+        set_modified = ModelNoId_methods$set_modified
     )
 )

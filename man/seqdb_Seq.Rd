@@ -128,4 +128,87 @@ The contigs that make up the sequence. No duplicate contigs are allowed. If zero
 }
 }
 
+\section{Methods}{
+
+\describe{
+\item{\code{seqdb_Seq$get_nucleotide_seq_from_nextclade_format()}}{
+Reconstruct a nucleotide sequence from a NextClade representation.
+
+
+\strong{Args:}
+\cr
+ref_seq: Reference sequence used by the NextClade result.
+\cr
+nextclade_dict: NextClade substitutions, ranges, insertions, and alignment.
+
+
+\strong{Returns:}
+\cr
+The reconstructed lower-case nucleotide sequence.
+
+
+\strong{Raises:}
+\cr
+ValueError: If a substitution's reference nucleotide differs from ``ref_seq``.
+}
+\item{\code{get_ref_seq_ids()}}{
+Return the distinct reference identifiers declared by the contigs.
+}
+\item{\code{seqdb_Seq$get_sort_key()}}{
+Return the quality-control sort key for an instance.
+
+The quality result is primary, followed by the optional numeric quality
+result and subsequently score. The qc_result is considered leading as it is
+mandatory, and the qc_score is considered secondary as it is optional and may be
+less reliable.
+}
+\item{\code{is_available}}{
+Return whether the sequence has at least one processed contig.
+}
+\item{\code{length}}{
+Return the total contig length, or zero when no contigs are available.
+}
+\item{\code{max_contig_length}}{
+Return the longest contig length, or zero when no contigs are available.
+}
+\item{\code{median_contig_length}}{
+Return the median contig length, or zero when no contigs are available.
+}
+\item{\code{min_contig_length}}{
+Return the shortest contig length, or zero when no contigs are available.
+}
+\item{\code{n50}}{
+Return the assembly N50 contig length.
+
+
+\strong{Returns:}
+\cr
+The shortest contig length covering at least half the assembly, or zero.
+
+
+\strong{Raises:}
+\cr
+RuntimeError: If the N50 accumulation unexpectedly cannot find a breakpoint.
+}
+\item{\code{n_contigs}}{
+Return the number of contigs in this sequence.
+}
+\item{\code{qc_result}}{
+Return the manual quality result if provided, otherwise the automated one.
+
+Deliberately not a cached_property: qc_result_human/qc_result_machine are
+mutable after construction (e.g. a manual review added post-creation), and a
+cached value would silently go stale on such mutation, including across
+model_copy(). The computation is trivial, so there is no cost to
+recomputing on every access.
+}
+\item{\code{set_created()}}{
+Record the current UTC time and user as both creation and modification.
+}
+\item{\code{set_modified()}}{
+Record the current UTC time and user as the latest modification.
+}
+}
+}
+
 \keyword{internal}
