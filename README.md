@@ -160,6 +160,9 @@ python tools/generate_from_api.py --check           # change nothing, report dif
 
 The generator needs `roxygen2`; set `RSCRIPT` if `Rscript` is not on the `PATH`.
 
+The `update-clients` skill in `.agents/skills` tells coding agents how to update
+the package after changes in `gen-epix-api`.
+
 ## Test
 
 ```console
