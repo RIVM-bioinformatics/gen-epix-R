@@ -1,6 +1,5 @@
 #' Execute a Gen-EpiX CRUD command.
 #'
-#' Construct a command with an app-prefixed `<entity>_crud_command()` function,
 #' then pass it to this function. A constructor records the operation and
 #' request data; execution sends the HTTP request.
 #'
@@ -10,6 +9,7 @@
 #' @param timeout_seconds HTTP request timeout in seconds.
 #' @param request_json Function used to send the HTTP request.
 #' @return The decoded response from the corresponding API endpoint.
+#' @rawNamespace exportPattern("^(commondb|casedb|seqdb|omopdb)_.*_crud_command$")
 #' @export
 execute_crud_command <- function(
     base_url,
