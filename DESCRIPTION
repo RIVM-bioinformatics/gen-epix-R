@@ -16,6 +16,7 @@ Encoding: UTF-8
 Imports:
     httr2 (>= 1.1.0),
     jsonlite,
+    openssl,
     R6,
     utils
 Suggests:

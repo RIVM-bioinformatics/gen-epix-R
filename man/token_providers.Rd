@@ -21,6 +21,6 @@ browser_token_provider(login_url, timeout_seconds = 300)
 A function that returns a bearer token.
 }
 \description{
-Functions that create the \code{token_provider} of \code{\link[=create_client]{create_client()}} or
+Functions that create the \code{token_provider} of \code{create_client()} or
 \link{TokenProviderAuth}.
 }

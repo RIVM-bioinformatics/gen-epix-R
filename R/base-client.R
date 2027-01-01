@@ -52,7 +52,7 @@ error_detail <- function(response) {
 #' @description
 #' The counterpart of the Python `fastapp.Client`. It holds the connection
 #' settings, the token source, the timeouts and the retry policy, and sends the
-#' requests of the application clients. Use [create_client()] to create an
+#' requests of the application clients. Use `create_client()` to create an
 #' application client.
 #' @export
 BaseClient <- R6::R6Class(
@@ -111,16 +111,11 @@ BaseClient <- R6::R6Class(
             private$timeouts <- list()
         },
 
-        #' @description Return the request timeout of a command in seconds.
-        #' @param command_class Command class, or its name.
         get_timeout = function(command_class) {
             name <- command_class_name(command_class)
             or_else(private$timeouts[[name]], private$default_request_timeout)
         },
 
-        #' @description Set the request timeout of a command.
-        #' @param command_class Command class, or its name.
-        #' @param timeout_seconds Positive number of seconds.
         set_timeout = function(command_class, timeout_seconds) {
             if (!is.numeric(timeout_seconds) || length(timeout_seconds) != 1L ||
                 is.na(timeout_seconds) || timeout_seconds <= 0) {

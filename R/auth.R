@@ -266,7 +266,7 @@ secret_from_env <- function(name, env_file = ".env") {
 
 #' Token providers
 #'
-#' Functions that create the `token_provider` of [create_client()] or
+#' Functions that create the `token_provider` of `create_client()` or
 #' [TokenProviderAuth].
 #'
 #' @param path Path of a file that contains a bearer token.

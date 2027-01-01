@@ -6,7 +6,7 @@
 \description{
 The counterpart of the Python \code{fastapp.Client}. It holds the connection
 settings, the token source, the timeouts and the retry policy, and sends the
-requests of the application clients. Use \code{\link[=create_client]{create_client()}} to create an
+requests of the application clients. Use \code{create_client()} to create an
 application client.
 }
 \section{Active bindings}{
@@ -78,7 +78,7 @@ application client.
 \if{html}{\out{<a id="method-BaseClient-get_timeout"></a>}}
 \if{latex}{\out{\hypertarget{method-BaseClient-get_timeout}{}}}
 \subsection{\code{BaseClient$get_timeout()}}{
-  Return the request timeout of a command in seconds.
+  Get the timeout in seconds for a specific command class. Returns the custom timeout if set, otherwise returns the default timeout.
   \subsection{Usage}{
     \if{html}{\out{<div class="r">}}
     \preformatted{BaseClient$get_timeout(command_class)}
@@ -97,7 +97,19 @@ application client.
 \if{html}{\out{<a id="method-BaseClient-set_timeout"></a>}}
 \if{latex}{\out{\hypertarget{method-BaseClient-set_timeout}{}}}
 \subsection{\code{BaseClient$set_timeout()}}{
-  Set the request timeout of a command.
+  Set the request timeout for a specific command class.
+
+
+\strong{Args:}
+\cr
+command_class: Command class whose timeout is being configured.
+\cr
+timeout_seconds: Positive timeout in seconds.
+
+
+\strong{Raises:}
+\cr
+ServiceException: If ``timeout_seconds`` is not positive.
   \subsection{Usage}{
     \if{html}{\out{<div class="r">}}
     \preformatted{BaseClient$set_timeout(command_class, timeout_seconds)}
