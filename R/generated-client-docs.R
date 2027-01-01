@@ -26,3 +26,157 @@ NULL
 #' @param command_class Command class, or its name.
 #' @param timeout_seconds Positive number of seconds.
 NULL
+
+#' @noMd
+#' @R6method BaseClient$crud
+#' @description
+#' Execute a CRUD command by dispatching to the appropriate HTTP method.
+#' @param cmd A command: CRUD command.
+NULL
+
+#' @noMd
+#' @R6method CommondbClient$get_access_token
+#' @description
+#' Return a valid bearer token from the configured token source.
+#'
+#'
+#' \strong{Raises:}
+#' \cr
+#' InitializationServiceError: If no token source is configured.
+NULL
+
+#' @noMd
+#' @R6method CommondbClient$get_identity_providers
+#' @description
+#' Retrieve the list of configured identity providers.
+#' @param cmd A command: \code{commondb_command$GetIdentityProvidersCommand}.
+NULL
+
+#' @noMd
+#' @R6method CommondbClient$invite_user
+#' @description
+#' Send a user invitation request.
+#' @param cmd A command: \code{commondb_command$InviteUserCommand}.
+NULL
+
+#' @noMd
+#' @R6method CommondbClient$retrieve_invite_user_constraints
+#' @description
+#' Retrieve constraints that govern user invitations.
+#' @param cmd A command: \code{commondb_command$RetrieveInviteUserConstraintsCommand}.
+NULL
+
+#' @noMd
+#' @R6method CommondbClient$register_invited_user
+#' @description
+#' Register an invited user using their invitation token.
+#' @param cmd A command: \code{commondb_command$RegisterInvitedUserCommand}.
+NULL
+
+#' @noMd
+#' @R6method CommondbClient$organization_set_organization_update_association
+#' @description
+#' Update the set of organizations associated with an organization set.
+#' @param cmd A command: \code{commondb_command$OrganizationSetOrganizationUpdateAssociationCommand}.
+NULL
+
+#' @noMd
+#' @R6method CommondbClient$data_collection_set_data_collection_update_association
+#' @description
+#' Update the set of data collections associated with a data collection set.
+#' @param cmd A command: \code{commondb_command$DataCollectionSetDataCollectionUpdateAssociationCommand}.
+NULL
+
+#' @noMd
+#' @R6method CommondbClient$retrieve_own_permissions
+#' @description
+#' Retrieve the set of permissions for the authenticated user.
+#' @param cmd A command: \code{commondb_command$RetrieveOwnPermissionsCommand}.
+NULL
+
+#' @noMd
+#' @R6method CommondbClient$retrieve_own_user
+#' @description
+#' Retrieve the user the client is authenticated as.
+#' @param cmd A command: \code{commondb_command$RetrieveOwnUserCommand}.
+NULL
+
+#' @noMd
+#' @R6method CommondbClient$anonymize_user
+#' @description
+#' Anonymize a user's personal data.
+#' @param cmd A command: \code{commondb_command$AnonymizeUserCommand}.
+NULL
+
+#' @noMd
+#' @R6method CommondbClient$update_user
+#' @description
+#' Update a user's active status, roles, or organization.
+#' @param cmd A command: \code{commondb_command$UpdateUserCommand}.
+NULL
+
+#' @noMd
+#' @R6method CommondbClient$update_user_own_organization
+#' @description
+#' Update the authenticated user's own organization.
+#' @param cmd A command: \code{commondb_command$UpdateUserOwnOrganizationCommand}.
+NULL
+
+#' @noMd
+#' @R6method CommondbClient$organization_identifier_issuer_link_update_association
+#' @description
+#' Update identifier issuer links for an organization.
+#' @param cmd A command: \code{commondb_command$OrganizationIdentifierIssuerLinkUpdateAssociationCommand}.
+NULL
+
+#' @noMd
+#' @R6method CommondbClient$retrieve_organization_contacts
+#' @description
+#' Retrieve contact information for an organization.
+#' @param cmd A command: \code{commondb_command$RetrieveOrganizationContactsCommand}.
+NULL
+
+#' @noMd
+#' @R6method CommondbClient$retrieve_organization_admin_name_emails
+#' @description
+#' Retrieve name and email for organization admins.
+#' @param cmd A command: \code{commondb_command$RetrieveOrganizationAdminNameEmailsCommand}.
+NULL
+
+#' @noMd
+#' @R6method CommondbClient$delete_all_operational_data
+#' @description
+#' Delete all the operational data.
+#'
+#' Returns a specific subclass of `model.DeleteAllOperationalDataResult`
+#' containing the result of the deletion operation.
+#' @param cmd A command: \code{commondb_command$DeleteAllOperationalDataCommand}.
+NULL
+
+#' @noMd
+#' @R6method CommondbClient$delete_all_ref_data
+#' @description
+#' Delete all reference data after operational data has been deleted.
+#' @param cmd A command: \code{commondb_command$DeleteAllRefDataCommand}.
+NULL
+
+#' @noMd
+#' @R6method CommondbClient$retrieve_feature_flags
+#' @description
+#' Retrieve the current feature flag settings.
+#' @param cmd A command: \code{commondb_command$RetrieveFeatureFlagsCommand}.
+NULL
+
+#' @noMd
+#' @R6method CommondbClient$retrieve_licenses
+#' @description
+#' Retrieve metadata for installed packages.
+#' @param cmd A command: \code{commondb_command$RetrieveLicensesCommand}.
+NULL
+
+#' @noMd
+#' @R6method CommondbClient$retrieve_outages
+#' @description
+#' Retrieve current outage announcements.
+#' @param cmd A command: \code{commondb_command$RetrieveOutagesCommand}.
+NULL

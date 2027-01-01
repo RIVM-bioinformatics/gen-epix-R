@@ -509,6 +509,7 @@ genepix_class <- function(classname, id, fields = list(), methods = list(),
         parent_env = environment()
     )
     generator$field_specs <- fields
+    generator$class_id <- id
     genepix_classes[[id]] <- generator
     generator
 }

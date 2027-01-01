@@ -400,12 +400,34 @@ def client_methods(client: type, describer: Describer) -> list[dict]:
     return methods
 
 
+def client_catalog(app: str, client: type, domain) -> dict:
+    """Return the CRUD routes, ID fields and default timeouts of a client."""
+    from gen_epix.fastapp.enum import HttpProtocol
+
+    args = [domain] if app == "commondb" else []
+    instance = client(*args, host="host", port=1, protocol=HttpProtocol.HTTP)
+    prefix = f"http://host:1{client.DEFAULT_ROUTE_PREFIX}"
+    routes = {}
+    for command_class in domain.crud_commands:
+        # The client has no public accessor for a route without a command object.
+        route = instance._routes[command_class]
+        if not route.startswith(prefix):
+            raise SystemExit(f"Unexpected route of {command_class.__name__}: {route}")
+        routes[rname(command_class)] = {
+            "path": route[len(prefix):],
+            "id_field": command_class.MODEL_CLASS.ENTITY.id_field_name,
+        }
+    timeouts = {c.__name__: t for c, t in client.DEFAULT_HTTP_TIMEOUTS.items()}
+    return {"routes": routes, "timeouts": timeouts}
+
+
 def main() -> None:
     describer = Describer()
     clients = {"BaseClient": importlib.import_module("gen_epix.fastapp.client").Client}
     app_commands: dict[str, set[type]] = {}
     app_models: dict[str, set[type]] = {}
     app_crud: dict[str, set[type]] = {}
+    catalog = {}
     for app in APPS:
         domain = importlib.import_module(f"gen_epix.{app}.domain").DOMAIN
         client = getattr(
@@ -413,6 +435,7 @@ def main() -> None:
             app.capitalize() + "Client",
         )
         clients[client.__name__] = client
+        catalog[app] = client_catalog(app, client, domain)
         app_crud[app] = set(domain.crud_commands)
         commands = set(client.ROUTE_MAP)
         for name, method in vars(client).items():
@@ -507,6 +530,7 @@ def main() -> None:
         "enums": enums,
         "namespaces": namespaces,
         "clients": methods,
+        "catalog": catalog,
         "excluded_methods": EXCLUDED_METHODS,
         "renamed_methods": RENAMED_METHODS,
         "unused_exceptions": sorted(exceptions - APPLIED_EXCEPTIONS),

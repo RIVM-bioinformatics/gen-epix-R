@@ -175,7 +175,7 @@ load_client_settings <- function(app, env_file = ".env") {
 }
 
 # The token source for settings and an optional token provider.
-auth_from_settings <- function(settings, token_provider = NULL, configure = identity) {
+auth_from_settings <- function(settings, token_provider = NULL) {
     if (!is.null(token_provider)) {
         return(TokenProviderAuth$new(token_provider))
     }

@@ -6,9 +6,24 @@
 \description{
 The counterpart of the Python \code{fastapp.Client}. It holds the connection
 settings, the token source, the timeouts and the retry policy, and sends the
-requests of the application clients. Use \code{create_client()} to create an
+requests of the application clients. Use \code{\link[=create_client]{create_client()}} to create an
 application client.
 }
+\section{CRUD results}{
+
+\code{crud()} returns a value that depends on the operation of the command:\tabular{ll}{
+   Operation \tab Value \cr
+   \code{READ_ONE}, \code{CREATE_ONE}, \code{UPDATE_ONE} \tab One object of the model class \cr
+   \code{READ_ALL}, \code{READ_SOME}, \code{CREATE_SOME}, \code{UPDATE_SOME} \tab A list of objects \cr
+   \code{READ_ALL} with \code{query_filter} and \code{return_id} \tab A vector of IDs \cr
+   \code{DELETE_ONE}, \code{DELETE_SOME} \tab One ID, or a vector of IDs \cr
+   \code{DELETE_ALL} \tab \code{NULL} \cr
+}
+
+
+A field that the request does not use must keep its default.
+}
+
 \section{Active bindings}{
   \if{html}{\out{<div class="r6-active-bindings">}}
   \describe{
@@ -30,6 +45,7 @@ application client.
     \item \href{#method-BaseClient-initialize}{\code{BaseClient$new()}}
     \item \href{#method-BaseClient-get_timeout}{\code{BaseClient$get_timeout()}}
     \item \href{#method-BaseClient-set_timeout}{\code{BaseClient$set_timeout()}}
+    \item \href{#method-BaseClient-crud}{\code{BaseClient$crud()}}
     \item \href{#method-BaseClient-print}{\code{BaseClient$print()}}
     \item \href{#method-BaseClient-clone}{\code{BaseClient$clone()}}
   }
@@ -120,6 +136,25 @@ ServiceException: If ``timeout_seconds`` is not positive.
     \describe{
       \item{\code{command_class}}{Command class, or its name.}
       \item{\code{timeout_seconds}}{Positive number of seconds.}
+    }
+    \if{html}{\out{</div>}}
+  }
+}
+
+\if{html}{\out{<hr>}}
+\if{html}{\out{<a id="method-BaseClient-crud"></a>}}
+\if{latex}{\out{\hypertarget{method-BaseClient-crud}{}}}
+\subsection{\code{BaseClient$crud()}}{
+  Execute a CRUD command by dispatching to the appropriate HTTP method.
+  \subsection{Usage}{
+    \if{html}{\out{<div class="r">}}
+    \preformatted{BaseClient$crud(cmd)}
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Arguments}{
+    \if{html}{\out{<div class="arguments">}}
+    \describe{
+      \item{\code{cmd}}{A command: CRUD command.}
     }
     \if{html}{\out{</div>}}
   }

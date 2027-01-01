@@ -52,8 +52,20 @@ error_detail <- function(response) {
 #' @description
 #' The counterpart of the Python `fastapp.Client`. It holds the connection
 #' settings, the token source, the timeouts and the retry policy, and sends the
-#' requests of the application clients. Use `create_client()` to create an
+#' requests of the application clients. Use [create_client()] to create an
 #' application client.
+#' @section CRUD results:
+#' `crud()` returns a value that depends on the operation of the command:
+#'
+#' | Operation | Value |
+#' |---|---|
+#' | `READ_ONE`, `CREATE_ONE`, `UPDATE_ONE` | One object of the model class |
+#' | `READ_ALL`, `READ_SOME`, `CREATE_SOME`, `UPDATE_SOME` | A list of objects |
+#' | `READ_ALL` with `query_filter` and `return_id` | A vector of IDs |
+#' | `DELETE_ONE`, `DELETE_SOME` | One ID, or a vector of IDs |
+#' | `DELETE_ALL` | `NULL` |
+#'
+#' A field that the request does not use must keep its default.
 #' @export
 BaseClient <- R6::R6Class(
     "BaseClient",
@@ -125,6 +137,21 @@ BaseClient <- R6::R6Class(
             invisible(self)
         },
 
+        crud = function(cmd) {
+            if (!inherits(cmd, "GenepixCrudCommand")) {
+                stop("cmd must be a CRUD command.", call. = FALSE)
+            }
+            route <- private$crud_routes[[cmd$class_id()]]
+            if (is.null(route)) {
+                stop(class(self)[[1L]], " has no route for ", class(cmd)[[1L]], ".", call. = FALSE)
+            }
+            request <- build_crud_request(cmd, route)
+            response <- private$send_command(
+                cmd, request$method, request$path, request$body, request$query
+            )
+            request$decode(response)
+        },
+
         #' @description Print the client without secrets.
         #' @param ... Ignored.
         print = function(...) {
@@ -172,6 +199,11 @@ BaseClient <- R6::R6Class(
         disable_ssl_verification = NULL,
         auth = NULL,
         timeouts = NULL,
+        crud_routes = NULL,
+
+        send_command = function(cmd, method, path, body = NULL, query = list()) {
+            private$send(class(cmd)[[1L]], method, path, body, query)
+        },
 
         configure_tls = function(request) {
             if (private$.protocol != "HTTPS") {

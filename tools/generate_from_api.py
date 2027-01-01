@@ -312,6 +312,25 @@ def namespace_code(namespaces: dict) -> str:
     return "\n".join(parts)
 
 
+def catalog_code(catalog: dict) -> str:
+    """Render the CRUD routes and default timeouts of each application."""
+    routes, timeouts = [], []
+    for app in APPS:
+        entries = ",\n".join(
+            f"        `{name}` = c(path = {r_string(route['path'])}, id_field = {r_string(route['id_field'])})"
+            for name, route in sorted(catalog[app]["routes"].items())
+        )
+        routes.append(f"    {app} = list(\n{entries}\n    )")
+        values = ", ".join(f"{name} = {value!r}" for name, value in sorted(catalog[app]["timeouts"].items()))
+        timeouts.append(f"    {app} = list({values})")
+    return (
+        "# Paths are relative to the route prefix /v1.\n"
+        "CRUD_ROUTES <- list(\n" + ",\n".join(routes) + "\n)\n\n"
+        "# Default request timeouts of create_client() in seconds, by command class.\n"
+        "DEFAULT_HTTP_TIMEOUTS <- list(\n" + ",\n".join(timeouts) + "\n)\n"
+    )
+
+
 def r_client_files(root: Path) -> dict[str, str]:
     """Return the source of each client class file that exists."""
     names = {"BaseClient": "base-client.R", "CommondbClient": "commondb-client.R",
@@ -334,6 +353,7 @@ def client_docs_code(clients: dict, sources: dict[str, str]) -> str:
         source = sources.get(client)
         if source is None:
             continue
+        app = client.removesuffix("Client").lower()
         for method in methods:
             name = method["r_name"]
             if not re.search(rf"^\s+{name} = function\(", source, re.M):
@@ -342,7 +362,9 @@ def client_docs_code(clients: dict, sources: dict[str, str]) -> str:
             formals = re.search(rf"^\s+{name} = function\(([^)]*)\)", source, re.M).group(1)
             for parameter in [p.split("=")[0].strip() for p in formals.split(",") if p.strip()]:
                 if parameter == "cmd":
-                    classes = " or ".join(f"\\code{{{c}}}" for c in method["commands"]) or "CRUD command"
+                    classes = " or ".join(
+                        f"\\code{{{app}_command${c.split('_', 1)[1]}}}" for c in method["commands"]
+                    ) or "CRUD command"
                     block.append(f"@param cmd A command: {classes}.")
                 else:
                     block.append(f"@param {parameter} {PARAMETERS.get(parameter, 'See the Python method.')}")
@@ -367,6 +389,7 @@ def render(description: dict, revision: str, root: Path) -> dict[Path, str]:
             files[Path("R") / f"generated-commands-{app}.R"] = header + "\n".join(body)
     files[Path("R") / "generated-enums.R"] = header + enum_code(description["enums"], description["namespaces"])
     files[Path("R") / "generated-namespaces.R"] = header + namespace_code(description["namespaces"])
+    files[Path("R") / "generated-catalog.R"] = header + catalog_code(description["catalog"])
     files[Path("R") / "generated-client-docs.R"] = header + client_docs_code(description["clients"], r_client_files(root))
     files[REVISION_FILE] = revision + "\n"
     return files
