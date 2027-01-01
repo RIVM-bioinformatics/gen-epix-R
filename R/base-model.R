@@ -446,9 +446,10 @@ GenepixModel <- R6::R6Class(
         },
 
         #' @description The fields in the JSON form of the API.
-        to_wire = function() {
+        #' @param fields Names of the fields to encode; all when `NULL`.
+        to_wire = function(fields = NULL) {
             result <- structure(list(), names = character())
-            for (name in names(private$.specs)) {
+            for (name in if (is.null(fields)) names(private$.specs) else fields) {
                 spec <- private$.specs[[name]]
                 value <- encode_value(self[[name]], spec$type)
                 if (isTRUE(spec$json_string) && !is.null(value)) {

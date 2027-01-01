@@ -19,6 +19,10 @@ Allowed values of the enumeration fields of seqdb.
 Encapsulates supported serialized representations of AST results.
 Values: AST_RESULT_FORMAT1.
 }
+\item{\code{AuthProtocol}}{
+Encapsulates identifying an authentication protocol supported by an identity provider.
+Values: NONE, OAUTH2, OIDC.
+}
 \item{\code{ComparisonOperator}}{
 Encapsulates boundary comparison operators supported by range filters.
 Values: <, <=, =, >=, >, !=.
@@ -55,9 +59,17 @@ Values: FATAL, ERROR, WARN, INFO, DEBUG, TRACE.
 Encapsulates boolean operators supported by composite filters.
 Values: AND, OR, NOT, XOR, NAND, NOR, XNOR, IMPLIES, NIMPLIES.
 }
+\item{\code{OAuthFlow}}{
+Encapsulates identifying an OAuth authorization flow.
+Values: AUTHORIZATION_CODE, CLIENT_CREDENTIALS, RESOURCE_OWNER, HYBRID, DEVICE_AUTHORIZATION, PKCE.
+}
 \item{\code{PcrResultFormat}}{
 Encapsulates supported serialized representations of PCR results.
 Values: PCR_RESULT_FORMAT1.
+}
+\item{\code{PermissionType}}{
+Encapsulates specifying the action authorized by a permission.
+Values: CREATE, READ, UPDATE, DELETE, EXECUTE.
 }
 \item{\code{ProtocolType}}{
 Encapsulates the laboratory or analytical purpose of a protocol.

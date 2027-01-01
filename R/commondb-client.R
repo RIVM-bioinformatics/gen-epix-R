@@ -138,11 +138,7 @@ CommondbClient <- R6::R6Class(
         retrieve_feature_flags = function(cmd) {
             request_fields(cmd, "RetrieveFeatureFlagsCommand")
             response <- private$send_command(cmd, "GET", "/retrieve/feature_flags")
-            flags <- response$feature_flags
-            if (length(flags) == 0L) {
-                return(structure(logical(), names = character()))
-            }
-            unlist(flags)
+            named_logical(response$feature_flags)
         },
 
         retrieve_licenses = function(cmd) {

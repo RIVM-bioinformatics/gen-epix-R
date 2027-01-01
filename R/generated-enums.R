@@ -99,6 +99,10 @@ commondb_enum <- list(
 #' @format A named list of named character vectors.
 #' @section Enumerations:
 #' \describe{
+#' \item{\code{AuthProtocol}}{
+#' Encapsulates identifying an authentication protocol supported by an identity provider.
+#' Values: NONE, OAUTH2, OIDC.
+#' }
 #' \item{\code{CaseClassification}}{
 #' Classify the diagnostic certainty assigned to a case.
 #' Values: POSSIBLE, PROBABLE, CONFIRMED.
@@ -163,6 +167,14 @@ commondb_enum <- list(
 #' Encapsulates boolean operators supported by composite filters.
 #' Values: AND, OR, NOT, XOR, NAND, NOR, XNOR, IMPLIES, NIMPLIES.
 #' }
+#' \item{\code{OAuthFlow}}{
+#' Encapsulates identifying an OAuth authorization flow.
+#' Values: AUTHORIZATION_CODE, CLIENT_CREDENTIALS, RESOURCE_OWNER, HYBRID, DEVICE_AUTHORIZATION, PKCE.
+#' }
+#' \item{\code{PermissionType}}{
+#' Encapsulates specifying the action authorized by a permission.
+#' Values: CREATE, READ, UPDATE, DELETE, EXECUTE.
+#' }
 #' \item{\code{ProtocolType}}{
 #' Encapsulates the laboratory or analytical purpose of a protocol.
 #' Values: PCR_MEASUREMENT, AST_MEASUREMENT, SEQUENCING, ASSEMBLY, TAXONOMY, SEQ_CLASSIFICATION, SEQ_PROFILE, SEQ_DISTANCE, AST_PREDICTION.
@@ -218,6 +230,7 @@ commondb_enum <- list(
 #' }
 #' @export
 casedb_enum <- list(
+    `AuthProtocol` = c(`NONE` = "NONE", `OAUTH2` = "OAUTH2", `OIDC` = "OIDC"),
     `CaseClassification` = c(`POSSIBLE` = "POSSIBLE", `PROBABLE` = "PROBABLE", `CONFIRMED` = "CONFIRMED"),
     `CaseRight` = c(`ADD_CASE` = "ADD_CASE", `REMOVE_CASE` = "REMOVE_CASE", `READ_CASE` = "READ_CASE", `WRITE_CASE` = "WRITE_CASE", `ADD_CASE_SET` = "ADD_CASE_SET", `REMOVE_CASE_SET` = "REMOVE_CASE_SET", `READ_CASE_SET` = "READ_CASE_SET", `WRITE_CASE_SET` = "WRITE_CASE_SET"),
     `CaseTypeSetCategoryPurpose` = c(`CONTENT` = "CONTENT", `SECURITY` = "SECURITY"),
@@ -234,6 +247,8 @@ casedb_enum <- list(
     `FileCompression` = c(`NONE` = "NONE", `GZIP` = "GZIP"),
     `LogLevel` = c(`FATAL` = "FATAL", `ERROR` = "ERROR", `WARN` = "WARN", `INFO` = "INFO", `DEBUG` = "DEBUG", `TRACE` = "TRACE"),
     `LogicalOperator` = c(`AND` = "AND", `OR` = "OR", `NOT` = "NOT", `XOR` = "XOR", `NAND` = "NAND", `NOR` = "NOR", `XNOR` = "XNOR", `IMPLIES` = "IMPLIES", `NIMPLIES` = "NIMPLIES"),
+    `OAuthFlow` = c(`AUTHORIZATION_CODE` = "AUTHORIZATION_CODE", `CLIENT_CREDENTIALS` = "CLIENT_CREDENTIALS", `RESOURCE_OWNER` = "RESOURCE_OWNER", `HYBRID` = "HYBRID", `DEVICE_AUTHORIZATION` = "DEVICE_AUTHORIZATION", `PKCE` = "PKCE"),
+    `PermissionType` = c(`CREATE` = "CREATE", `READ` = "READ", `UPDATE` = "UPDATE", `DELETE` = "DELETE", `EXECUTE` = "EXECUTE"),
     `ProtocolType` = c(`PCR_MEASUREMENT` = "PCR_MEASUREMENT", `AST_MEASUREMENT` = "AST_MEASUREMENT", `SEQUENCING` = "SEQUENCING", `ASSEMBLY` = "ASSEMBLY", `TAXONOMY` = "TAXONOMY", `SEQ_CLASSIFICATION` = "SEQ_CLASSIFICATION", `SEQ_PROFILE` = "SEQ_PROFILE", `SEQ_DISTANCE` = "SEQ_DISTANCE", `AST_PREDICTION` = "AST_PREDICTION"),
     `QualityControlResult` = c(`PENDING` = "PENDING", `FAIL` = "FAIL", `WARN` = "WARN", `PASS` = "PASS"),
     `ReadsFileFormat` = c(`FASTQ` = "FASTQ"),
@@ -259,6 +274,10 @@ casedb_enum <- list(
 #' \item{\code{AstResultFormat}}{
 #' Encapsulates supported serialized representations of AST results.
 #' Values: AST_RESULT_FORMAT1.
+#' }
+#' \item{\code{AuthProtocol}}{
+#' Encapsulates identifying an authentication protocol supported by an identity provider.
+#' Values: NONE, OAUTH2, OIDC.
 #' }
 #' \item{\code{ComparisonOperator}}{
 #' Encapsulates boundary comparison operators supported by range filters.
@@ -296,9 +315,17 @@ casedb_enum <- list(
 #' Encapsulates boolean operators supported by composite filters.
 #' Values: AND, OR, NOT, XOR, NAND, NOR, XNOR, IMPLIES, NIMPLIES.
 #' }
+#' \item{\code{OAuthFlow}}{
+#' Encapsulates identifying an OAuth authorization flow.
+#' Values: AUTHORIZATION_CODE, CLIENT_CREDENTIALS, RESOURCE_OWNER, HYBRID, DEVICE_AUTHORIZATION, PKCE.
+#' }
 #' \item{\code{PcrResultFormat}}{
 #' Encapsulates supported serialized representations of PCR results.
 #' Values: PCR_RESULT_FORMAT1.
+#' }
+#' \item{\code{PermissionType}}{
+#' Encapsulates specifying the action authorized by a permission.
+#' Values: CREATE, READ, UPDATE, DELETE, EXECUTE.
 #' }
 #' \item{\code{ProtocolType}}{
 #' Encapsulates the laboratory or analytical purpose of a protocol.
@@ -384,6 +411,7 @@ casedb_enum <- list(
 #' @export
 seqdb_enum <- list(
     `AstResultFormat` = c(`AST_RESULT_FORMAT1` = "AST_RESULT_FORMAT1"),
+    `AuthProtocol` = c(`NONE` = "NONE", `OAUTH2` = "OAUTH2", `OIDC` = "OIDC"),
     `ComparisonOperator` = c(`ST` = "<", `STE` = "<=", `EQ` = "=", `GTE` = ">=", `GT` = ">", `NEQ` = "!="),
     `CrudOperation` = c(`CREATE_ONE` = "CREATE_ONE", `CREATE_SOME` = "CREATE_SOME", `READ_ALL` = "READ_ALL", `READ_SOME` = "READ_SOME", `READ_ONE` = "READ_ONE", `UPDATE_ONE` = "UPDATE_ONE", `UPDATE_SOME` = "UPDATE_SOME", `UPSERT_ONE` = "UPSERT_ONE", `UPSERT_SOME` = "UPSERT_SOME", `DELETE_ONE` = "DELETE_ONE", `DELETE_SOME` = "DELETE_SOME", `DELETE_ALL` = "DELETE_ALL", `UNDELETE_ONE` = "UNDELETE_ONE", `UNDELETE_SOME` = "UNDELETE_SOME", `UNDELETE_ALL` = "UNDELETE_ALL", `EXISTS_ONE` = "EXISTS_ONE", `EXISTS_SOME` = "EXISTS_SOME"),
     `DataIssueType` = c(`MISSING` = "MISSING", `INVALID` = "INVALID", `UNAUTHORIZED` = "UNAUTHORIZED", `CONFLICT` = "CONFLICT", `DERIVED` = "DERIVED", `TRANSFORMED` = "TRANSFORMED"),
@@ -393,7 +421,9 @@ seqdb_enum <- list(
     `LocusType` = c(`GENE` = "GENE", `INTERGENIC_REGION` = "INTERGENIC_REGION", `TANDEM_REPEAT` = "TANDEM_REPEAT", `PCR` = "PCR", `OTHER` = "OTHER", `UNKNOWN` = "UNKNOWN"),
     `LogLevel` = c(`FATAL` = "FATAL", `ERROR` = "ERROR", `WARN` = "WARN", `INFO` = "INFO", `DEBUG` = "DEBUG", `TRACE` = "TRACE"),
     `LogicalOperator` = c(`AND` = "AND", `OR` = "OR", `NOT` = "NOT", `XOR` = "XOR", `NAND` = "NAND", `NOR` = "NOR", `XNOR` = "XNOR", `IMPLIES` = "IMPLIES", `NIMPLIES` = "NIMPLIES"),
+    `OAuthFlow` = c(`AUTHORIZATION_CODE` = "AUTHORIZATION_CODE", `CLIENT_CREDENTIALS` = "CLIENT_CREDENTIALS", `RESOURCE_OWNER` = "RESOURCE_OWNER", `HYBRID` = "HYBRID", `DEVICE_AUTHORIZATION` = "DEVICE_AUTHORIZATION", `PKCE` = "PKCE"),
     `PcrResultFormat` = c(`PCR_RESULT_FORMAT1` = "PCR_RESULT_FORMAT1"),
+    `PermissionType` = c(`CREATE` = "CREATE", `READ` = "READ", `UPDATE` = "UPDATE", `DELETE` = "DELETE", `EXECUTE` = "EXECUTE"),
     `ProtocolType` = c(`PCR_MEASUREMENT` = "PCR_MEASUREMENT", `AST_MEASUREMENT` = "AST_MEASUREMENT", `SEQUENCING` = "SEQUENCING", `ASSEMBLY` = "ASSEMBLY", `TAXONOMY` = "TAXONOMY", `SEQ_CLASSIFICATION` = "SEQ_CLASSIFICATION", `SEQ_PROFILE` = "SEQ_PROFILE", `SEQ_DISTANCE` = "SEQ_DISTANCE", `AST_PREDICTION` = "AST_PREDICTION"),
     `QualityControlResult` = c(`PENDING` = "PENDING", `FAIL` = "FAIL", `WARN` = "WARN", `PASS` = "PASS"),
     `ReadsFileFormat` = c(`FASTQ` = "FASTQ"),
@@ -431,6 +461,10 @@ seqdb_enum <- list(
 #' Encapsulates the enforcement level for anonymization requirements.
 #' Values: ignore, warn, strict.
 #' }
+#' \item{\code{AuthProtocol}}{
+#' Encapsulates identifying an authentication protocol supported by an identity provider.
+#' Values: NONE, OAUTH2, OIDC.
+#' }
 #' \item{\code{ComparisonOperator}}{
 #' Encapsulates boundary comparison operators supported by range filters.
 #' Values: <, <=, =, >=, >, !=.
@@ -455,6 +489,14 @@ seqdb_enum <- list(
 #' Encapsulates boolean operators supported by composite filters.
 #' Values: AND, OR, NOT, XOR, NAND, NOR, XNOR, IMPLIES, NIMPLIES.
 #' }
+#' \item{\code{OAuthFlow}}{
+#' Encapsulates identifying an OAuth authorization flow.
+#' Values: AUTHORIZATION_CODE, CLIENT_CREDENTIALS, RESOURCE_OWNER, HYBRID, DEVICE_AUTHORIZATION, PKCE.
+#' }
+#' \item{\code{PermissionType}}{
+#' Encapsulates specifying the action authorized by a permission.
+#' Values: CREATE, READ, UPDATE, DELETE, EXECUTE.
+#' }
 #' \item{\code{RepositoryType}}{
 #' Encapsulates supported OmopDB repository implementations.
 #' Values: DICT, SA_SQLITE, SA_SQL.
@@ -476,12 +518,15 @@ seqdb_enum <- list(
 omopdb_enum <- list(
     `AnonMethod` = c(`MAKE_NULL` = "make_null", `SHIFT` = "shift", `RANDOM` = "random", `CATEGORICAL` = "categorical", `MODEL_ANONYMIZATION` = "model_anonymization"),
     `AnonStrictness` = c(`IGNORE` = "ignore", `WARN` = "warn", `STRICT` = "strict"),
+    `AuthProtocol` = c(`NONE` = "NONE", `OAUTH2` = "OAUTH2", `OIDC` = "OIDC"),
     `ComparisonOperator` = c(`ST` = "<", `STE` = "<=", `EQ` = "=", `GTE` = ">=", `GT` = ">", `NEQ` = "!="),
     `CrudOperation` = c(`CREATE_ONE` = "CREATE_ONE", `CREATE_SOME` = "CREATE_SOME", `READ_ALL` = "READ_ALL", `READ_SOME` = "READ_SOME", `READ_ONE` = "READ_ONE", `UPDATE_ONE` = "UPDATE_ONE", `UPDATE_SOME` = "UPDATE_SOME", `UPSERT_ONE` = "UPSERT_ONE", `UPSERT_SOME` = "UPSERT_SOME", `DELETE_ONE` = "DELETE_ONE", `DELETE_SOME` = "DELETE_SOME", `DELETE_ALL` = "DELETE_ALL", `UNDELETE_ONE` = "UNDELETE_ONE", `UNDELETE_SOME` = "UNDELETE_SOME", `UNDELETE_ALL` = "UNDELETE_ALL", `EXISTS_ONE` = "EXISTS_ONE", `EXISTS_SOME` = "EXISTS_SOME"),
     `DataIssueType` = c(`MISSING` = "MISSING", `INVALID` = "INVALID", `UNAUTHORIZED` = "UNAUTHORIZED", `CONFLICT` = "CONFLICT", `DERIVED` = "DERIVED", `TRANSFORMED` = "TRANSFORMED"),
     `EtlStatus` = c(`PENDING` = "PENDING", `SKIPPED` = "SKIPPED", `FAILED` = "FAILED", `CREATED` = "CREATED", `UPDATED` = "UPDATED", `DELETED` = "DELETED", `MIXED` = "MIXED", `PROCESSED` = "PROCESSED", `SUCCESS` = "SUCCESS"),
     `LogLevel` = c(`FATAL` = "FATAL", `ERROR` = "ERROR", `WARN` = "WARN", `INFO` = "INFO", `DEBUG` = "DEBUG", `TRACE` = "TRACE"),
     `LogicalOperator` = c(`AND` = "AND", `OR` = "OR", `NOT` = "NOT", `XOR` = "XOR", `NAND` = "NAND", `NOR` = "NOR", `XNOR` = "XNOR", `IMPLIES` = "IMPLIES", `NIMPLIES` = "NIMPLIES"),
+    `OAuthFlow` = c(`AUTHORIZATION_CODE` = "AUTHORIZATION_CODE", `CLIENT_CREDENTIALS` = "CLIENT_CREDENTIALS", `RESOURCE_OWNER` = "RESOURCE_OWNER", `HYBRID` = "HYBRID", `DEVICE_AUTHORIZATION` = "DEVICE_AUTHORIZATION", `PKCE` = "PKCE"),
+    `PermissionType` = c(`CREATE` = "CREATE", `READ` = "READ", `UPDATE` = "UPDATE", `DELETE` = "DELETE", `EXECUTE` = "EXECUTE"),
     `RepositoryType` = c(`DICT` = "DICT", `SA_SQLITE` = "SA_SQLITE", `SA_SQL` = "SA_SQL"),
     `Role` = c(`ROOT` = "OMOPDB_ROOT", `APP_ADMIN` = "OMOPDB_APP_ADMIN", `ORG_ADMIN` = "OMOPDB_ORG_ADMIN", `REFDATA_ADMIN` = "OMOPDB_REFDATA_ADMIN", `ORG_USER` = "OMOPDB_ORG_USER", `GUEST` = "OMOPDB_GUEST", `ROLE1` = "OMOPDB_ROLE1"),
     `ServiceType` = c(`AUTH` = "AUTH", `ORGANIZATION` = "ORGANIZATION", `SYSTEM` = "SYSTEM", `RBAC` = "RBAC", `ABAC` = "ABAC", `OMOP` = "OMOP"),

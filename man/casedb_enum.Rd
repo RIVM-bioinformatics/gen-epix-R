@@ -15,6 +15,10 @@ Allowed values of the enumeration fields of casedb.
 \section{Enumerations}{
 
 \describe{
+\item{\code{AuthProtocol}}{
+Encapsulates identifying an authentication protocol supported by an identity provider.
+Values: NONE, OAUTH2, OIDC.
+}
 \item{\code{CaseClassification}}{
 Classify the diagnostic certainty assigned to a case.
 Values: POSSIBLE, PROBABLE, CONFIRMED.
@@ -78,6 +82,14 @@ Values: FATAL, ERROR, WARN, INFO, DEBUG, TRACE.
 \item{\code{LogicalOperator}}{
 Encapsulates boolean operators supported by composite filters.
 Values: AND, OR, NOT, XOR, NAND, NOR, XNOR, IMPLIES, NIMPLIES.
+}
+\item{\code{OAuthFlow}}{
+Encapsulates identifying an OAuth authorization flow.
+Values: AUTHORIZATION_CODE, CLIENT_CREDENTIALS, RESOURCE_OWNER, HYBRID, DEVICE_AUTHORIZATION, PKCE.
+}
+\item{\code{PermissionType}}{
+Encapsulates specifying the action authorized by a permission.
+Values: CREATE, READ, UPDATE, DELETE, EXECUTE.
 }
 \item{\code{ProtocolType}}{
 Encapsulates the laboratory or analytical purpose of a protocol.

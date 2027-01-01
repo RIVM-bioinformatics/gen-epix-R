@@ -400,6 +400,11 @@ def client_methods(client: type, describer: Describer) -> list[dict]:
     return methods
 
 
+def app_client_classes(client: type) -> list[type]:
+    """Return the application client classes of a client, without the framework."""
+    return [c for c in client.__mro__ if c.__module__.endswith("services.client")]
+
+
 def client_catalog(app: str, client: type, domain) -> dict:
     """Return the CRUD routes, ID fields and default timeouts of a client."""
     from gen_epix.fastapp.enum import HttpProtocol
@@ -421,6 +426,20 @@ def client_catalog(app: str, client: type, domain) -> dict:
     return {"routes": routes, "timeouts": timeouts}
 
 
+def namespace(app: str, kind: str, classes: set[type]) -> dict[str, str]:
+    """Map Python names to R names for one application.
+
+    For two classes with one name, the class that ``gen_epix.<app>.domain.<kind>``
+    exports wins, then the class of the application.
+    """
+    module = importlib.import_module(f"gen_epix.{app}.domain.{kind}")
+
+    def priority(cls: type) -> tuple:
+        return (getattr(module, cls.__name__, None) is cls, app_of(cls) == app, rname(cls))
+
+    return {cls.__name__: rname(cls) for cls in sorted(classes, key=priority)}
+
+
 def main() -> None:
     describer = Describer()
     clients = {"BaseClient": importlib.import_module("gen_epix.fastapp.client").Client}
@@ -437,14 +456,16 @@ def main() -> None:
         clients[client.__name__] = client
         catalog[app] = client_catalog(app, client, domain)
         app_crud[app] = set(domain.crud_commands)
-        commands = set(client.ROUTE_MAP)
-        for name, method in vars(client).items():
-            if name.startswith("_") or not inspect.isfunction(method):
-                continue
-            signature = inspect.signature(method)
-            if "cmd" in signature.parameters:
-                annotation = signature.parameters["cmd"].annotation
-                commands |= {c for c in typing.get_args(annotation) or (annotation,) if isinstance(c, type)}
+        commands: set[type] = set()
+        for klass in app_client_classes(client):
+            commands |= set(vars(klass).get("ROUTE_MAP", {}))
+            for name, method in vars(klass).items():
+                if name.startswith("_") or not inspect.isfunction(method):
+                    continue
+                signature = inspect.signature(method)
+                if "cmd" in signature.parameters:
+                    annotation = signature.parameters["cmd"].annotation
+                    commands |= {c for c in typing.get_args(annotation) or (annotation,) if isinstance(c, type)}
         app_commands[app] = commands
 
     methods = {name: client_methods(cls, describer) for name, cls in clients.items()}
@@ -459,11 +480,12 @@ def main() -> None:
             for name, field in command_class.model_fields.items():
                 if name != "user":
                     reachable.type_of(field.annotation)
-        for name, method in vars(client).items():
-            if not name.startswith("_") and inspect.isfunction(method):
-                signature = inspect.signature(method)
-                if "cmd" in signature.parameters:
-                    reachable.type_of(signature.return_annotation)
+        for klass in app_client_classes(client):
+            for name, method in vars(klass).items():
+                if not name.startswith("_") and inspect.isfunction(method):
+                    signature = inspect.signature(method)
+                    if "cmd" in signature.parameters:
+                        reachable.type_of(signature.return_annotation)
         reachable.type_of(describer.filter_base)
         app_models[app] = set(reachable.models.values())
 
@@ -518,9 +540,9 @@ def main() -> None:
     ]
     namespaces = {
         app: {
-            "model": {cls.__name__: rname(cls) for cls in app_models[app]},
-            "command": {cls.__name__: rname(cls) for cls in app_commands[app] | app_crud[app]},
-            "enum": {e.split("_", 1)[1]: e for e in app_enums[app]},
+            "model": namespace(app, "model", app_models[app]),
+            "command": namespace(app, "command", app_commands[app] | app_crud[app]),
+            "enum": namespace(app, "enum", {describer.enums[e] for e in app_enums[app]}),
         }
         for app in APPS
     }

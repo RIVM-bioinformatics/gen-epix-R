@@ -35,6 +35,168 @@ NULL
 NULL
 
 #' @noMd
+#' @R6method CasedbClient$retrieve_case_omopdb_cohort_traces_by_case_type
+#' @description
+#' Retrieve the omopdb cohort traces of a given case type.
+#' @param cmd A command: \code{casedb_command$RetrieveCaseOmopdbCohortTracesByCaseTypeCommand}.
+NULL
+
+#' @noMd
+#' @R6method CasedbClient$retrieve_cases_by_query
+#' @description
+#' Retrieve cases matching the given query.
+#' @param cmd A command: \code{casedb_command$RetrieveCasesByQueryCommand}.
+NULL
+
+#' @noMd
+#' @R6method CasedbClient$upload_cases
+#' @description
+#' Upload a batch of cases.
+#' @param cmd A command: \code{casedb_command$UploadCasesCommand}.
+NULL
+
+#' @noMd
+#' @R6method CasedbClient$update_case_created_in_data_collection
+#' @description
+#' Move cases to a different creating data collection over HTTP.
+#' @param cmd A command: \code{casedb_command$UpdateCaseCreatedInDataCollectionCommand}.
+NULL
+
+#' @noMd
+#' @R6method CasedbClient$case_type_set_case_type_update_association
+#' @description
+#' Update case type associations for a case type set.
+#' @param cmd A command: \code{casedb_command$CaseTypeSetCaseTypeUpdateAssociationCommand}.
+NULL
+
+#' @noMd
+#' @R6method CasedbClient$col_set_col_update_association
+#' @description
+#' Update column associations for a column set.
+#' @param cmd A command: \code{casedb_command$ColSetColUpdateAssociationCommand}.
+NULL
+
+#' @noMd
+#' @R6method CasedbClient$retrieve_complete_case_type
+#' @description
+#' Retrieve the full definition of a case type.
+#' @param cmd A command: \code{casedb_command$RetrieveCompleteCaseTypeCommand}.
+NULL
+
+#' @noMd
+#' @R6method CasedbClient$retrieve_ref_data_access
+#' @description
+#' Retrieve the user's effective reference-data access.
+#' @param cmd A command: \code{casedb_command$RetrieveRefDataAccessCommand}.
+NULL
+
+#' @noMd
+#' @R6method CasedbClient$create_case_set
+#' @description
+#' Create a new case set.
+#' @param cmd A command: \code{casedb_command$CreateCaseSetCommand}.
+NULL
+
+#' @noMd
+#' @R6method CasedbClient$retrieve_case_type_stats
+#' @description
+#' Retrieve statistics per case type.
+#' @param cmd A command: \code{casedb_command$RetrieveCaseTypeStatsCommand}.
+NULL
+
+#' @noMd
+#' @R6method CasedbClient$retrieve_case_set_stats
+#' @description
+#' Retrieve statistics per case set.
+#' @param cmd A command: \code{casedb_command$RetrieveCaseSetStatsCommand}.
+NULL
+
+#' @noMd
+#' @R6method CasedbClient$retrieve_cases_by_id
+#' @description
+#' Retrieve cases by their IDs.
+#' @param cmd A command: \code{casedb_command$RetrieveCasesByIdCommand}.
+NULL
+
+#' @noMd
+#' @R6method CasedbClient$retrieve_case_rights
+#' @description
+#' Retrieve access rights for cases.
+#' @param cmd A command: \code{casedb_command$RetrieveCaseRightsCommand}.
+NULL
+
+#' @noMd
+#' @R6method CasedbClient$retrieve_case_set_rights
+#' @description
+#' Retrieve access rights for case sets.
+#' @param cmd A command: \code{casedb_command$RetrieveCaseSetRightsCommand}.
+NULL
+
+#' @noMd
+#' @R6method CasedbClient$retrieve_phylogenetic_tree_by_cases
+#' @description
+#' Compute and retrieve a phylogenetic tree for the given cases.
+#' @param cmd A command: \code{casedb_command$RetrievePhylogeneticTreeByCasesCommand}.
+NULL
+
+#' @noMd
+#' @R6method CasedbClient$retrieve_seq_distances_by_cases
+#' @description
+#' Retrieve sequence distances for cases over HTTP.
+#' @param cmd A command: \code{casedb_command$RetrieveSeqDistancesByCasesCommand}.
+NULL
+
+#' @noMd
+#' @R6method CasedbClient$retrieve_similar_cases
+#' @description
+#' Retrieve cases similar to the given cases within a distance threshold.
+#' @param cmd A command: \code{casedb_command$RetrieveSimilarCasesCommand}.
+NULL
+
+#' @noMd
+#' @R6method CasedbClient$retrieve_genetic_sequence_fasta_by_case
+#' @description
+#' Stream genetic sequence FASTA data for cases.
+#' @param cmd A command: \code{casedb_command$RetrieveGeneticSequenceFastaByCaseCommand}.
+#' @param on_chunk Optional function that receives the text in chunks.
+NULL
+
+#' @noMd
+#' @R6method CasedbClient$create_file_for_read_set
+#' @description
+#' Create a file associated with a read set column.
+#' @param cmd A command: \code{casedb_command$CreateFileForReadSetCommand}.
+NULL
+
+#' @noMd
+#' @R6method CasedbClient$create_file_for_seq
+#' @description
+#' Create a file associated with a sequence column.
+#' @param cmd A command: \code{casedb_command$CreateFileForSeqCommand}.
+NULL
+
+#' @noMd
+#' @R6method CasedbClient$retrieve_protocols
+#' @description
+#' Retrieve sequencing or assembly protocols.
+#' @param cmd A command: \code{casedb_command$RetrieveProtocolsCommand}.
+NULL
+
+#' @noMd
+#' @R6method CasedbClient$retrieve_is_own_cases
+#' @description
+#' Check whether the user owns each of the given cases.
+#' @param cmd A command: \code{casedb_command$RetrieveIsOwnCasesCommand}.
+NULL
+
+#' @noMd
+#' @R6method CasedbClient$disease_etiological_agent_update_association
+#' @description
+#' Update etiological agent associations for a disease.
+#' @param cmd A command: \code{casedb_command$DiseaseEtiologicalAgentUpdateAssociationCommand}.
+NULL
+
+#' @noMd
 #' @R6method CommondbClient$get_access_token
 #' @description
 #' Return a valid bearer token from the configured token source.

@@ -71,7 +71,14 @@ The field types are checked when an object is created, not on later changes.
   The fields in the JSON form of the API.
   \subsection{Usage}{
     \if{html}{\out{<div class="r">}}
-    \preformatted{GenepixModel$to_wire()}
+    \preformatted{GenepixModel$to_wire(fields = NULL)}
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Arguments}{
+    \if{html}{\out{<div class="arguments">}}
+    \describe{
+      \item{\code{fields}}{Names of the fields to encode; all when \code{NULL}.}
+    }
     \if{html}{\out{</div>}}
   }
 }

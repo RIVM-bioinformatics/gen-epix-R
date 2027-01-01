@@ -4,6 +4,11 @@ path_segment <- function(value) utils::URLencode(as.character(value), reserved =
 
 decode_many <- function(model, data) lapply(data, decode_object, generator = model)
 
+# A JSON object of boolean values as a named logical vector.
+named_logical <- function(data) {
+    if (length(data) == 0L) structure(logical(), names = character()) else unlist(data)
+}
+
 is_default_value <- function(value, spec) {
     if (is.null(value)) {
         return(TRUE)
@@ -26,11 +31,12 @@ unsent_fields <- function(cmd, sent) {
 }
 
 # Check a command and return the fields that the request sends, in wire form.
-request_fields <- function(cmd, classname, sent = character()) {
+# The request takes `raw` fields from the command itself, not in wire form.
+request_fields <- function(cmd, classname, sent = character(), raw = character()) {
     if (!inherits(cmd, "GenepixModel") || !inherits(cmd, classname)) {
         stop("cmd must be a ", classname, ".", call. = FALSE)
     }
-    extra <- unsent_fields(cmd, sent)
+    extra <- unsent_fields(cmd, c(sent, raw))
     if (length(extra) > 0L) {
         stop(
             classname, ": the API does not receive ", paste(extra, collapse = ", "),
@@ -38,5 +44,5 @@ request_fields <- function(cmd, classname, sent = character()) {
             call. = FALSE
         )
     }
-    cmd$to_wire()[sent]
+    cmd$to_wire(sent)
 }
