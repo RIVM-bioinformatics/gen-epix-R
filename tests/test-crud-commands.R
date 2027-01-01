@@ -106,8 +106,9 @@ assert_request(execute("DELETE_ONE", obj_ids = "object-1"),
     paste0(base, "/object-1"), "DELETE")
 assert_request(execute("DELETE_SOME", obj_ids = ids),
     paste0(base, "/batch?ids=object-1%2Cobject-2"), "DELETE")
-assert_request(execute("DELETE_ALL", limit = 5L, offset = 2L),
-    paste0(base, "?limit=5&offset=2"), "DELETE")
+assert_request(execute("DELETE_ALL"), base, "DELETE")
+assert_request(execute("READ_ALL", limit = 100000, offset = 200000),
+    paste0(base, "?limit=100000&offset=200000"), "GET")
 
 # OMOP commands use entity-specific ID fields rather than a universal `id`.
 omop_obj <- list(concept_id = "concept-1", concept_name = "example")
@@ -118,6 +119,10 @@ assert_request(execute("UPDATE_ONE", objs = omop_obj,
 expect_error(execute("UPSERT_ONE", objs = obj), "not exposed")
 expect_error(execute("EXISTS_ONE", obj_ids = "object-1"), "not exposed")
 expect_error(execute("DELETE_ALL", query_filter = filter), "only for READ_ALL")
+expect_error(execute("DELETE_ALL", limit = 5L), "only for READ_ALL")
+expect_error(execute("DELETE_ALL", offset = 5L), "only for READ_ALL")
+expect_error(execute("DELETE_ALL", obj_ids = ids), "takes no obj_ids or objs")
+expect_error(execute("DELETE_ALL", objs = objs), "takes no obj_ids or objs")
 expect_error(execute("READ_ALL", return_id = TRUE), "requires a READ_ALL query filter")
 expect_error(execute("UPDATE_ONE", objs = list(name = "missing id")),
     "A single object ID is required")

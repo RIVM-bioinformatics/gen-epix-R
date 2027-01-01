@@ -75,10 +75,17 @@ print("CRUD_ROUTES_JSON=" + json.dumps(rows, sort_keys=True))
 '''
 
 
+def find_backend_python(api_root: Path) -> Path:
+    """Return the Python interpreter of the backend virtual environment."""
+    venv = api_root / ".venv"
+    for candidate in (venv / "bin" / "python", venv / "Scripts" / "python.exe"):
+        if candidate.is_file():
+            return candidate
+    raise SystemExit(f"Backend virtual environment missing: {venv}")
+
+
 def read_backend_routes(api_root: Path) -> list[dict[str, str]]:
-    python = api_root / ".venv" / "bin" / "python"
-    if not python.is_file():
-        raise SystemExit(f"Backend virtual environment missing: {python}")
+    python = find_backend_python(api_root)
     commands: dict[tuple[str, str], dict[str, str | set[str]]] = {}
     for app in APPS:
         result = subprocess.run(
@@ -169,8 +176,8 @@ def render_rd(app: str, rows: list[dict[str, str]]) -> str:
         + "  \\item{objs}{A named object list for create/update-one, or a list of objects for create/update-some. UPDATE_ONE requires the entity's ID field.}\n"
         + "  \\item{query_filter}{Optional Gen-EpiX filter as a named R list for READ_ALL.}\n"
         + "  \\item{return_id}{Return matching IDs for a filtered READ_ALL request.}\n"
-        + "  \\item{limit}{Optional limit for READ_ALL or DELETE_ALL.}\n"
-        + "  \\item{offset}{Optional offset for READ_ALL or DELETE_ALL.}\n"
+        + "  \\item{limit}{Optional limit for READ_ALL.}\n"
+        + "  \\item{offset}{Optional offset for READ_ALL.}\n"
         + "}\n"
         + "\\value{A \\code{genepix_crud_command} object.}\n"
     )

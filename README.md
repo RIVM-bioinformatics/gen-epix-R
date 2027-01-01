@@ -6,7 +6,7 @@ package without importing the Gen-EpiX backend repository.
 
 ## Install
 
-Install the package from the private GitHub repository:
+Install the package from the public GitHub repository:
 
 ```r
 install.packages("remotes")
@@ -38,6 +38,10 @@ query_result <- retrieve_cases_by_query(
     access_token,
     case_type_id = case_type_id
 )
+# The server returns at most a fixed number of cases per query.
+if (isTRUE(query_result$is_max_results_exceeded)) {
+    stop("The query has more results than the server returns.")
+}
 case_ids <- unlist(query_result$case_ids, use.names = FALSE)
 cases <- retrieve_cases_by_id(
     case_db_url,
@@ -100,7 +104,8 @@ case_set <- execute_crud_command(app_url, access_token, cmd)
 
 Use `objs` for create and update operations, and `query_filter` for a filtered
 `READ_ALL`. That operation can also set `return_id = TRUE` to request matching
-IDs. `READ_ALL` and `DELETE_ALL` accept `limit` and `offset`. Only operations
+IDs. `READ_ALL` accepts `limit` and `offset`. `DELETE_ALL` takes no other
+arguments: it always deletes all objects of the entity. Only operations
 with corresponding API routes can be executed. The entity catalog is in
 `inst/extdata/crud-commands.csv`; the API revision used to generate it is in
 `inst/extdata/crud-api-revision.txt`.

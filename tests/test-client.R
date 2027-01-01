@@ -2,6 +2,14 @@ repo_root <- Filter(
     function(path) file.exists(file.path(path, "R", "commondb-client.R")),
     c(".", "..")
 )
+description <- if (length(repo_root) > 0L) {
+    read.dcf(file.path(repo_root[[1L]], "DESCRIPTION"))[1L, ]
+} else {
+    unlist(utils::packageDescription("genepixR"))
+}
+# httr2 only suggests jsonlite, which every JSON request and response needs.
+stopifnot(grepl("jsonlite", description[["Imports"]], fixed = TRUE))
+
 if (length(repo_root) > 0L) {
     for (source_file in list.files(
         file.path(repo_root[[1L]], "R"),

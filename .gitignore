@@ -4,3 +4,4 @@
 *.Rproj
 *.tar.gz
 *.Rcheck/
+__pycache__/

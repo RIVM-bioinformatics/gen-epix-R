@@ -37,7 +37,7 @@ commondb_user_invitation_crud_command(operation, obj_ids = NULL, objs = NULL, qu
   \item{objs}{A named object list for create/update-one, or a list of objects for create/update-some. UPDATE_ONE requires the entity's ID field.}
   \item{query_filter}{Optional Gen-EpiX filter as a named R list for READ_ALL.}
   \item{return_id}{Return matching IDs for a filtered READ_ALL request.}
-  \item{limit}{Optional limit for READ_ALL or DELETE_ALL.}
-  \item{offset}{Optional offset for READ_ALL or DELETE_ALL.}
+  \item{limit}{Optional limit for READ_ALL.}
+  \item{offset}{Optional offset for READ_ALL.}
 }
 \value{A \code{genepix_crud_command} object.}

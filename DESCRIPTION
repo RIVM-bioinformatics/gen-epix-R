@@ -15,6 +15,7 @@ BugReports: https://github.com/RIVM-bioinformatics/gen-epix-R/issues
 Encoding: UTF-8
 Imports:
     httr2 (>= 1.1.0),
+    jsonlite,
     utils
 Suggests:
     chromote

@@ -46,8 +46,14 @@ execute_crud_command <- function(
         stop("This CRUD route is not exposed for the entity.", call. = FALSE)
     }
     if ((!is.null(command$limit) || !is.null(command$offset)) &&
-        !operation %in% c("READ_ALL", "DELETE_ALL")) {
-        stop("limit and offset are supported only for READ_ALL or DELETE_ALL.", call. = FALSE)
+        !identical(operation, "READ_ALL")) {
+        stop("limit and offset are supported only for READ_ALL.", call. = FALSE)
+    }
+    # The delete-all endpoint ignores all arguments, so any of them would
+    # silently delete more than the caller asked for.
+    if (identical(operation, "DELETE_ALL") &&
+        (!is.null(command$obj_ids) || !is.null(command$objs))) {
+        stop("DELETE_ALL deletes all objects and takes no obj_ids or objs.", call. = FALSE)
     }
 
     path <- command$path
@@ -190,7 +196,7 @@ crud_command_request <- function(
         value <- get(name)
         if (!is.null(value)) {
             query <- c(query, paste0(name, "=", utils::URLencode(
-                as.character(value), reserved = TRUE
+                format(value, scientific = FALSE, trim = TRUE), reserved = TRUE
             )))
         }
     }

@@ -42,6 +42,15 @@ query_result <- genepixR::retrieve_cases_by_query(
     access_token,
     case_type_id = case_type_id
 )
+if (isTRUE(query_result$is_max_results_exceeded)) {
+    stop(
+        paste(
+            "The case type has more cases than one query returns,",
+            "so the output would be incomplete."
+        ),
+        call. = FALSE
+    )
+}
 case_ids <- unlist(query_result$case_ids, use.names = FALSE)
 
 cases <- if (length(case_ids) == 0L) {
