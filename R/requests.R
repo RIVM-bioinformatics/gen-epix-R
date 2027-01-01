@@ -9,6 +9,11 @@ named_logical <- function(data) {
     if (length(data) == 0L) structure(logical(), names = character()) else unlist(data)
 }
 
+# A JSON object of texts as a named character vector.
+named_values <- function(data) {
+    if (length(data) == 0L) structure(character(), names = character()) else unlist(data)
+}
+
 is_default_value <- function(value, spec) {
     if (is.null(value)) {
         return(TRUE)

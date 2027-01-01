@@ -154,6 +154,13 @@ CommondbClient <- R6::R6Class(
         }
     ),
     private = list(
+        # Python sends these commands as a whole, without the user.
+        send_whole_command = function(cmd, classname, path) {
+            fields <- names(class_by_name(cmd$class_id())$field_specs)
+            body <- request_fields(cmd, classname, fields)
+            private$send_command(cmd, "POST", path, body)
+        },
+
         update_association = function(cmd, classname, route, suffix, member_key, model) {
             fields <- request_fields(cmd, classname, c("obj_id1", "association_objs"))
             if (is.null(fields$obj_id1)) {

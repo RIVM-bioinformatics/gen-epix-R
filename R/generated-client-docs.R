@@ -342,3 +342,157 @@ NULL
 #' Retrieve current outage announcements.
 #' @param cmd A command: \code{commondb_command$RetrieveOutagesCommand}.
 NULL
+
+#' @noMd
+#' @R6method OmopdbClient$upload_persons
+#' @description
+#' Upload a batch of persons.
+#' @param cmd A command: \code{omopdb_command$UploadPersonsCommand}.
+NULL
+
+#' @noMd
+#' @R6method OmopdbClient$retrieve_persons_by_query
+#' @description
+#' Retrieve persons matching the given query.
+#' @param cmd A command: \code{omopdb_command$RetrievePersonsByQueryCommand}.
+NULL
+
+#' @noMd
+#' @R6method OmopdbClient$retrieve_persons_by_id
+#' @description
+#' Retrieve full person records by their IDs.
+#' @param cmd A command: \code{omopdb_command$RetrievePersonsByIdCommand}.
+NULL
+
+#' @noMd
+#' @R6method OmopdbClient$retrieve_specimen_ids_by_cohort_ids
+#' @description
+#' Retrieve specimen IDs for the given cohort IDs.
+#' @param cmd A command: \code{omopdb_command$RetrieveSpecimenIdsByCohortIdsCommand}.
+NULL
+
+#' @noMd
+#' @R6method OmopdbClient$add_traces
+#' @description
+#' Add trace entries to cohorts or specimens.
+#' @param cmd A command: \code{omopdb_command$AddCohortTracesCommand} or \code{omopdb_command$AddSpecimenTracesCommand}.
+NULL
+
+#' @noMd
+#' @R6method SeqdbClient$calculate_phylogenetic_tree
+#' @description
+#' Request phylogenetic tree calculation and return the result.
+#' @param cmd A command: \code{seqdb_command$CalculatePhylogeneticTreeCommand}.
+NULL
+
+#' @noMd
+#' @R6method SeqdbClient$convert_seq_format
+#' @description
+#' Request conversion of stored sequence representations.
+#' @param cmd A command: \code{seqdb_command$ConvertSeqFormatCommand}.
+NULL
+
+#' @noMd
+#' @R6method SeqdbClient$retrieve_genetic_sequence_fasta_by_id
+#' @description
+#' Stream genetic sequence FASTA data by sequence IDs.
+#' @param cmd A command: \code{seqdb_command$RetrieveSeqFastaCommand}.
+#' @param on_chunk Optional function that receives the text in chunks.
+NULL
+
+#' @noMd
+#' @R6method SeqdbClient$create_file
+#' @description
+#' Upload a file and return its assigned UUID.
+#' @param cmd A command: \code{seqdb_command$CreateFileCommand}.
+NULL
+
+#' @noMd
+#' @R6method SeqdbClient$retrieve_seq_distances_by_seq_profiles
+#' @description
+#' Retrieve sequence distances from the remote Seqdb service.
+#' @param cmd A command: \code{seqdb_command$RetrieveSeqDistancesBySeqProfilesCommand}.
+NULL
+
+#' @noMd
+#' @R6method SeqdbClient$retrieve_similar_profiles
+#' @description
+#' Retrieve profile IDs similar to the given profiles within a distance threshold.
+#' @param cmd A command: \code{seqdb_command$RetrieveSimilarProfilesCommand}.
+NULL
+
+#' @noMd
+#' @R6method SeqdbClient$retrieve_samples_by_id
+#' @description
+#' Retrieve full sample records by their IDs.
+#' @param cmd A command: \code{seqdb_command$RetrieveSamplesByIdCommand}.
+NULL
+
+#' @noMd
+#' @R6method SeqdbClient$retrieve_sample_identifiers_by_id
+#' @description
+#' Retrieve sample identifiers by sample IDs.
+#' @param cmd A command: \code{seqdb_command$RetrieveSampleIdentifiersByIdCommand}.
+NULL
+
+#' @noMd
+#' @R6method SeqdbClient$add_sample_traces
+#' @description
+#' Add trace entries to samples.
+#' @param cmd A command: \code{seqdb_command$AddSampleTracesCommand}.
+NULL
+
+#' @noMd
+#' @R6method SeqdbClient$retrieve_samples_by_query
+#' @description
+#' Retrieve samples matching the given query.
+#' @param cmd A command: \code{seqdb_command$RetrieveSamplesByQueryCommand}.
+NULL
+
+#' @noMd
+#' @R6method SeqdbClient$update_seq_distances
+#' @description
+#' Trigger sequence distance calculation and return results.
+#' @param cmd A command: \code{seqdb_command$UpdateSeqDistancesCommand}.
+NULL
+
+#' @noMd
+#' @R6method SeqdbClient$retrieve_seq_distance_protocol_ids
+#' @description
+#' Return IDs of all seq distance protocols.
+NULL
+
+#' @noMd
+#' @R6method SeqdbClient$upload_samples
+#' @description
+#' Upload a batch of samples.
+#' @param cmd A command: \code{seqdb_command$UploadSamplesCommand}.
+NULL
+
+#' @noMd
+#' @R6method SeqdbClient$retrieve_best_seq_per_sample
+#' @description
+#' Retrieve the best sequence ID per sample ID.
+#' @param cmd A command: \code{seqdb_command$RetrieveBestSeqPerSampleCommand}.
+NULL
+
+#' @noMd
+#' @R6method SeqdbClient$retrieve_best_seq_profile_per_sample
+#' @description
+#' Retrieve the best sequence profile ID per sample ID.
+#' @param cmd A command: \code{seqdb_command$RetrieveBestSeqProfilePerSampleCommand}.
+NULL
+
+#' @noMd
+#' @R6method SeqdbClient$retrieve_best_seq_classification_per_sample
+#' @description
+#' Retrieve the best sequence classification ID per sample ID.
+#' @param cmd A command: \code{seqdb_command$RetrieveBestSeqClassificationPerSampleCommand}.
+NULL
+
+#' @noMd
+#' @R6method SeqdbClient$retrieve_seq_distance_last_modified
+#' @description
+#' Retrieve the last-modified timestamp for sequence distances of a protocol.
+#' @param cmd A command: \code{seqdb_command$RetrieveSeqDistanceLastModifiedCommand}.
+NULL

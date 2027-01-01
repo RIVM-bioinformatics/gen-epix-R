@@ -35,9 +35,7 @@ CasedbClient <- R6::R6Class(
         },
 
         upload_cases = function(cmd) {
-            fields <- names(casedb_command$UploadCasesCommand$field_specs)
-            body <- request_fields(cmd, "UploadCasesCommand", fields)
-            response <- private$send_command(cmd, "POST", "/upload/cases", body)
+            response <- private$send_whole_command(cmd, "UploadCasesCommand", "/upload/cases")
             decode_object(casedb_model$CaseBatchUploadResult, response)
         },
 
