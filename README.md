@@ -95,7 +95,7 @@ cmd <- casedb_case_set_crud_command(
     operation = "READ_ONE",
     obj_ids = "case-set-id"
 )
-case_set <- execute_crud_command(case_db_url, access_token, cmd)
+case_set <- execute_crud_command(app_url, access_token, cmd)
 ```
 
 Use `objs` for create and update operations, and `query_filter` for a filtered
