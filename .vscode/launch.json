@@ -1,0 +1,46 @@
+{
+    // The configurations need Rscript and R on the PATH.
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "template.retrieve_line_list",
+            "type": "node-terminal",
+            "request": "launch",
+            "command": "R --quiet --no-save --no-restore",
+            "windows": {
+                "command": "R.exe --quiet --no-save --no-restore"
+            },
+            "cwd": "${workspaceFolder}",
+            "env": {
+                "R_PROFILE_USER": "${workspaceFolder}/.vscode/launch-retrieve-line-list.R"
+            }
+        },
+        {
+            "name": "test.all",
+            "type": "node-terminal",
+            "request": "launch",
+            "command": "Rscript .vscode/run-tests.R unit integration",
+            "cwd": "${workspaceFolder}",
+            "env": {
+                "GEN_EPIX_RUN_INTEGRATION": "true"
+            }
+        },
+        {
+            "name": "test.all.integration",
+            "type": "node-terminal",
+            "request": "launch",
+            "command": "Rscript .vscode/run-tests.R integration",
+            "cwd": "${workspaceFolder}",
+            "env": {
+                "GEN_EPIX_RUN_INTEGRATION": "true"
+            }
+        },
+        {
+            "name": "test.all.unit",
+            "type": "node-terminal",
+            "request": "launch",
+            "command": "Rscript .vscode/run-tests.R unit",
+            "cwd": "${workspaceFolder}"
+        }
+    ]
+}

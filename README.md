@@ -237,3 +237,7 @@ Two more tests in `tests/integration` run against a running CaseDB:
 `test-stack.R` with `GEN_EPIX_RUN_INTEGRATION=true`, by default against the
 `docker-compose.sql.idp.yml` stack of `gen-epix-api`, and
 `test-clustering-stack.R`, which compares the clusters with the server tree.
+
+In VS Code, the launch configurations `test.all`, `test.all.unit` and
+`test.all.integration` run these tests, and `template.retrieve_line_list` starts
+the line list template with the source of this repository.
