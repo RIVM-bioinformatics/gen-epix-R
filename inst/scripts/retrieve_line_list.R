@@ -13,18 +13,19 @@
 
 library(genepixR)
 
-# All visible cases of a case type, or those that match a content filter, as a
-# data frame with the columns case_id, timed_at (the case date), count and one
-# column per column of the case type, named by the column code.
+# All visible cases of a case type, or those that match a case query, as a data
+# frame with the columns case_id, timed_at (the case date), count and one column
+# per column of the case type, named by the column code.
 #
-# filter is a filter of casedb_model, such as an EqualsStringFilter or a
-# CompositeFilter, with column IDs as keys. The representations say how
-# concept, region and organization columns are shown: "CODE", "NAME" or "ID".
-# A value that has no match, for example because you may not see it, stays an ID.
+# case_query is a casedb_model$CaseQuery, which can select cases with a content
+# filter, case sets and a range of case dates. Its case_type_id must be
+# case_type_id. The representations say how concept, region and organization
+# columns are shown: "CODE", "NAME" or "ID". A value that has no match, for
+# example because you may not see it, stays an ID.
 retrieve_line_list <- function(
     casedb_client,
     case_type_id,
-    filter = NULL,
+    case_query = NULL,
     concept_representation = "CODE",
     region_representation = "CODE",
     organization_representation = "CODE"
@@ -40,6 +41,13 @@ retrieve_line_list <- function(
             stop(kind, "_representation must be ID, CODE or NAME.", call. = FALSE)
         }
     }
+    if (is.null(case_query)) {
+        case_query <- casedb_model$CaseQuery$new(case_type_id = case_type_id)
+    } else if (!inherits(case_query, "CaseQuery")) {
+        stop("case_query must be a casedb_model$CaseQuery.", call. = FALSE)
+    } else if (!identical(tolower(case_query$case_type_id), tolower(case_type_id))) {
+        stop("case_query$case_type_id must be equal to case_type_id.", call. = FALSE)
+    }
 
     case_type <- casedb_client$retrieve_complete_case_type(
         casedb_command$RetrieveCompleteCaseTypeCommand$new(case_type_id = case_type_id)
@@ -49,7 +57,16 @@ retrieve_line_list <- function(
         intersect(unlist(case_type$ordered_col_ids), names(case_type$cols)),
         names(case_type$cols)
     )
-    cases <- retrieve_cases(casedb_client, case_type_id, filter)
+    # A query returns no more case IDs than one retrieval by ID accepts.
+    cases <- unlist(
+        lapply(
+            query_case_ids(casedb_client, case_query),
+            retrieve_cases_by_ids,
+            casedb_client = casedb_client,
+            case_type_id = case_type_id
+        ),
+        recursive = FALSE
+    )
 
     values <- lapply(col_ids, function(col_id) {
         vapply(cases, content_value, "", col_id = col_id)
@@ -114,73 +131,99 @@ representation_lookup <- function(casedb_client, kind, representation) {
     labels
 }
 
-# All visible cases that match the filter. The server limits the number of cases
-# of one query and of one retrieval by ID, so a truncated query is split by case
-# date and the cases of each part are retrieved separately.
-retrieve_cases <- function(casedb_client, case_type_id, filter) {
-    if (!is.null(filter) && filter$class_id() != "common_CompositeFilter") {
-        filter <- casedb_model$CompositeFilter$new(operator = "AND", filters = list(filter))
+# The IDs of the cases that match a query, in parts of at most as many IDs as one
+# query returns. A truncated query is split into queries on parts of its range of
+# case dates.
+query_case_ids <- function(casedb_client, case_query) {
+    result <- casedb_client$retrieve_cases_by_query(
+        casedb_command$RetrieveCasesByQueryCommand$new(case_query = case_query)
+    )
+    if (!result$is_max_results_exceeded) {
+        return(list(unlist(result$case_ids)))
     }
+    unlist(
+        lapply(split_case_query(case_query), query_case_ids, casedb_client = casedb_client),
+        recursive = FALSE
+    )
+}
 
-    query <- function(lower, upper) {
-        date_filter <- if (!is.null(lower)) {
-            casedb_model$DatetimeRangeFilter$new(
-                lower_bound = lower, upper_bound = upper,
-                lower_bound_censor = ">=", upper_bound_censor = "<"
+# Two queries that together select the cases of a query, by case date. An
+# inverted date range is first replaced by the ranges on either side of it.
+split_case_query <- function(case_query) {
+    range <- case_query$datetime_range_filter
+    if (isTRUE(range$invert)) {
+        opposite <- c(">=" = "<", ">" = "<=", "<" = ">=", "<=" = ">")
+        below <- if (!is.null(range$lower_bound)) {
+            with_date_range(case_query,
+                upper_bound = range$lower_bound,
+                upper_bound_censor = opposite[[range$lower_bound_censor]]
             )
         }
-        casedb_client$retrieve_cases_by_query(
-            casedb_command$RetrieveCasesByQueryCommand$new(
-                case_query = casedb_model$CaseQuery$new(
-                    case_type_id = case_type_id,
-                    filter = filter,
-                    datetime_range_filter = date_filter
-                )
+        above <- if (!is.null(range$upper_bound)) {
+            with_date_range(case_query,
+                lower_bound = range$upper_bound,
+                lower_bound_censor = opposite[[range$upper_bound_censor]]
             )
+        }
+        return(c(below, above))
+    }
+
+    lower <- range$lower_bound
+    upper <- range$upper_bound
+    # An open end of the range only counts towards the middle; it stays open.
+    start <- if (is.null(lower)) as.POSIXct("1000-01-01", tz = "UTC") else lower
+    end <- if (is.null(upper)) as.POSIXct("9999-01-01", tz = "UTC") else upper
+    half <- floor((as.numeric(end) - as.numeric(start)) / 2)
+    if (half < 1) {
+        stop(
+            "More cases have the date ", format(start, "%Y-%m-%d %H:%M:%S", tz = "UTC"),
+            " than one query returns, so the line list would be incomplete.",
+            call. = FALSE
         )
     }
+    middle <- start + half
+    list(
+        with_date_range(case_query,
+            lower_bound = lower,
+            lower_bound_censor = if (is.null(range)) ">=" else range$lower_bound_censor,
+            upper_bound = middle,
+            upper_bound_censor = "<"
+        ),
+        with_date_range(case_query,
+            lower_bound = middle,
+            lower_bound_censor = ">=",
+            upper_bound = upper,
+            upper_bound_censor = if (is.null(range)) "<" else range$upper_bound_censor
+        )
+    )
+}
 
-    retrieve_by_id <- function(case_ids) {
-        cases <- list()
-        # Cases that stand for several cases count more than once towards the
-        # limit, so the server can return fewer cases than requested.
-        while (length(case_ids) > 0L) {
-            found <- casedb_client$retrieve_cases_by_id(
-                casedb_command$RetrieveCasesByIdCommand$new(
-                    case_type_id = case_type_id, case_ids = as.list(case_ids)
-                )
+# A copy of a query with another range of case dates.
+with_date_range <- function(case_query, ...) {
+    part <- case_query$clone(deep = TRUE)
+    part$datetime_range_filter <- casedb_model$DatetimeRangeFilter$new(
+        key = case_query$datetime_range_filter$key, ...
+    )
+    part
+}
+
+retrieve_cases_by_ids <- function(case_ids, casedb_client, case_type_id) {
+    cases <- list()
+    # Cases that stand for several cases count more than once towards the limit,
+    # so the server can return fewer cases than requested.
+    while (length(case_ids) > 0L) {
+        found <- casedb_client$retrieve_cases_by_id(
+            casedb_command$RetrieveCasesByIdCommand$new(
+                case_type_id = case_type_id, case_ids = as.list(case_ids)
             )
-            if (length(found) == 0L) {
-                stop("The server did not return ", length(case_ids), " cases.", call. = FALSE)
-            }
-            cases <- c(cases, found)
-            case_ids <- setdiff(case_ids, vapply(found, function(case) case$id, ""))
+        )
+        if (length(found) == 0L) {
+            stop("The server did not return ", length(case_ids), " cases.", call. = FALSE)
         }
-        cases
+        cases <- c(cases, found)
+        case_ids <- setdiff(case_ids, vapply(found, function(case) case$id, ""))
     }
-
-    retrieve_range <- function(lower, upper) {
-        result <- query(lower, upper)
-        if (!result$is_max_results_exceeded) {
-            return(retrieve_by_id(unlist(result$case_ids)))
-        }
-        if (is.null(lower)) {
-            lower <- as.POSIXct("1000-01-01", tz = "UTC")
-            upper <- as.POSIXct("9999-01-01", tz = "UTC")
-        }
-        half <- floor((as.numeric(upper) - as.numeric(lower)) / 2)
-        if (half < 1) {
-            stop(
-                "More cases have the date ", format(lower, "%Y-%m-%d %H:%M:%S", tz = "UTC"),
-                " than one query returns, so the line list would be incomplete.",
-                call. = FALSE
-            )
-        }
-        middle <- lower + half
-        c(retrieve_range(lower, middle), retrieve_range(middle, upper))
-    }
-
-    retrieve_range(NULL, NULL)
+    cases
 }
 
 main <- function(args = commandArgs(trailingOnly = TRUE)) {

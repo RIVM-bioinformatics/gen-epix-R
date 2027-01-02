@@ -140,21 +140,33 @@ column code. In your own code, source the script and call the function:
 source(system.file("scripts", "retrieve_line_list.R", package = "genepixR"))
 line_list <- retrieve_line_list(
     client, case_type_id,
-    filter = casedb_model$EqualsStringFilter$new(key = col_id, value = "x"),
+    case_query = casedb_model$CaseQuery$new(
+        case_type_id = case_type_id,
+        filter = casedb_model$CompositeFilter$new(operator = "AND", filters = list(
+            casedb_model$EqualsStringFilter$new(key = col_id, value = "x")
+        )),
+        datetime_range_filter = casedb_model$DatetimeRangeFilter$new(
+            lower_bound = "2024-01-01T00:00:00Z"
+        )
+    ),
     concept_representation = "NAME"
 )
 ```
 
-- `filter` is a content filter with column IDs as keys, on the values the
+- `case_query` selects the cases, for example with a content filter, case sets
+  or a range of case dates. Its `case_type_id` must be the `case_type_id`
+  argument. A content filter has column IDs as keys and works on the values the
   server stores (IDs for concepts, regions and organizations).
 - `concept_representation`, `region_representation` and
   `organization_representation` are `"CODE"` (the default), `"NAME"` or `"ID"`.
   A value without a match stays an ID.
-- A case type with more cases than one query returns is retrieved in parts, split
-  by case date. It stops with an error if more cases than that share one date.
-- The in-memory demo server of `gen-epix-api` answers the split queries with HTTP
-  500, because it cannot compare time-zoned dates with its case dates. Servers
-  with an SQL database filter in the database and should not be affected.
+- A query that matches more cases than the server returns at once is retrieved in
+  parts, split by case date within the query's date range. It stops with an error
+  if more cases than that share one date.
+- The in-memory demo server of `gen-epix-api` answers a query with a date range,
+  including the split ones, with HTTP 500, because it cannot compare time-zoned
+  dates with its case dates. Servers with an SQL database filter in the database
+  and should not be affected.
 
 ## Changes from version 0.1
 

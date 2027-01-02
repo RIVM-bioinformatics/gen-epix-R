@@ -139,6 +139,62 @@ test_that("a truncated query is split until every case is retrieved once", {
     expect_true(all(lengths(client$log$by_id) <= 2L))
 })
 
+test_that("a truncated query is split within its range of case dates", {
+    script <- line_list_script()
+    dates <- c(
+        "2023-12-31T00:00:00Z", "2024-01-01T00:00:00Z", "2024-01-02T00:00:00Z",
+        "2024-01-03T00:00:00Z", "2024-02-01T00:00:00Z", "2024-02-02T00:00:00Z"
+    )
+    cases <- lapply(seq_along(dates), function(i) line_case(i, dates[[i]]))
+    client <- fake_client(cases, max_results = 1L)
+    case_query <- casedb_model$CaseQuery$new(
+        case_type_id = ID,
+        case_set_ids = list(ID),
+        filter = casedb_model$CompositeFilter$new(operator = "AND", filters = list(
+            casedb_model$EqualsStringFilter$new(key = "c-text", value = "free")
+        )),
+        datetime_range_filter = casedb_model$DatetimeRangeFilter$new(
+            lower_bound = "2024-01-01T00:00:00Z", upper_bound = "2024-02-01T00:00:00Z",
+            upper_bound_censor = "<="
+        )
+    )
+    original <- case_query$clone(deep = TRUE)
+
+    result <- script$retrieve_line_list(client, ID, case_query = case_query)
+
+    expect_equal(sort(result$case_id), case_id(2:5))
+    expect_true(case_query$equals(original))
+    for (query in client$log$queries) {
+        range <- query$datetime_range_filter
+        expect_gte(range$lower_bound, original$datetime_range_filter$lower_bound)
+        expect_lte(range$upper_bound, original$datetime_range_filter$upper_bound)
+        expect_equal(query$case_set_ids, original$case_set_ids)
+        expect_equal(query$filter$filters[[1L]]$value, "free")
+    }
+})
+
+test_that("a truncated query with an inverted date range is split around it", {
+    script <- line_list_script()
+    dates <- c(
+        "2023-12-30T00:00:00Z", "2023-12-31T00:00:00Z", "2024-01-15T00:00:00Z",
+        "2024-02-01T00:00:00Z", "2024-03-01T00:00:00Z"
+    )
+    cases <- lapply(seq_along(dates), function(i) line_case(i, dates[[i]]))
+    case_query <- casedb_model$CaseQuery$new(
+        case_type_id = ID,
+        datetime_range_filter = casedb_model$DatetimeRangeFilter$new(
+            lower_bound = "2024-01-01T00:00:00Z", upper_bound = "2024-02-01T00:00:00Z",
+            invert = TRUE
+        )
+    )
+
+    result <- script$retrieve_line_list(
+        fake_client(cases, max_results = 1L), ID, case_query = case_query
+    )
+
+    expect_equal(sort(result$case_id), case_id(c(1L, 2L, 4L, 5L)))
+})
+
 test_that("more cases on one date than a query returns give an error", {
     script <- line_list_script()
     cases <- lapply(1:3, function(i) line_case(i, "2024-03-01T00:00:00Z"))
@@ -149,19 +205,43 @@ test_that("more cases on one date than a query returns give an error", {
     )
 })
 
-test_that("a content filter is sent and an empty result keeps the columns", {
+test_that("a retrieval by ID without cases gives an error", {
+    script <- line_list_script()
+    client <- fake_client(list(line_case(1, "2024-03-01T00:00:00Z")), by_id_limit = 0L)
+
+    expect_error(script$retrieve_line_list(client, ID), "did not return 1 cases")
+})
+
+test_that("a case query is sent and an empty result keeps the columns", {
     script <- line_list_script()
     client <- fake_client(list())
-    filter <- casedb_model$EqualsStringFilter$new(key = "c-text", value = "free")
+    case_query <- casedb_model$CaseQuery$new(case_type_id = ID, label = "mine")
 
-    result <- script$retrieve_line_list(client, ID, filter = filter)
+    result <- script$retrieve_line_list(client, ID, case_query = case_query)
 
-    sent <- client$log$queries[[1L]]$filter
-    expect_equal(sent$class_id(), "common_CompositeFilter")
-    expect_equal(sent$filters[[1L]]$value, "free")
+    expect_equal(client$log$queries[[1L]]$label, "mine")
     expect_equal(nrow(result), 0L)
     expect_equal(names(result), c("case_id", "timed_at", "count", "Sex", "Region", "Lab", "Text"))
     expect_length(client$log$by_id, 0L)
+})
+
+test_that("the case query must be a CaseQuery of the case type", {
+    script <- line_list_script()
+    client <- fake_client(list())
+
+    expect_error(
+        script$retrieve_line_list(
+            client, ID, case_query = casedb_model$CaseQuery$new(case_type_id = ID2)
+        ),
+        "must be equal to case_type_id"
+    )
+    expect_error(
+        script$retrieve_line_list(
+            client, ID, case_query = casedb_model$EqualsStringFilter$new(key = "a", value = "b")
+        ),
+        "must be a casedb_model\\$CaseQuery"
+    )
+    expect_length(client$log$queries, 0L)
 })
 
 test_that("the script writes the line list to an RDS file", {
