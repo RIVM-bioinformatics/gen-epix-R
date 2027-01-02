@@ -1,28 +1,38 @@
-#!/usr/bin/env Rscript
-
-# Retrieve all visible cases of a case type as a line list and save the data
-# frame as an RDS file.
-#
-# Usage: Rscript retrieve_line_list.R <case-type-id> <output-rds>
-#
-# The connection settings come from the CASEDB_* environment variables or a
-# .env file. The token is GEN_EPIX_ACCESS_TOKEN, a .token.casedb file, or a
-# browser login at GEN_EPIX_LOGIN_URL; without these, the client credentials.
-#
-# source() this file to use retrieve_line_list() in your own code.
-
-library(genepixR)
-
-# All visible cases of a case type, or those that match a case query, as a data
-# frame with the columns case_id, timed_at (the case date), count and one column
-# per column of the case type, named by the column code.
-#
-# case_query is a casedb_model$CaseQuery, which can select cases with a content
-# filter, case sets and a range of case dates. Its case_type_id must be
-# case_type_id. The representations say how concept, region and organization
-# columns are shown: "CODE", "NAME" or "ID". A value that has no match, for
-# example because you may not see it, stays an ID. Attributes such as col.id
-# describe the columns; see add_col_attributes().
+#' Retrieve the cases of a case type as a line list
+#'
+#' @description
+#' Retrieves all cases of a case type that you may see, or those that match a
+#' case query, as a data frame with one row per case. The columns are `case_id`,
+#' `timed_at` (the case date), `count` and one column per column of the case
+#' type, named by the column code.
+#'
+#' A query that matches more cases than the server returns at once is retrieved
+#' in parts, split by case date within the date range of the query. It stops with
+#' an error if more cases than that share one date.
+#'
+#' Attributes `col.<field>` hold the scalar fields of the case type columns, such
+#' as `col.id`, `col.label` and `col.min_value`. They have one value per column of
+#' the data frame, named by that column, with `NA` for `case_id`, `timed_at` and
+#' `count`. Selecting rows keeps these attributes; selecting columns, `subset()`,
+#' `merge()` and `cbind()` drop them.
+#'
+#' @param casedb_client A [CasedbClient].
+#' @param case_type_id ID of the case type.
+#' @param case_query Optional `casedb_model$CaseQuery` that selects the cases,
+#'   for example with a content filter, case sets or a range of case dates. Its
+#'   `case_type_id` must be `case_type_id`. A content filter has column IDs as
+#'   keys and works on the values that the server stores.
+#' @param concept_representation,region_representation,organization_representation
+#'   How concept, region and organization columns show values: `"CODE"`,
+#'   `"NAME"` or `"ID"`. A value that has no match, for example because you may
+#'   not see it, stays an ID.
+#' @return A data frame with one row per case.
+#' @examples
+#' \dontrun{
+#' client <- create_client("casedb")
+#' line_list <- retrieve_line_list(client, case_type_id)
+#' }
+#' @export
 retrieve_line_list <- function(
     casedb_client,
     case_type_id,
@@ -251,24 +261,4 @@ retrieve_cases_by_ids <- function(case_ids, casedb_client, case_type_id) {
         case_ids <- setdiff(case_ids, vapply(found, function(case) case$id, ""))
     }
     cases
-}
-
-main <- function(args = commandArgs(trailingOnly = TRUE)) {
-    if (length(args) != 2L) {
-        stop("Usage: Rscript retrieve_line_list.R <case-type-id> <output-rds>", call. = FALSE)
-    }
-
-    token <- resolve_token(Sys.getenv("GEN_EPIX_ACCESS_TOKEN"), NULL, "casedb")
-    login_url <- Sys.getenv("GEN_EPIX_LOGIN_URL")
-    token_provider <- if (is.null(token) && nzchar(login_url)) browser_token_provider(login_url)
-    client <- create_client("casedb", token = token, token_provider = token_provider)
-
-    line_list <- retrieve_line_list(client, args[[1L]])
-    saveRDS(line_list, args[[2L]])
-    cat("Retrieved", nrow(line_list), "cases to", args[[2L]], "\n")
-}
-
-# Not run when the file is sourced.
-if (sys.nframe() == 0L) {
-    main()
 }

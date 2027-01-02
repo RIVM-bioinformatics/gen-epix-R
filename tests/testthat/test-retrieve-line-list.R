@@ -1,11 +1,3 @@
-line_list_script <- function() {
-    script <- system.file("scripts", "retrieve_line_list.R", package = "genepixR")
-    skip_if(!nzchar(script), "genepixR is not installed")
-    environment <- new.env()
-    sys.source(script, envir = environment)
-    environment
-}
-
 CASE_TYPE <- list(
     ordered_col_ids = list("c-concept", "c-region", "c-org", "c-text"),
     cols = list(
@@ -90,13 +82,12 @@ content <- list(
 )
 
 test_that("concept, region and organization values are shown by code by default", {
-    script <- line_list_script()
     client <- fake_client(list(
         line_case(1, "2024-03-01T00:00:00Z", content, count = 2L),
         line_case(2, "2024-03-02T00:00:00Z", list("c-region" = ID))
     ))
 
-    result <- script$retrieve_line_list(client, ID)
+    result <- retrieve_line_list(client, ID)
 
     expect_equal(names(result), c("case_id", "timed_at", "count", "Sex", "Region", "Lab", "Text"))
     expect_equal(result$case_id, c(case_id(1), case_id(2)))
@@ -110,11 +101,10 @@ test_that("concept, region and organization values are shown by code by default"
 })
 
 test_that("scalar column fields are attached as attributes", {
-    script <- line_list_script()
     columns <- c("case_id", "timed_at", "count", "Sex", "Region", "Lab", "Text")
     per_column <- function(values) stats::setNames(values, columns)
 
-    result <- script$retrieve_line_list(
+    result <- retrieve_line_list(
         fake_client(list(line_case(1, "2024-03-01T00:00:00Z", content))), ID
     )
 
@@ -137,15 +127,14 @@ test_that("scalar column fields are attached as attributes", {
             "ncbi_taxid", "genetic_sequence_col_id"
         ))
     )
-    empty <- script$retrieve_line_list(fake_client(list()), ID)
+    empty <- retrieve_line_list(fake_client(list()), ID)
     expect_equal(attr(empty, "col.code"), per_column(c(NA, NA, NA, columns[4:7])))
 })
 
 test_that("each representation can be chosen separately", {
-    script <- line_list_script()
     client <- fake_client(list(line_case(1, "2024-03-01T00:00:00Z", content)))
 
-    result <- script$retrieve_line_list(
+    result <- retrieve_line_list(
         client, ID,
         concept_representation = "NAME",
         region_representation = "NAME",
@@ -156,13 +145,12 @@ test_that("each representation can be chosen separately", {
     expect_equal(c(result$Sex, result$Region, result$Lab), c("F", "Netherlands", ORGANIZATION_ID))
     expect_equal(client$log$lookups, c("casedb_ConceptCrudCommand", "casedb_RegionCrudCommand"))
     expect_error(
-        script$retrieve_line_list(client, ID, region_representation = "code"),
+        retrieve_line_list(client, ID, region_representation = "code"),
         "region_representation must be ID, CODE or NAME"
     )
 })
 
 test_that("a truncated query is split until every case is retrieved once", {
-    script <- line_list_script()
     dates <- c(
         "2019-01-01T00:00:00Z", "2024-03-01T00:00:00Z", "2024-03-01T00:00:00Z",
         "2024-03-01T00:00:01Z", "2024-03-02T00:00:00Z", "2024-12-31T00:00:00Z"
@@ -170,7 +158,7 @@ test_that("a truncated query is split until every case is retrieved once", {
     cases <- lapply(seq_along(dates), function(i) line_case(i, dates[[i]]))
     client <- fake_client(cases, max_results = 2L, by_id_limit = 1L)
 
-    result <- script$retrieve_line_list(client, ID)
+    result <- retrieve_line_list(client, ID)
 
     expect_equal(sort(result$case_id), case_id(seq_along(dates)))
     expect_null(client$log$queries[[1L]]$datetime_range_filter)
@@ -178,7 +166,6 @@ test_that("a truncated query is split until every case is retrieved once", {
 })
 
 test_that("a truncated query is split within its range of case dates", {
-    script <- line_list_script()
     dates <- c(
         "2023-12-31T00:00:00Z", "2024-01-01T00:00:00Z", "2024-01-02T00:00:00Z",
         "2024-01-03T00:00:00Z", "2024-02-01T00:00:00Z", "2024-02-02T00:00:00Z"
@@ -198,7 +185,7 @@ test_that("a truncated query is split within its range of case dates", {
     )
     original <- case_query$clone(deep = TRUE)
 
-    result <- script$retrieve_line_list(client, ID, case_query = case_query)
+    result <- retrieve_line_list(client, ID, case_query = case_query)
 
     expect_equal(sort(result$case_id), case_id(2:5))
     expect_true(case_query$equals(original))
@@ -212,7 +199,6 @@ test_that("a truncated query is split within its range of case dates", {
 })
 
 test_that("a truncated query with an inverted date range is split around it", {
-    script <- line_list_script()
     dates <- c(
         "2023-12-30T00:00:00Z", "2023-12-31T00:00:00Z", "2024-01-15T00:00:00Z",
         "2024-02-01T00:00:00Z", "2024-03-01T00:00:00Z"
@@ -226,7 +212,7 @@ test_that("a truncated query with an inverted date range is split around it", {
         )
     )
 
-    result <- script$retrieve_line_list(
+    result <- retrieve_line_list(
         fake_client(cases, max_results = 1L), ID, case_query = case_query
     )
 
@@ -234,28 +220,25 @@ test_that("a truncated query with an inverted date range is split around it", {
 })
 
 test_that("more cases on one date than a query returns give an error", {
-    script <- line_list_script()
     cases <- lapply(1:3, function(i) line_case(i, "2024-03-01T00:00:00Z"))
 
     expect_error(
-        script$retrieve_line_list(fake_client(cases, max_results = 2L), ID),
+        retrieve_line_list(fake_client(cases, max_results = 2L), ID),
         "would be incomplete"
     )
 })
 
 test_that("a retrieval by ID without cases gives an error", {
-    script <- line_list_script()
     client <- fake_client(list(line_case(1, "2024-03-01T00:00:00Z")), by_id_limit = 0L)
 
-    expect_error(script$retrieve_line_list(client, ID), "did not return 1 cases")
+    expect_error(retrieve_line_list(client, ID), "did not return 1 cases")
 })
 
 test_that("a case query is sent and an empty result keeps the columns", {
-    script <- line_list_script()
     client <- fake_client(list())
     case_query <- casedb_model$CaseQuery$new(case_type_id = ID, label = "mine")
 
-    result <- script$retrieve_line_list(client, ID, case_query = case_query)
+    result <- retrieve_line_list(client, ID, case_query = case_query)
 
     expect_equal(client$log$queries[[1L]]$label, "mine")
     expect_equal(nrow(result), 0L)
@@ -264,33 +247,19 @@ test_that("a case query is sent and an empty result keeps the columns", {
 })
 
 test_that("the case query must be a CaseQuery of the case type", {
-    script <- line_list_script()
     client <- fake_client(list())
 
     expect_error(
-        script$retrieve_line_list(
+        retrieve_line_list(
             client, ID, case_query = casedb_model$CaseQuery$new(case_type_id = ID2)
         ),
         "must be equal to case_type_id"
     )
     expect_error(
-        script$retrieve_line_list(
+        retrieve_line_list(
             client, ID, case_query = casedb_model$EqualsStringFilter$new(key = "a", value = "b")
         ),
         "must be a casedb_model\\$CaseQuery"
     )
     expect_length(client$log$queries, 0L)
-})
-
-test_that("the script writes the line list to an RDS file", {
-    script <- line_list_script()
-    output <- withr::local_tempfile(fileext = ".rds")
-    withr::local_envvar(CASEDB_PORT = "8000", GEN_EPIX_ACCESS_TOKEN = "test-token")
-    script$retrieve_line_list <- function(casedb_client, case_type_id) {
-        data.frame(case_id = case_type_id)
-    }
-
-    expect_error(script$main("only-one"), "Usage")
-    expect_output(script$main(c(ID, output)), "Retrieved 1 cases")
-    expect_equal(readRDS(output), data.frame(case_id = ID))
 })
