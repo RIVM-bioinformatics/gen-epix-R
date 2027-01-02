@@ -11,6 +11,9 @@ test_that("settings come from the environment and the .env file", {
         "CASEDB_OAUTH_DISCOVERY_URL=https://idp.example/.well-known/openid-configuration",
         "CASEDB_DISABLE_SSL_VERIFICATION=yes"
     ), env_file)
+    # Settings of the machine that runs the test must not leak into it.
+    ambient <- grep("^CASEDB_", names(Sys.getenv()), value = TRUE)
+    withr::local_envvar(stats::setNames(rep(NA, length(ambient)), ambient))
     withr::local_envvar(CASEDB_HOST = "from-env", CASEDB_PORT = "", CASEDB_OAUTH_CLIENT_SECRET = "")
 
     settings <- load_client_settings("casedb", env_file)
