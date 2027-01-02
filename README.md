@@ -76,7 +76,7 @@ cases <- client$retrieve_cases_by_id(
         case_type_id = case_type_id, case_ids = query$case_ids
     )
 )
-cases[[1]]$case_date
+cases[[1]]$timed_at
 ```
 
 All CRUD operations use `client$crud()`:
@@ -123,13 +123,38 @@ Rscript -e "file.copy(system.file('templates', 'cluster_cases.R', package = 'gen
 Rscript cluster_cases.R <case_type_id> <threshold> clusters.csv
 ```
 
-## Retrieve all cases
+## Retrieve a line list
 
-`inst/scripts/retrieve_all_cases.R` saves all visible cases of a case type:
+`inst/scripts/retrieve_line_list.R` saves all visible cases of a case type as an
+RDS file with a data frame:
 
 ```console
-Rscript inst/scripts/retrieve_all_cases.R <case_type_id> cases.rds
+Rscript inst/scripts/retrieve_line_list.R <case_type_id> cases.rds
 ```
+
+The data frame has one row per case, with the columns `case_id`, `timed_at` (the
+case date), `count` and one column per column of the case type, named by the
+column code. In your own code, source the script and call the function:
+
+```r
+source(system.file("scripts", "retrieve_line_list.R", package = "genepixR"))
+line_list <- retrieve_line_list(
+    client, case_type_id,
+    filter = casedb_model$EqualsStringFilter$new(key = col_id, value = "x"),
+    concept_representation = "NAME"
+)
+```
+
+- `filter` is a content filter with column IDs as keys, on the values the
+  server stores (IDs for concepts, regions and organizations).
+- `concept_representation`, `region_representation` and
+  `organization_representation` are `"CODE"` (the default), `"NAME"` or `"ID"`.
+  A value without a match stays an ID.
+- A case type with more cases than one query returns is retrieved in parts, split
+  by case date. It stops with an error if more cases than that share one date.
+- The in-memory demo server of `gen-epix-api` answers the split queries with HTTP
+  500, because it cannot compare time-zoned dates with its case dates. Servers
+  with an SQL database filter in the database and should not be affected.
 
 ## Changes from version 0.1
 
@@ -170,9 +195,10 @@ Rscript -e "testthat::test_local()"          # unit tests
 python -m unittest discover -s tools/tests   # generator tests
 ```
 
-The unit tests of `R/<name>.R` are in `tests/testthat/test-<name>.R`. Generated
-files, `base-members-helpers.R` and `utils.R` need no test file of their own.
-Shared test setup goes in `tests/testthat/helper-*.R`.
+The unit tests of `R/<name>.R` and `inst/scripts/<name>.R` are in
+`tests/testthat/test-<name>.R`. Generated files, `base-members-helpers.R` and
+`utils.R` need no test file of their own. Shared test setup goes in
+`tests/testthat/helper-*.R`.
 
 Before a pull request, also run the parity test, which compares the package with
 `gen-epix-api`:

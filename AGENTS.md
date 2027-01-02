@@ -4,6 +4,8 @@
 
 - Language: R with `testthat` (3rd edition), not the Python adapter.
 - `R/<name>.R` is tested by `tests/testthat/test-<name>.R`; no subfolders.
+- `inst/scripts/<name>.R` is tested by `tests/testthat/test-<name>.R`, which
+  sources it. The inventory script reports these tests as unmatched.
 - No own test file: `generated-*.R`, `base-members-helpers.R`, `utils.R`.
 - Shared test code goes in `tests/testthat/helper-*.R`.
 - Run one file: `Rscript -e "testthat::test_local(filter = '^<name>$')"`
