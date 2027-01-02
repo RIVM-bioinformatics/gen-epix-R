@@ -19,6 +19,7 @@ Imports:
     R6,
     utils
 Suggests:
+    askpass,
     chromote,
     pkgload,
     testthat (>= 3.0.0),

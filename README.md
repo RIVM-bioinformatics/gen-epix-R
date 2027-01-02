@@ -125,19 +125,25 @@ Rscript cluster_cases.R <case_type_id> <threshold> clusters.csv
 
 ## Retrieve a line list
 
-`inst/scripts/retrieve_line_list.R` saves all visible cases of a case type as an
-RDS file with a data frame:
+`retrieve_line_list()` returns the cases of a case type as a data frame. The
+template script asks for the API URL and how to log in (a pasted token, a token
+file, the browser, or a client ID and secret), lets you choose a case type and
+prints the first five rows:
 
 ```console
-Rscript inst/scripts/retrieve_line_list.R <case_type_id> cases.rds
+Rscript -e "file.copy(system.file('templates', 'retrieve_line_list.R', package = 'genepixR'), '.')"
+Rscript retrieve_line_list.R
 ```
+
+Run it with `source("retrieve_line_list.R")` in an R console or RStudio to hide
+the pasted token or secret and to keep `line_list` for further work. Set
+`CASEDB_API_URL` to fill in the URL in advance.
 
 The data frame has one row per case, with the columns `case_id`, `timed_at` (the
 case date), `count` and one column per column of the case type, named by the
-column code. In your own code, source the script and call the function:
+column code. To select cases, pass a case query:
 
 ```r
-source(system.file("scripts", "retrieve_line_list.R", package = "genepixR"))
 line_list <- retrieve_line_list(
     client, case_type_id,
     case_query = casedb_model$CaseQuery$new(
@@ -213,9 +219,10 @@ Rscript -e "testthat::test_local()"          # unit tests
 python -m unittest discover -s tools/tests   # generator tests
 ```
 
-The unit tests of `R/<name>.R` and `inst/scripts/<name>.R` are in
-`tests/testthat/test-<name>.R`. Generated files, `base-members-helpers.R` and
-`utils.R` need no test file of their own. Shared test setup goes in
+The unit tests of `R/<name>.R` are in `tests/testthat/test-<name>.R`, and those
+of `inst/templates/<name>.R` in `tests/testthat/test-template-<name>.R`, with
+hyphens for underscores. Generated files, `base-members-helpers.R` and `utils.R`
+need no test file of their own. Shared test setup goes in
 `tests/testthat/helper-*.R`.
 
 Before a pull request, also run the parity test, which compares the package with
