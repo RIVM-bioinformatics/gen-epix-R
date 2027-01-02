@@ -2,3 +2,7 @@
 ^\.github$
 ^\.Rproj\.user$
 ^README\.Rmd$
+^\.agents$
+^\.claude$
+^\.vscode$
+^AGENTS\.md$

@@ -1,21 +1,30 @@
 Package: genepixR
 Type: Package
 Title: Client for the Gen-EpiX API
-Version: 0.1.0
+Version: 0.2.0
 Authors@R: 
-    person("RIVM", email = "bioinformatics@rivm.nl",
+    person("RIVM", email = "ids-bioinformatics@rivm.nl",
            role = c("aut", "cre", "cph"))
-Description: Provides generic R clients for authenticated Gen-EpiX API
-    endpoints, including browser and client-credentials login helpers,
-    generic CRUD requests, and CASEDB case retrieval and phylogenetic-tree
-    requests.
+Description: R clients of the CaseDB, SeqDB and OMOPDB applications of
+    Gen-EpiX, with the commands, domain objects and methods of the Python
+    clients, OAuth 2.0 authentication and single linkage clustering of cases.
 License: file LICENSE
 URL: https://github.com/RIVM-bioinformatics/gen-epix-R
 BugReports: https://github.com/RIVM-bioinformatics/gen-epix-R/issues
 Encoding: UTF-8
 Imports:
     httr2 (>= 1.1.0),
+    jsonlite,
+    openssl,
+    R6,
     utils
 Suggests:
-    chromote
-    
+    askpass,
+    chromote,
+    pkgload,
+    processx,
+    testthat (>= 3.0.0),
+    withr
+Config/testthat/edition: 3
+Roxygen: list(markdown = TRUE)
+Config/roxygen2/version: 8.1.0

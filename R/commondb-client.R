@@ -1,299 +1,174 @@
-#' JavaScript used to read the OIDC access token from a browser session.
+#' Client of the commondb application
 #'
-#' @keywords internal
-CHROMOTE_ACCESS_TOKEN_SCRIPT <- paste0(
-    "(() => {",
-    "const key = Object.keys(sessionStorage)",
-    ".find((key) => key.startsWith('oidc.user:'));",
-    "if (!key) return null;",
-    "const user = JSON.parse(sessionStorage.getItem(key));",
-    "return user.access_token || null;",
-    "})()"
-)
-
-chromote_access_token_value <- function(evaluation_result) {
-    access_token <- tryCatch(
-        evaluation_result$result$value,
-        error = function(error) NULL
-    )
-    if (!is.character(access_token) || length(access_token) != 1L) {
-        return(NULL)
-    }
-    if (!nzchar(access_token)) {
-        return(NULL)
-    }
-    access_token
-}
-
-read_chromote_access_token <- function(
-    chromote_session,
-    timeout_seconds = 2
-) {
-    evaluation_result <- chromote_session$Runtime$evaluate(
-        CHROMOTE_ACCESS_TOKEN_SCRIPT,
-        returnByValue = TRUE,
-        timeout_ = timeout_seconds
-    )
-    chromote_access_token_value(evaluation_result)
-}
-
-is_chromote_navigation_error <- function(error) {
-    message <- conditionMessage(error)
-    transient_messages <- c(
-        "timed out waiting for response to command Runtime.evaluate",
-        "Cannot find context with specified id",
-        "Execution context was destroyed"
-    )
-    any(vapply(transient_messages, grepl, logical(1), x = message, fixed = TRUE))
-}
-
-handle_chromote_login_read_error <- function(error) {
-    if (is_chromote_navigation_error(error)) {
-        return(NULL)
-    }
-    stop(error)
-}
-
-read_chromote_access_token_during_login <- function(chromote_session) {
-    tryCatch(
-        read_chromote_access_token(chromote_session),
-        error = handle_chromote_login_read_error
-    )
-}
-
-#' Log in to a Gen-EpiX application through an interactive browser session.
-#'
-#' The function opens a Chromote viewer at `login_url` and polls the browser's
-#' OIDC session storage until an access token is available.
-#'
-#' @param login_url URL of the Gen-EpiX web application login page.
-#' @param timeout_seconds Maximum time to wait for login completion.
-#' @param poll_interval_seconds Time between browser-session polls.
-#' @return A single access-token string.
+#' @description
+#' Encapsulates a remote app client for the commondb service with OAuth2/NONE
+#' authentication. The CaseDB, SeqDB and OMOPDB clients inherit its methods.
+#' Use [create_client()] to create a configured client.
 #' @export
-login_with_chromote <- function(
-    login_url,
-    timeout_seconds = 300,
-    poll_interval_seconds = 1
-) {
-    if (!requireNamespace("chromote", quietly = TRUE)) {
-        stop("Package 'chromote' is required for browser login.", call. = FALSE)
-    }
+CommondbClient <- R6::R6Class(
+    "CommondbClient",
+    inherit = BaseClient,
+    public = list(
+        #' @description Create a client; the arguments are those of [BaseClient].
+        #' @param ... Arguments of [BaseClient].
+        #' @param default_route_prefix Path before each route.
+        initialize = function(..., default_route_prefix = "/v1") {
+            super$initialize(..., default_route_prefix = default_route_prefix)
+            private$crud_routes <- CRUD_ROUTES$commondb
+        },
 
-    chromote_session <- chromote::ChromoteSession$new()
-    on.exit(chromote_session$close(), add = TRUE)
-    chromote_session$go_to(login_url)
-    chromote_session$view()
-    message("Complete the login in the Chromote viewer.")
+        get_access_token = function() {
+            authorization <- private$auth_headers()$Authorization
+            if (is.null(authorization) || !startsWith(authorization, "Bearer ")) {
+                stop_service_error("Client is not configured to retrieve an access token.")
+            }
+            substring(authorization, nchar("Bearer ") + 1L)
+        },
 
-    deadline <- Sys.time() + timeout_seconds
-    while (Sys.time() < deadline) {
-        access_token <- read_chromote_access_token_during_login(chromote_session)
-        if (!is.null(access_token)) {
-            return(access_token)
+        get_identity_providers = function(cmd) {
+            request_fields(cmd, "GetIdentityProvidersCommand")
+            response <- private$send_command(cmd, "GET", "/identity_providers")
+            decode_many(commondb_model$IdentityProvider, response)
+        },
+
+        invite_user = function(cmd) {
+            body <- request_fields(
+                cmd, "InviteUserCommand",
+                c("key", "description", "roles", "organization_id")
+            )
+            response <- private$send_command(cmd, "POST", "/invite_user", body)
+            decode_object(commondb_model$UserInvitation, response)
+        },
+
+        retrieve_invite_user_constraints = function(cmd) {
+            request_fields(cmd, "RetrieveInviteUserConstraintsCommand")
+            response <- private$send_command(cmd, "GET", "/invite_user/constraints")
+            decode_object(commondb_model$UserInvitationConstraints, response)
+        },
+
+        register_invited_user = function(cmd) {
+            fields <- request_fields(cmd, "RegisterInvitedUserCommand", "token")
+            path <- paste0("/user_registrations/", path_segment(fields$token))
+            decode_object(commondb_model$User, private$send_command(cmd, "POST", path))
+        },
+
+        organization_set_organization_update_association = function(cmd) {
+            private$update_association(
+                cmd, "OrganizationSetOrganizationUpdateAssociationCommand",
+                "/organization_sets", "/organizations", "organization_set_members",
+                commondb_model$OrganizationSetMember
+            )
+        },
+
+        data_collection_set_data_collection_update_association = function(cmd) {
+            private$update_association(
+                cmd, "DataCollectionSetDataCollectionUpdateAssociationCommand",
+                "/data_collection_sets", "/data_collections", "data_collection_set_members",
+                commondb_model$DataCollectionSetMember
+            )
+        },
+
+        retrieve_own_permissions = function(cmd) {
+            request_fields(cmd, "RetrieveOwnPermissionsCommand")
+            response <- private$send_command(cmd, "GET", "/user_me/permissions")
+            decode_many(commondb_model$Permission, response)
+        },
+
+        retrieve_own_user = function(cmd) {
+            request_fields(cmd, "RetrieveOwnUserCommand")
+            decode_object(commondb_model$User, private$send_command(cmd, "GET", "/user_me"))
+        },
+
+        anonymize_user = function(cmd) {
+            fields <- request_fields(cmd, "AnonymizeUserCommand", "tgt_user_id")
+            path <- paste0("/user/", path_segment(fields$tgt_user_id), "/anonymize")
+            private$send_command(cmd, "POST", path)
+            invisible(NULL)
+        },
+
+        update_user = function(cmd) {
+            fields <- request_fields(
+                cmd, "UpdateUserCommand",
+                c("tgt_user_id", "is_active", "roles", "organization_id")
+            )
+            path <- paste0("/update_user/", path_segment(fields$tgt_user_id))
+            response <- private$send_command(cmd, "PUT", path, fields[-1L])
+            decode_object(commondb_model$User, response)
+        },
+
+        update_user_own_organization = function(cmd) {
+            body <- request_fields(cmd, "UpdateUserOwnOrganizationCommand", "organization_id")
+            response <- private$send_command(cmd, "PUT", "/update_user_own_organization", body)
+            decode_object(commondb_model$User, response)
+        },
+
+        organization_identifier_issuer_link_update_association = function(cmd) {
+            private$update_association(
+                cmd, "OrganizationIdentifierIssuerLinkUpdateAssociationCommand",
+                "/organizations", "/identifier_issuers",
+                "organization_identifier_issuer_links",
+                commondb_model$OrganizationIdentifierIssuerLink
+            )
+        },
+
+        retrieve_organization_contacts = function(cmd) {
+            body <- request_fields(cmd, "RetrieveOrganizationContactsCommand", "organization_id")
+            response <- private$send_command(cmd, "POST", "/retrieve/organization_contacts", body)
+            decode_object(commondb_model$OrganizationContacts, response)
+        },
+
+        retrieve_organization_admin_name_emails = function(cmd) {
+            request_fields(cmd, "RetrieveOrganizationAdminNameEmailsCommand")
+            response <- private$send_command(cmd, "GET", "/retrieve_organization_admin_name_emails")
+            decode_many(commondb_model$UserNameEmail, response)
+        },
+
+        delete_all_operational_data = function(cmd) {
+            request_fields(cmd, "DeleteAllOperationalDataCommand")
+            response <- private$send_command(cmd, "DELETE", "/operational_data")
+            decode_object(commondb_model$DeleteAllOperationalDataResult, response)
+        },
+
+        delete_all_ref_data = function(cmd) {
+            request_fields(cmd, "DeleteAllRefDataCommand")
+            response <- private$send_command(cmd, "DELETE", "/ref_data")
+            decode_object(commondb_model$DeleteAllRefDataResult, response)
+        },
+
+        retrieve_feature_flags = function(cmd) {
+            request_fields(cmd, "RetrieveFeatureFlagsCommand")
+            response <- private$send_command(cmd, "GET", "/retrieve/feature_flags")
+            named_logical(response$feature_flags)
+        },
+
+        retrieve_licenses = function(cmd) {
+            request_fields(cmd, "RetrieveLicensesCommand")
+            response <- private$send_command(cmd, "POST", "/retrieve/licenses")
+            decode_many(commondb_model$PackageMetadata, response)
+        },
+
+        retrieve_outages = function(cmd) {
+            request_fields(cmd, "RetrieveOutagesCommand")
+            response <- private$send_command(cmd, "GET", "/retrieve/outages")
+            decode_many(commondb_model$Outage, response)
         }
-        Sys.sleep(poll_interval_seconds)
-    }
+    ),
+    private = list(
+        # Python sends these commands as a whole, without the user.
+        send_whole_command = function(cmd, classname, path) {
+            fields <- names(class_by_name(cmd$class_id())$field_specs)
+            body <- request_fields(cmd, classname, fields)
+            private$send_command(cmd, "POST", path, body)
+        },
 
-    stop("Timed out waiting for the browser login to complete.", call. = FALSE)
-}
-
-#' Join a Gen-EpiX base URL and API path.
-#'
-#' @param base_url Gen-EpiX application base URL.
-#' @param path Absolute or relative API path.
-#' @return A URL with exactly one slash between the base URL and path.
-#' @export
-commondb_url <- function(base_url, path) {
-    normalized_base_url <- sub("/+$", "", base_url)
-    normalized_path <- sub("^/*", "/", path)
-    paste0(normalized_base_url, normalized_path)
-}
-
-#' Send an authenticated JSON POST request to a Gen-EpiX endpoint.
-#'
-#' @param url Complete request URL.
-#' @param body List to encode as a JSON request body.
-#' @param access_token Bearer access token.
-#' @param timeout_seconds Request timeout in seconds.
-#' @return The decoded JSON response as an R object.
-#' @export
-commondb_post_json <- function(
-    url,
-    body,
-    access_token,
-    timeout_seconds = 45
-) {
-    commondb_request_json(
-        url = url,
-        access_token = access_token,
-        method = "POST",
-        body = body,
-        timeout_seconds = timeout_seconds
+        update_association = function(cmd, classname, route, suffix, member_key, model) {
+            fields <- request_fields(cmd, classname, c("obj_id1", "association_objs"))
+            if (is.null(fields$obj_id1)) {
+                stop(classname, ": obj_id1 is required.", call. = FALSE)
+            }
+            path <- paste0(route, "/", path_segment(fields$obj_id1), suffix)
+            body <- stats::setNames(list(fields$association_objs), member_key)
+            decode_many(model, private$send_command(cmd, "PUT", path, body))
+        }
     )
-}
-
-require_httr2 <- function() {
-    if (!requireNamespace("httr2", quietly = TRUE)) {
-        stop("Package 'httr2' is required for HTTP requests.", call. = FALSE)
-    }
-}
-
-is_single_string <- function(value) {
-    is.character(value) && length(value) == 1L && !is.na(value) && nzchar(value)
-}
-
-#' Send an authenticated JSON request to a Gen-EpiX endpoint.
-#'
-#' @param url Complete request URL.
-#' @param access_token Bearer access token.
-#' @param method HTTP method, such as `GET`, `POST`, `PUT`, or `DELETE`.
-#' @param body Optional list to encode as a JSON request body.
-#' @param timeout_seconds Request timeout in seconds.
-#' @return The decoded JSON response as an R object, or `NULL` when the
-#'   response has no body.
-#' @export
-commondb_request_json <- function(
-    url,
-    access_token,
-    method = "GET",
-    body = NULL,
-    timeout_seconds = 45
-) {
-    require_httr2()
-    if (!is_single_string(access_token)) {
-        stop("A non-empty access token is required.", call. = FALSE)
-    }
-
-    request <- httr2::request(url)
-    request <- httr2::req_method(request, method)
-    request <- httr2::req_headers(
-        request,
-        Authorization = paste("Bearer", access_token)
-    )
-    if (!is.null(body)) {
-        request <- httr2::req_body_json(request, body, auto_unbox = TRUE)
-    }
-    request <- httr2::req_timeout(request, timeout_seconds)
-
-    response <- httr2::req_perform(request)
-    if (!httr2::resp_has_body(response)) {
-        return(NULL)
-    }
-    httr2::resp_body_json(response, simplifyVector = FALSE)
-}
-
-#' Obtain an access token with the OAuth 2.0 client-credentials grant.
-#'
-#' The token endpoint is read from the identity provider's OpenID Connect
-#' discovery document. The client authenticates with HTTP Basic credentials,
-#' so no browser interaction is needed; use this for automated jobs and tests.
-#'
-#' @param discovery_url URL of the OpenID Connect discovery document.
-#' @param client_id OAuth client identifier.
-#' @param client_secret OAuth client secret.
-#' @param scope Optional space-separated scopes to request.
-#' @param timeout_seconds Request timeout in seconds.
-#' @return A single access-token string.
-#' @export
-login_with_client_credentials <- function(
-    discovery_url,
-    client_id,
-    client_secret,
-    scope = NULL,
-    timeout_seconds = 45
-) {
-    require_httr2()
-    if (!is_single_string(client_id) || !is_single_string(client_secret)) {
-        stop("A non-empty client ID and client secret are required.", call. = FALSE)
-    }
-
-    discovery_request <- httr2::request(discovery_url)
-    discovery_request <- httr2::req_timeout(discovery_request, timeout_seconds)
-    discovery <- httr2::resp_body_json(httr2::req_perform(discovery_request))
-    token_endpoint <- discovery$token_endpoint
-    if (!is_single_string(token_endpoint)) {
-        stop(
-            "The discovery document does not contain a token endpoint.",
-            call. = FALSE
-        )
-    }
-
-    form <- list(grant_type = "client_credentials")
-    if (!is.null(scope)) {
-        form$scope <- scope
-    }
-    token_request <- httr2::request(token_endpoint)
-    token_request <- httr2::req_auth_basic(token_request, client_id, client_secret)
-    token_request <- do.call(httr2::req_body_form, c(list(token_request), form))
-    token_request <- httr2::req_timeout(token_request, timeout_seconds)
-    token_response <- httr2::resp_body_json(httr2::req_perform(token_request))
-
-    access_token <- token_response$access_token
-    if (!is_single_string(access_token)) {
-        stop("The token response does not contain an access token.", call. = FALSE)
-    }
-    access_token
-}
-
-commondb_get <- function(
-    base_url,
-    path,
-    access_token,
-    timeout_seconds,
-    request_json
-) {
-    request_json(
-        url = commondb_url(base_url, paste0("/v1", path)),
-        access_token = access_token,
-        method = "GET",
-        body = NULL,
-        timeout_seconds = timeout_seconds
-    )
-}
-
-#' Retrieve the authenticated user.
-#'
-#' Every Gen-EpiX application exposes this endpoint, which makes it a cheap
-#' check that the access token is accepted and maps to a registered user.
-#'
-#' @param base_url Gen-EpiX application base URL.
-#' @param access_token Bearer access token.
-#' @param timeout_seconds Request timeout in seconds.
-#' @param request_json Function used to send the request; useful for testing
-#'   or custom HTTP clients.
-#' @return The decoded user object.
-#' @export
-retrieve_user_me <- function(
-    base_url,
-    access_token,
-    timeout_seconds = 45,
-    request_json = commondb_request_json
-) {
-    commondb_get(base_url, "/user_me", access_token, timeout_seconds, request_json)
-}
-
-#' Retrieve the command permissions of the authenticated user.
-#'
-#' @param base_url Gen-EpiX application base URL.
-#' @param access_token Bearer access token.
-#' @param timeout_seconds Request timeout in seconds.
-#' @param request_json Function used to send the request; useful for testing
-#'   or custom HTTP clients.
-#' @return A list of permissions, each with `command_name` and
-#'   `permission_type` fields.
-#' @export
-retrieve_own_permissions <- function(
-    base_url,
-    access_token,
-    timeout_seconds = 45,
-    request_json = commondb_request_json
-) {
-    commondb_get(
-        base_url,
-        "/user_me/permissions",
-        access_token,
-        timeout_seconds,
-        request_json
-    )
-}
+)

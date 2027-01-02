@@ -1,157 +1,239 @@
-casedb_post <- function(
-    base_url,
-    path,
-    body,
-    access_token,
-    timeout_seconds,
-    post_json
-) {
-    url <- commondb_url(base_url, paste0("/v1", path))
-    post_json(
-        url = url,
-        body = body,
-        access_token = access_token,
-        timeout_seconds = timeout_seconds
-    )
-}
-
-#' Retrieve the IDs of cases matching a case type.
+#' Client of the CaseDB application
 #'
-#' This request returns the cases visible to the authenticated user for the
-#' supplied case type. Use [retrieve_cases_by_id()] to fetch their data.
-#'
-#' @param base_url Gen-EpiX CASEDB base URL.
-#' @param access_token Bearer access token.
-#' @param case_type_id Case-type identifier to query.
-#' @param timeout_seconds Request timeout in seconds.
-#' @param post_json Function used to send the request; useful for testing or
-#'   custom HTTP clients.
-#' @return The decoded CASEDB response, including its `case_ids` field.
+#' @description
+#' Client of the CaseDB service. It has the methods of [CommondbClient] and the
+#' CaseDB methods. Use `create_client("casedb")` to create a configured client.
 #' @export
-retrieve_cases_by_query <- function(
-    base_url,
-    access_token,
-    case_type_id,
-    timeout_seconds = 45,
-    post_json = commondb_post_json
-) {
-    body <- list(case_type_id = case_type_id)
-    casedb_post(
-        base_url,
-        "/retrieve/case_ids_by_query",
-        body,
-        access_token,
-        timeout_seconds,
-        post_json
-    )
-}
+CasedbClient <- R6::R6Class(
+    "CasedbClient",
+    inherit = CommondbClient,
+    public = list(
+        #' @description Create a client; the arguments are those of [BaseClient].
+        #' @param ... Arguments of [CommondbClient].
+        initialize = function(...) {
+            super$initialize(...)
+            private$crud_routes <- CRUD_ROUTES$casedb
+        },
 
-#' Retrieve case data by case IDs.
-#'
-#' @param base_url Gen-EpiX CASEDB base URL.
-#' @param access_token Bearer access token.
-#' @param case_ids Case identifiers to retrieve.
-#' @param case_type_id Case-type identifier containing the cases.
-#' @param timeout_seconds Request timeout in seconds.
-#' @param post_json Function used to send the request; useful for testing or
-#'   custom HTTP clients.
-#' @return A decoded CASEDB response containing the requested cases.
-#' @export
-retrieve_cases_by_id <- function(
-    base_url,
-    access_token,
-    case_ids,
-    case_type_id,
-    timeout_seconds = 45,
-    post_json = commondb_post_json
-) {
-    # as.list() keeps a single ID a JSON array under auto_unbox.
-    body <- list(case_type_id = case_type_id, case_ids = as.list(case_ids))
-    casedb_post(
-        base_url,
-        "/retrieve/cases_by_ids",
-        body,
-        access_token,
-        timeout_seconds,
-        post_json
-    )
-}
+        retrieve_case_omopdb_cohort_traces_by_case_type = function(cmd) {
+            body <- request_fields(
+                cmd, "RetrieveCaseOmopdbCohortTracesByCaseTypeCommand",
+                c("case_type_id", "include_missing")
+            )
+            response <- private$send_command(
+                cmd, "POST", "/retrieve/case_omopdb_cohort_traces_by_case_type", body
+            )
+            decode_many(casedb_model$CaseOmopdbCohortTrace, response)
+        },
 
-#' Retrieve sequence distances for cases.
-#'
-#' @param base_url Gen-EpiX CASEDB base URL.
-#' @param access_token Bearer access token.
-#' @param case_ids Case identifiers for which to retrieve sequence distances.
-#' @param genetic_distance_col_id Case-type column containing genetic distances.
-#' @param case_type_id Case-type identifier containing the cases.
-#' @param filter_other_cases Whether to omit distances to cases not in
-#'   `case_ids`, defaulting to `TRUE`.
-#' @param timeout_seconds Request timeout in seconds.
-#' @param post_json Function used to send the request; useful for testing or
-#'   custom HTTP clients.
-#' @return The decoded CASEDB response containing sequence distances.
-#' @export
-retrieve_seq_distances_by_cases <- function(
-    base_url,
-    access_token,
-    case_ids,
-    genetic_distance_col_id,
-    case_type_id,
-    filter_other_cases = TRUE,
-    timeout_seconds = 45,
-    post_json = commondb_post_json
-) {
-    body <- list(
-        case_type_id = case_type_id,
-        case_ids = as.list(case_ids),
-        genetic_distance_col_id = genetic_distance_col_id,
-        filter_other_cases = filter_other_cases
-    )
-    casedb_post(
-        base_url,
-        "/retrieve/seq_distances_by_cases",
-        body,
-        access_token,
-        timeout_seconds,
-        post_json
-    )
-}
+        retrieve_cases_by_query = function(cmd) {
+            fields <- request_fields(cmd, "RetrieveCasesByQueryCommand", "case_query")
+            response <- private$send_command(
+                cmd, "POST", "/retrieve/case_ids_by_query", fields$case_query
+            )
+            decode_object(casedb_model$CaseQueryResult, response)
+        },
 
-#' Calculate a phylogenetic tree for a set of cases.
-#'
-#' @param base_url Gen-EpiX CASEDB base URL.
-#' @param access_token Bearer access token.
-#' @param case_ids Case identifiers to include in the tree.
-#' @param genetic_distance_col_id Case-type column containing genetic distances.
-#' @param tree_algorithm_code Tree algorithm code, defaulting to `SLINK`.
-#' @param case_type_id Case-type identifier containing the cases.
-#' @param timeout_seconds Request timeout in seconds.
-#' @param post_json Function used to send the request; useful for testing or
-#'   custom HTTP clients.
-#' @return The decoded CASEDB phylogenetic-tree response.
-#' @export
-retrieve_phylogenetic_tree_by_cases <- function(
-    base_url,
-    access_token,
-    case_ids,
-    genetic_distance_col_id,
-    tree_algorithm_code = "SLINK",
-    case_type_id,
-    timeout_seconds = 45,
-    post_json = commondb_post_json
-) {
-    body <- list(
-        case_type_id = case_type_id,
-        genetic_distance_col_id = genetic_distance_col_id,
-        tree_algorithm_code = tree_algorithm_code,
-        case_ids = as.list(case_ids)
+        upload_cases = function(cmd) {
+            response <- private$send_whole_command(cmd, "UploadCasesCommand", "/upload/cases")
+            decode_object(casedb_model$CaseBatchUploadResult, response)
+        },
+
+        update_case_created_in_data_collection = function(cmd) {
+            body <- request_fields(
+                cmd, "UpdateCaseCreatedInDataCollectionCommand",
+                c("case_ids", "target_created_in_data_collection_id")
+            )
+            response <- private$send_command(
+                cmd, "POST", "/update_case_created_in_data_collection", body
+            )
+            as.character(unlist(response, use.names = FALSE))
+        },
+
+        case_type_set_case_type_update_association = function(cmd) {
+            private$update_association(
+                cmd, "CaseTypeSetCaseTypeUpdateAssociationCommand",
+                "/case_type_sets", "/case_types", "case_type_set_members",
+                casedb_model$CaseTypeSetMember
+            )
+        },
+
+        col_set_col_update_association = function(cmd) {
+            private$update_association(
+                cmd, "ColSetColUpdateAssociationCommand",
+                "/col_sets", "/cols", "col_set_members", casedb_model$ColSetMember
+            )
+        },
+
+        retrieve_complete_case_type = function(cmd) {
+            fields <- request_fields(cmd, "RetrieveCompleteCaseTypeCommand", "case_type_id")
+            response <- private$send_command(cmd, "GET", "/complete_case_types", query = fields)
+            decode_object(casedb_model$CompleteCaseType, response)
+        },
+
+        retrieve_ref_data_access = function(cmd) {
+            request_fields(cmd, "RetrieveRefDataAccessCommand")
+            response <- private$send_command(cmd, "GET", "/retrieve/ref_data_access")
+            decode_object(casedb_model$RefDataAccess, response)
+        },
+
+        create_case_set = function(cmd) {
+            body <- request_fields(
+                cmd, "CreateCaseSetCommand", c("case_set", "data_collection_ids", "case_ids")
+            )
+            response <- private$send_command(cmd, "POST", "/create/case_set", body)
+            decode_object(casedb_model$CaseSet, response)
+        },
+
+        retrieve_case_type_stats = function(cmd) {
+            body <- request_fields(
+                cmd, "RetrieveCaseTypeStatsCommand",
+                c("case_type_ids", "datetime_range_filter")
+            )
+            response <- private$send_command(cmd, "POST", "/retrieve/case_type_stats", body)
+            decode_many(casedb_model$CaseStats, response)
+        },
+
+        retrieve_case_set_stats = function(cmd) {
+            body <- request_fields(
+                cmd, "RetrieveCaseSetStatsCommand",
+                c("case_set_ids", "datetime_range_filter")
+            )
+            response <- private$send_command(cmd, "POST", "/retrieve/case_set_stats", body)
+            decode_many(casedb_model$CaseStats, response)
+        },
+
+        retrieve_cases_by_id = function(cmd) {
+            body <- request_fields(
+                cmd, "RetrieveCasesByIdCommand", c("case_type_id", "case_ids")
+            )
+            response <- private$send_command(cmd, "POST", "/retrieve/cases_by_ids", body)
+            decode_many(casedb_model$Case, response)
+        },
+
+        retrieve_case_rights = function(cmd) {
+            body <- request_fields(
+                cmd, "RetrieveCaseRightsCommand", c("case_type_id", "case_ids")
+            )
+            response <- private$send_command(cmd, "POST", "/retrieve/case_rights", body)
+            decode_many(casedb_model$CaseRights, response)
+        },
+
+        retrieve_case_set_rights = function(cmd) {
+            fields <- request_fields(cmd, "RetrieveCaseSetRightsCommand", "case_set_ids")
+            response <- private$send_command(
+                cmd, "POST", "/retrieve/case_set_rights", fields$case_set_ids
+            )
+            decode_many(casedb_model$CaseSetRights, response)
+        },
+
+        retrieve_phylogenetic_tree_by_cases = function(cmd) {
+            fields <- request_fields(
+                cmd, "RetrievePhylogeneticTreeByCasesCommand",
+                c(
+                    "case_type_id", "genetic_distance_col_id", "tree_algorithm", "case_ids",
+                    "allowed_qc_results"
+                )
+            )
+            names(fields)[names(fields) == "tree_algorithm"] <- "tree_algorithm_code"
+            response <- private$send_command(cmd, "POST", "/calculate/phylogenetic_tree", fields)
+            decode_object(casedb_model$PhylogeneticTree, response)
+        },
+
+        retrieve_seq_distances_by_cases = function(cmd) {
+            body <- request_fields(
+                cmd, "RetrieveSeqDistancesByCasesCommand",
+                c(
+                    "case_type_id", "case_ids", "genetic_distance_col_id",
+                    "filter_other_cases", "allowed_qc_results"
+                )
+            )
+            response <- private$send_command(
+                cmd, "POST", "/retrieve/seq_distances_by_cases", body
+            )
+            decode_many(casedb_model$CaseSeqDistance, response)
+        },
+
+        retrieve_similar_cases = function(cmd) {
+            body <- request_fields(
+                cmd, "RetrieveSimilarCasesCommand",
+                c("case_type_id", "case_ids", "genetic_distance_col_id", "max_distance")
+            )
+            response <- private$send_command(cmd, "POST", "/retrieve/similar_cases", body)
+            decode_object(casedb_model$RetrieveSimilarCasesReturnValue, response)
+        },
+
+        retrieve_genetic_sequence_fasta_by_case = function(cmd, on_chunk = NULL) {
+            fields <- request_fields(
+                cmd, "RetrieveGeneticSequenceFastaByCaseCommand",
+                c("case_type_id", "genetic_sequence_col_id", "case_ids")
+            )
+            # The endpoint takes the token as a form field, not as a header.
+            authorization <- or_else(private$auth_headers()$Authorization, "")
+            form <- list(
+                token = sub("^Bearer ", "", authorization),
+                case_type_id = fields$case_type_id,
+                genetic_sequence_col_id = fields$genetic_sequence_col_id,
+                case_ids = as.character(unlist(fields$case_ids)),
+                file_name = "cases.fasta"
+            )
+            private$send_stream(
+                class(cmd)[[1L]], "POST", "/retrieve/genetic_sequence/fasta",
+                form = form, on_chunk = on_chunk
+            )
+        },
+
+        create_file_for_read_set = function(cmd) {
+            members <- c("is_fwd", "file_format", "file_compression")
+            fields <- request_fields(
+                cmd, "CreateFileForReadSetCommand", c("case_id", "col_id", members),
+                raw = "file_content"
+            )
+            private$create_file_for_col(cmd, "/create_file_for_read_set", fields, members)
+        },
+
+        create_file_for_seq = function(cmd) {
+            members <- c("file_format", "file_compression")
+            fields <- request_fields(
+                cmd, "CreateFileForSeqCommand", c("case_id", "col_id", members),
+                raw = "file_content"
+            )
+            private$create_file_for_col(cmd, "/create_file_for_seq", fields, members)
+        },
+
+        retrieve_protocols = function(cmd) {
+            request_fields(cmd, "RetrieveProtocolsCommand", "protocol_type")
+            path <- if (cmd$protocol_type == "ASSEMBLY") {
+                "/retrieve/assembly_protocols"
+            } else {
+                "/retrieve/sequencing_protocols"
+            }
+            decode_many(casedb_model$Protocol, private$send_command(cmd, "GET", path))
+        },
+
+        retrieve_is_own_cases = function(cmd) {
+            body <- request_fields(
+                cmd, "RetrieveIsOwnCasesCommand", c("case_type_id", "case_ids")
+            )
+            named_logical(private$send_command(cmd, "POST", "/retrieve/is_own_cases", body))
+        },
+
+        disease_etiological_agent_update_association = function(cmd) {
+            private$update_association(
+                cmd, "DiseaseEtiologicalAgentUpdateAssociationCommand",
+                "/diseases", "/etiological_agents", "etiologies", casedb_model$Etiology
+            )
+        }
+    ),
+    private = list(
+        create_file_for_col = function(cmd, route, fields, members) {
+            content <- openssl::base64_encode(cmd$file_content)
+            path <- paste(
+                route, path_segment(fields$case_id), path_segment(fields$col_id), sep = "/"
+            )
+            private$send_command(
+                cmd, "POST", path, c(list(file_content = content), fields[members])
+            )
+        }
     )
-    casedb_post(
-        base_url,
-        "/calculate/phylogenetic_tree",
-        body,
-        access_token,
-        timeout_seconds,
-        post_json
-    )
-}
+)

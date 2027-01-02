@@ -1,180 +1,243 @@
 # genepixR
 
-`genepixR` is an R package for calling the Gen-EpiX API. It contains only
-generic API-client code so RIVM-specific analysis scripts can depend on the
-package without importing the Gen-EpiX backend repository.
+`genepixR` is the R client of the CaseDB, SeqDB and OMOPDB applications of
+[Gen-EpiX](https://github.com/RIVM-bioinformatics/gen-epix-api). It ports the
+Python clients of `gen-epix-api`: the same method names, commands and domain
+objects.
 
 ## Install
-
-Install the package from the private GitHub repository:
 
 ```r
 install.packages("remotes")
 remotes::install_github("RIVM-bioinformatics/gen-epix-R")
 ```
 
-The package uses `httr2` for HTTP requests. Install `chromote` as well when
-interactive browser login is needed:
+Install `chromote` as well for the interactive browser login. It opens a window of
+Chrome, Chromium or, if neither is installed, Microsoft Edge.
 
-```r
-install.packages(c("httr2", "chromote"))
-```
+## Connect
 
-## Use the CASEDB client
+`create_client()` reads the settings of an application from environment
+variables or a `.env` file, with the application name as prefix:
 
-The case type and column identifiers are deliberately supplied by the caller;
-the package does not contain disease- or organization-specific identifiers.
+| Variable | Meaning | Default |
+| --- | --- | --- |
+| `CASEDB_HOST` | Host | `localhost` |
+| `CASEDB_PORT` | Port | required |
+| `CASEDB_PROTOCOL` | `HTTPS` or `HTTP` | `HTTPS` |
+| `CASEDB_OAUTH_DISCOVERY_URL` | OpenID Connect discovery document | |
+| `CASEDB_OAUTH_CLIENT_ID` | Client ID | |
+| `CASEDB_OAUTH_CLIENT_SECRET` | Client secret | |
+| `CASEDB_OAUTH_SCOPE` | Scope | |
+| `CASEDB_SSL_CERT_FILE` | CA certificate file to trust | |
+| `CASEDB_DEFAULT_REQUEST_TIMEOUT` | Timeout in seconds | 5 |
+
+Use `SEQDB_`, `OMOPDB_` or `COMMONDB_` for the other applications. See
+`?load_client_settings` for all settings. TLS verification stays on, also for
+`localhost`.
 
 ```r
 library(genepixR)
 
-case_type_id <- "case-type-id"
-case_db_url <- "https://casedb.example"
-login_url <- "https://casedb.example"
-
-access_token <- login_with_chromote(login_url)
-query_result <- retrieve_cases_by_query(
-    case_db_url,
-    access_token,
-    case_type_id = case_type_id
-)
-case_ids <- unlist(query_result$case_ids, use.names = FALSE)
-cases <- retrieve_cases_by_id(
-    case_db_url,
-    access_token,
-    case_ids = case_ids,
-    case_type_id = case_type_id
-)
+client <- create_client("casedb")  # OAuth 2.0 client credentials
 ```
 
-For non-interactive jobs, provide an access token through the job's secret
-management and call the client functions directly, or obtain one with the
-OAuth 2.0 client-credentials grant:
+To act as a human user, pass a token or a token provider. The provider is
+called again when the token expires or the server answers 401.
 
 ```r
-access_token <- login_with_client_credentials(
-    "https://idp.example/.well-known/openid-configuration",
-    client_id = Sys.getenv("GEN_EPIX_CLIENT_ID"),
-    client_secret = Sys.getenv("GEN_EPIX_CLIENT_SECRET")
-)
+create_client("casedb", token = "eyJ...")
+create_client("casedb", token_provider = token_file_provider(".token.casedb"))
+create_client("casedb", token_provider = browser_token_provider("https://casedb.example"))
 ```
 
-## Use the generic clients
-
-`retrieve_user_me()` and `retrieve_own_permissions()` work against every
-Gen-EpiX application. The `crud_*()` functions send CRUD commands for any
-entity exposed under `/v1/<entity>`:
+Network errors and selected HTTP status codes can be retried:
 
 ```r
-app_url <- "https://casedb.example"
-organization_set <- crud_create(
-    app_url,
-    access_token,
-    "organization_sets",
-    obj = list(name = "Example set")
-)
-crud_read_one(app_url, access_token, "organization_sets", organization_set$id)
-crud_update(
-    app_url,
-    access_token,
-    "organization_sets",
-    organization_set$id,
-    obj = list(name = "Example set", description = "Updated")
-)
-crud_delete(app_url, access_token, "organization_sets", organization_set$id)
+policy <- RetryPolicy$new(retryable_status_codes = c(502, 503, 504), wait_schedule = c(10, 30))
+client <- create_client("casedb", retry_policy = policy)
 ```
 
-## Use CRUD commands
+## Send commands
 
-The package provides one constructor for each CRUD command exposed by
-commondb, casedb, seqdb, and omopdb. Like the Python API, a command carries
-an `operation` and its arguments. Constructing one does not send a request:
+Every method takes a command object, as in Python. The commands and models of an
+application are in `casedb_command` and `casedb_model` (and `seqdb_`,
+`omopdb_`, `commondb_`); the allowed values of enumerations in `casedb_enum`.
 
 ```r
-cmd <- casedb_case_set_crud_command(
-    operation = "READ_ONE",
-    obj_ids = "case-set-id"
+query <- client$retrieve_cases_by_query(
+    casedb_command$RetrieveCasesByQueryCommand$new(
+        case_query = casedb_model$CaseQuery$new(case_type_id = case_type_id)
+    )
 )
-case_set <- execute_crud_command(app_url, access_token, cmd)
+# The server returns at most a fixed number of cases per query.
+stopifnot(!query$is_max_results_exceeded)
+cases <- client$retrieve_cases_by_id(
+    casedb_command$RetrieveCasesByIdCommand$new(
+        case_type_id = case_type_id, case_ids = query$case_ids
+    )
+)
+cases[[1]]$timed_at
 ```
 
-Use `objs` for create and update operations, and `query_filter` for a filtered
-`READ_ALL`. That operation can also set `return_id = TRUE` to request matching
-IDs. `READ_ALL` and `DELETE_ALL` accept `limit` and `offset`. Only operations
-with corresponding API routes can be executed. The entity catalog is in
-`inst/extdata/crud-commands.csv`; the API revision used to generate it is in
-`inst/extdata/crud-api-revision.txt`.
+All CRUD operations use `client$crud()`:
 
-To refresh the constructors after a backend change, run
-`python3 tools/generate_crud_commands.py` with the sibling `gen-epix-api`
-checkout available. Installing or using this R package does not require the
-backend checkout.
+```r
+sets <- function(...) client$crud(casedb_command$OrganizationSetCrudCommand$new(...))
 
-## Retrieve all cases from the command line
+all_sets <- sets(operation = "READ_ALL")
+created <- sets(operation = "CREATE_ONE", objs = list(name = "Example"))
+created$description <- "Updated"
+sets(operation = "UPDATE_ONE", objs = created)
+sets(operation = "DELETE_ONE", obj_ids = created$id)
+```
 
-After installing the package, the generic example script is available in the
-repository at `inst/scripts/retrieve_all_cases.R`. It retrieves all visible
-cases for one case type and stores the result as an RDS file:
+Use `query_filter` for a filtered `READ_ALL`, with `return_id = TRUE` for the
+IDs only. `READ_ALL` also takes `limit` and `offset`. A field that a request
+does not send must keep its default; the client stops with an error otherwise.
+`DELETE_ALL` takes no other arguments: it deletes all objects of the entity.
+
+`?BaseClient` and the help page of each client list the methods.
+
+## Domain objects
+
+Results are [R6](https://r6.r-lib.org) objects with the fields and methods of the
+Python models, for example `client$retrieve_cases_by_id()` returns `Case`
+objects. R6 objects are references; `clone(deep = TRUE)` copies them, `equals()`
+compares them and `to_list()` gives a plain list. Save `to_list()` results, not
+the objects, when you keep data: a saved object keeps the methods of the package
+version that made it.
+
+The package does not check the validation rules of the Python models, only the
+types, required fields, enumerations and limits of their fields. The server
+checks the other rules. The `DNA-COMPACT` and `JDNA` sequence formats are not
+supported.
+
+## Cluster cases
+
+`single_linkage_clusters()` clusters cases with the distances of
+`retrieve_seq_distances_by_cases()`. The template script writes the clusters of
+a case type to a CSV file:
 
 ```console
-export GEN_EPIX_ACCESS_TOKEN="..."
-Rscript inst/scripts/retrieve_all_cases.R \
-    "https://casedb.example" \
-    "case-type-id" \
-    "cases.rds"
+Rscript -e "file.copy(system.file('templates', 'cluster_cases.R', package = 'genepixR'), '.')"
+Rscript cluster_cases.R <case_type_id> <threshold> clusters.csv
 ```
 
-For interactive authentication, omit `GEN_EPIX_ACCESS_TOKEN` and set
-`GEN_EPIX_LOGIN_URL` to the web application URL. The script will open a
-Chromote browser window and wait for login.
+## Retrieve a line list
 
-## Tests
-
-Run the unit tests from the repository root:
+`retrieve_line_list()` returns the cases of a case type as a data frame. The
+template script asks for the API URL and how to log in (a pasted token, a token
+file, the browser, or a client ID and secret), lets you choose a case type and
+prints the first five rows:
 
 ```console
-Rscript tests/test-client.R
+Rscript -e "file.copy(system.file('templates', 'retrieve_line_list.R', package = 'genepixR'), '.')"
+Rscript retrieve_line_list.R
 ```
 
-The interactive CASEDB test is kept separate and runs only when explicitly
-enabled:
+Run it with `source("retrieve_line_list.R")` in an R console or RStudio to hide
+the pasted token or secret and to keep `line_list` for further work. Set
+`CASEDB_API_URL` to fill in the URL in advance.
 
-```console
-GEN_EPIX_RUN_E2E=true Rscript tests/test-client-e2e.R
+The data frame has one row per case, with the columns `case_id`, `timed_at` (the
+case date), `count` and one column per column of the case type, named by the
+column code. To select cases, pass a case query:
+
+```r
+line_list <- retrieve_line_list(
+    client, case_type_id,
+    case_query = casedb_model$CaseQuery$new(
+        case_type_id = case_type_id,
+        filter = casedb_model$CompositeFilter$new(operator = "AND", filters = list(
+            casedb_model$EqualsStringFilter$new(key = col_id, value = "x")
+        )),
+        datetime_range_filter = casedb_model$DatetimeRangeFilter$new(
+            lower_bound = "2024-01-01T00:00:00Z"
+        )
+    ),
+    concept_representation = "NAME"
+)
 ```
 
-### Automated integration test
+- `case_query` selects the cases, for example with a content filter, case sets
+  or a range of case dates. Its `case_type_id` must be the `case_type_id`
+  argument. A content filter has column IDs as keys and works on the values the
+  server stores (IDs for concepts, regions and organizations).
+- `concept_representation`, `region_representation` and
+  `organization_representation` are `"CODE"` (the default), `"NAME"` or `"ID"`.
+  A value without a match stays an ID.
+- A query that matches more cases than the server returns at once is retrieved in
+  parts, split by case date within the query's date range. It stops with an error
+  if more cases than that share one date.
+- Attributes `col.<field>` hold the scalar fields of the case type columns, such
+  as `col.id`, `col.label` and `col.min_value`. They have one value per data
+  frame column, named by that column, with `NA` for `case_id`, `timed_at` and
+  `count`, so `attr(line_list, "col.id")[["x"]]` is the ID of column `x`.
+  Selecting rows with `head()` or `line_list[rows, ]` keeps these attributes;
+  selecting columns, `subset()`, `merge()` and `cbind()` drop them.
+- The in-memory demo server of `gen-epix-api` answers a query with a date range,
+  including the split ones, with HTTP 500, because it cannot compare time-zoned
+  dates with its case dates. Servers with an SQL database filter in the database
+  and should not be affected.
 
-`tests/test-integration.R` needs no browser interaction. It authenticates
-with the client-credentials grant, connects to an application as the
-authenticated user, creates, reads, updates, and deletes an organization set
-and retrieves the case sets, logging at most the first five (CRUD commands),
-and retrieves the user's permissions (a non-CRUD command). Because case sets
-are a CASEDB entity, `GEN_EPIX_APP_URL` must point to CASEDB. The test runs
-only when explicitly enabled.
+## Changes from version 0.1
 
-Its defaults match the `docker-compose.sql.idp.yml` stack of the
-[gen-epix-api](https://github.com/RIVM-bioinformatics/gen-epix-api)
-repository, in which the `mock` OAuth client maps to the root user:
+The old functions have no aliases.
 
-```console
-# In gen-epix-api
-docker compose -f docker-compose.sql.idp.yml up -d --wait
-
-# In gen-epix-R
-GEN_EPIX_RUN_INTEGRATION=true Rscript tests/test-integration.R
-```
-
-Override the defaults to target another application or identity provider:
-
-| Variable | Default |
+| Old | New |
 | --- | --- |
-| `GEN_EPIX_APP_URL` | `http://localhost:8000` (CASEDB) |
-| `GEN_EPIX_OIDC_DISCOVERY_URL` | `http://localhost:8080/.well-known/openid-configuration` |
-| `GEN_EPIX_CLIENT_ID` | `mock` |
-| `GEN_EPIX_CLIENT_SECRET` | `mock` |
-| `GEN_EPIX_OIDC_SCOPE` | none |
+| `retrieve_user_me()` | `client$retrieve_own_user()` |
+| `retrieve_own_permissions()` and the CaseDB retrievals | Client methods with the same names |
+| `crud_*()` and `execute_crud_command()` | `client$crud()` |
+| `casedb_case_set_crud_command()` and other constructors | `casedb_command$CaseSetCrudCommand$new()` |
+| `login_with_client_credentials()` and `login_with_chromote()` | `create_client()` with settings or a token provider |
 
-The OAuth client must map to a user that may create, update, and delete
-organization sets. For HTTPS endpoints with a self-signed certificate, point
-`CURL_CA_BUNDLE` to that certificate.
+## Develop
+
+The classes, enumerations, route catalog and documentation in `R/generated-*.R`
+come from a `gen-epix-api` revision recorded in `inst/extdata/api-revision.txt`.
+Never edit them by hand. The methods of the clients are in `R/*-client.R`, those
+of the models in `R/base-members-*.R`.
+
+With `gen-epix-api` (and its `.venv`) next to this repository:
+
+```console
+python tools/generate_from_api.py                  # regenerate from the recorded revision
+python tools/generate_from_api.py --revision <ref>  # move to another revision
+python tools/generate_from_api.py --check           # change nothing, report differences
+```
+
+The generator needs `roxygen2`; set `RSCRIPT` if `Rscript` is not on the `PATH`.
+
+The `update-clients` skill in `.agents/skills` tells coding agents how to update
+the package after changes in `gen-epix-api`.
+
+## Test
+
+```console
+Rscript -e "testthat::test_local()"          # unit tests
+python -m unittest discover -s tools/tests   # generator tests
+```
+
+The unit tests of `R/<name>.R` are in `tests/testthat/test-<name>.R`, and those
+of `inst/templates/<name>.R` in `tests/testthat/test-template-<name>.R`, with
+hyphens for underscores. Generated files, `base-members-helpers.R` and `utils.R`
+need no test file of their own. Shared test setup goes in
+`tests/testthat/helper-*.R`.
+
+Before a pull request, also run the parity test, which compares the package with
+`gen-epix-api`:
+
+```console
+Rscript -e "testthat::test_file('tests/integration/test-api-parity.R', stop_on_failure = TRUE)"
+```
+
+Two more tests in `tests/integration` run against a running CaseDB:
+`test-stack.R` with `GEN_EPIX_RUN_INTEGRATION=true`, by default against the
+`docker-compose.sql.idp.yml` stack of `gen-epix-api`, and
+`test-clustering-stack.R`, which compares the clusters with the server tree.
+
+In VS Code, the launch configurations `test.all`, `test.all.unit` and
+`test.all.integration` run these tests, and `template.retrieve_line_list` starts
+the line list template with the source of this repository.
