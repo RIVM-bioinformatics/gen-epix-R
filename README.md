@@ -163,6 +163,12 @@ line_list <- retrieve_line_list(
 - A query that matches more cases than the server returns at once is retrieved in
   parts, split by case date within the query's date range. It stops with an error
   if more cases than that share one date.
+- Attributes `col.<field>` hold the scalar fields of the case type columns, such
+  as `col.id`, `col.label` and `col.min_value`. They have one value per data
+  frame column, named by that column, with `NA` for `case_id`, `timed_at` and
+  `count`, so `attr(line_list, "col.id")[["x"]]` is the ID of column `x`.
+  Selecting rows with `head()` or `line_list[rows, ]` keeps these attributes;
+  selecting columns, `subset()`, `merge()` and `cbind()` drop them.
 - The in-memory demo server of `gen-epix-api` answers a query with a date range,
   including the split ones, with HTTP 500, because it cannot compare time-zoned
   dates with its case dates. Servers with an SQL database filter in the database

@@ -9,10 +9,16 @@ line_list_script <- function() {
 CASE_TYPE <- list(
     ordered_col_ids = list("c-concept", "c-region", "c-org", "c-text"),
     cols = list(
-        "c-text" = list(ref_col_id = "r-text", code = "Text"),
-        "c-org" = list(ref_col_id = "r-org", code = "Lab"),
-        "c-region" = list(ref_col_id = "r-region", code = "Region"),
-        "c-concept" = list(ref_col_id = "r-concept", code = "Sex")
+        "c-text" = list(id = "c-text", ref_col_id = "r-text", code = "Text", rank = 4L),
+        "c-org" = list(id = "c-org", ref_col_id = "r-org", code = "Lab", rank = 3L),
+        "c-region" = list(
+            id = "c-region", ref_col_id = "r-region", code = "Region", rank = 2L,
+            min_value = 1.5, min_datetime = as.POSIXct("2020-01-01", tz = "UTC")
+        ),
+        "c-concept" = list(
+            id = "c-concept", ref_col_id = "r-concept", code = "Sex", rank = 1L,
+            label = "Sex of the host", tree_algorithm_codes = list("SLINK")
+        )
     ),
     ref_cols = list(
         "r-text" = list(col_type = "TEXT"),
@@ -101,6 +107,38 @@ test_that("concept, region and organization values are shown by code by default"
     expect_equal(result$Region, c("NL", ID))
     expect_equal(result$Lab, c("LAB1", NA))
     expect_equal(result$Text, c("free", NA))
+})
+
+test_that("scalar column fields are attached as attributes", {
+    script <- line_list_script()
+    columns <- c("case_id", "timed_at", "count", "Sex", "Region", "Lab", "Text")
+    per_column <- function(values) stats::setNames(values, columns)
+
+    result <- script$retrieve_line_list(
+        fake_client(list(line_case(1, "2024-03-01T00:00:00Z", content))), ID
+    )
+
+    expect_equal(
+        attr(result, "col.id"),
+        per_column(c(NA, NA, NA, "c-concept", "c-region", "c-org", "c-text"))
+    )
+    expect_identical(attr(result, "col.rank"), per_column(c(NA, NA, NA, 1L, 2L, 3L, 4L)))
+    expect_identical(attr(result, "col.min_value"), per_column(c(NA, NA, NA, NA, 1.5, NA, NA)))
+    min_datetime <- attr(result, "col.min_datetime")
+    expect_s3_class(min_datetime, "POSIXct")
+    expect_equal(which(!is.na(min_datetime)), c(Region = 5L))
+    expect_equal(attr(result, "col.label")[["Sex"]], "Sex of the host")
+    expect_setequal(
+        grep("^col\\.", names(attributes(result)), value = TRUE),
+        paste0("col.", c(
+            "created_at", "modified_at", "modified_by", "id", "case_type_id", "dim_id",
+            "ref_col_id", "code", "rank", "label", "description", "min_value", "max_value",
+            "min_datetime", "max_datetime", "min_length", "max_length", "pattern",
+            "ncbi_taxid", "genetic_sequence_col_id"
+        ))
+    )
+    empty <- script$retrieve_line_list(fake_client(list()), ID)
+    expect_equal(attr(empty, "col.code"), per_column(c(NA, NA, NA, columns[4:7])))
 })
 
 test_that("each representation can be chosen separately", {

@@ -21,7 +21,8 @@ library(genepixR)
 # filter, case sets and a range of case dates. Its case_type_id must be
 # case_type_id. The representations say how concept, region and organization
 # columns are shown: "CODE", "NAME" or "ID". A value that has no match, for
-# example because you may not see it, stays an ID.
+# example because you may not see it, stays an ID. Attributes such as col.id
+# describe the columns; see add_col_attributes().
 retrieve_line_list <- function(
     casedb_client,
     case_type_id,
@@ -94,7 +95,33 @@ retrieve_line_list <- function(
     )
     codes <- vapply(col_ids, function(col_id) case_type$cols[[col_id]]$code, "")
     names(columns) <- make.unique(c("case_id", "timed_at", "count", unname(codes)))
-    data.frame(columns, check.names = FALSE)
+    add_col_attributes(data.frame(columns, check.names = FALSE), case_type$cols[col_ids])
+}
+
+# Sets an attribute col.<field> for every scalar field of the columns, such as
+# col.id and col.label. Each attribute has one value per column of the data frame,
+# named by the column, with NA for case_id, timed_at and count.
+add_col_attributes <- function(line_list, cols) {
+    missing_values <- list(
+        uuid = NA_character_, string = NA_character_, integer = NA_integer_,
+        number = NA_real_, logical = NA, datetime = .POSIXct(NA_real_, tz = "UTC")
+    )
+    specs <- casedb_model$Col$field_specs
+    for (field in names(specs)) {
+        missing_value <- missing_values[[specs[[field]]$type$kind]]
+        if (!is.null(missing_value)) {
+            values <- c(
+                vector("list", ncol(line_list) - length(cols)),
+                lapply(cols, function(col) col[[field]])
+            )
+            values <- do.call(c, lapply(values, function(value) {
+                if (is.null(value)) missing_value else value
+            }))
+            names(values) <- names(line_list)
+            attr(line_list, paste0("col.", field)) <- values
+        }
+    }
+    line_list
 }
 
 content_value <- function(case, col_id) {
