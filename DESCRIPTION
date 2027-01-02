@@ -3,7 +3,7 @@ Type: Package
 Title: Client for the Gen-EpiX API
 Version: 0.2.0
 Authors@R: 
-    person("RIVM", email = "bioinformatics@rivm.nl",
+    person("RIVM", email = "ids-bioinformatics@rivm.nl",
            role = c("aut", "cre", "cph"))
 Description: R clients of the CaseDB, SeqDB and OMOPDB applications of
     Gen-EpiX, with the commands, domain objects and methods of the Python
