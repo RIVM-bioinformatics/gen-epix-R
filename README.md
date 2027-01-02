@@ -12,7 +12,8 @@ install.packages("remotes")
 remotes::install_github("RIVM-bioinformatics/gen-epix-R")
 ```
 
-Install `chromote` as well for the interactive browser login.
+Install `chromote` as well for the interactive browser login. It opens a window of
+Chrome, Chromium or, if neither is installed, Microsoft Edge.
 
 ## Connect
 
