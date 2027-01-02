@@ -36,6 +36,12 @@ request_header <- function(req, name) {
     httr2::req_get_headers(req, redacted = "reveal")[[name]]
 }
 
+body_json <- function(req) {
+    as.character(jsonlite::toJSON(httr2::req_get_body(req), auto_unbox = TRUE, null = "null"))
+}
+
+commondb_client <- function(...) CommondbClient$new(host = "api.example", ...)
+
 jwt <- function(claims) {
     encode <- function(x) {
         jsonlite::base64url_enc(charToRaw(as.character(jsonlite::toJSON(x, auto_unbox = TRUE))))

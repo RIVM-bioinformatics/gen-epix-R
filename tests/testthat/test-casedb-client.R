@@ -6,10 +6,6 @@ casedb_client <- function(...) {
     CasedbClient$new(host = "api.example", auth = TokenProviderAuth$new(function() "t-1"), ...)
 }
 
-body_json <- function(req) {
-    as.character(jsonlite::toJSON(httr2::req_get_body(req), auto_unbox = TRUE, null = "null"))
-}
-
 test_that("the tree request names the tree algorithm as the API does", {
     log <- local_requests(function(req, i) {
         json_response(list(tree_algorithm_code = "SLINK", newick_repr = "();"))

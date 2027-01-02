@@ -170,6 +170,10 @@ Rscript -e "testthat::test_local()"          # unit tests
 python -m unittest discover -s tools/tests   # generator tests
 ```
 
+The unit tests of `R/<name>.R` are in `tests/testthat/test-<name>.R`. Generated
+files, `base-members-helpers.R` and `utils.R` need no test file of their own.
+Shared test setup goes in `tests/testthat/helper-*.R`.
+
 Before a pull request, also run the parity test, which compares the package with
 `gen-epix-api`:
 

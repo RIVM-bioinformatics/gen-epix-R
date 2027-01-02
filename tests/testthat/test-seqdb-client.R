@@ -1,10 +1,3 @@
-ID <- "00000000-0000-4000-8000-000000000001"
-ID2 <- "00000000-0000-4000-8000-000000000002"
-
-body_json <- function(req) {
-    as.character(jsonlite::toJSON(httr2::req_get_body(req), auto_unbox = TRUE, null = "null"))
-}
-
 test_that("create_file sends the file content as base64", {
     log <- local_requests(function(req, i) json_response(ID))
     content <- as.raw(c(0x1f, 0x8b, 0x00))
@@ -60,19 +53,4 @@ test_that("only sequence distance protocols are returned", {
     ids <- SeqdbClient$new(host = "api.example")$retrieve_seq_distance_protocol_ids()
     expect_equal(ids, ID)
     expect_equal(log$requests[[1L]]$url, "https://api.example/v1/protocols")
-})
-
-test_that("OMOPDB traces go to the route of the command class", {
-    log <- local_requests(function(req, i) json_response(list()))
-    client <- OmopdbClient$new(host = "api.example")
-    traces <- structure(list(), names = character())
-
-    client$add_traces(omopdb_command$AddCohortTracesCommand$new(traces = traces))
-    client$add_traces(omopdb_command$AddSpecimenTracesCommand$new(traces = traces))
-
-    expect_equal(
-        vapply(log$requests, function(req) req$url, ""),
-        paste0("https://api.example/v1/add/", c("cohort_traces", "specimen_traces"))
-    )
-    expect_equal(body_json(log$requests[[1L]]), '{"traces":{}}')
 })

@@ -1,5 +1,3 @@
-ID <- "00000000-0000-4000-8000-000000000001"
-
 test_that("fields are checked when an object is created", {
     expect_error(casedb_model$Case$new(), "is required")
     expect_error(casedb_model$CaseQuery$new(case_type_id = "not-a-uuid"), "a UUID is expected")
