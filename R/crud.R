@@ -49,6 +49,8 @@ build_crud_request <- function(cmd, route) {
     if (!operation %in% CRUD_OPERATIONS) {
         fail("the API does not expose this operation.")
     }
+    # The routes receive no other fields. A DELETE_ALL route deletes every object,
+    # so a command that asks for a filtered deletion must not reach it.
     sent <- c("operation", switch(operation,
         READ_ONE = , READ_SOME = , DELETE_ONE = , DELETE_SOME = "obj_ids",
         CREATE_ONE = , CREATE_SOME = , UPDATE_ONE = , UPDATE_SOME = "objs",

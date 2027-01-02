@@ -444,6 +444,7 @@ def render(description: dict, revision: str, root: Path) -> dict[Path, str]:
 
 
 def write(root: Path, files: dict[Path, str]) -> None:
+    # roxygenise() deletes the man pages that it no longer writes.
     for old in (root / "R").glob("generated-*.R"):
         if old.relative_to(root) not in files:
             old.unlink()
