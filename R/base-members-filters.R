@@ -41,11 +41,51 @@ is_less <- function(a, b) {
     a < b
 }
 
+# The type of a value as far as comparisons are concerned. Python does not
+# convert between these types, so the filters do not either.
+value_kind <- function(value) {
+    if (is.character(value) || is.factor(value)) {
+        "string"
+    } else if (inherits(value, "POSIXt")) {
+        "datetime"
+    } else if (inherits(value, "Date")) {
+        "date"
+    } else if (is.numeric(value) || is.logical(value)) {
+        "number"
+    } else {
+        class(value)[[1L]]
+    }
+}
+
+value_equals <- function(value, other) {
+    value_kind(value) == value_kind(other) && isTRUE(value == other)
+}
+
+require_string <- function(filter, value) {
+    if (value_kind(value) != "string") {
+        stop(class(filter)[[1L]], " cannot match a ", value_kind(value), " value.", call. = FALSE)
+    }
+    as.character(value)
+}
+
+set_contains <- function(value, members) {
+    length(value) == 1L && any_of(values_list(members), function(x) value_equals(value, x))
+}
+
 range_match <- function(filter, value) {
     lower <- filter$lower_bound
     upper <- filter$upper_bound
     if (!is.null(lower) && !is.null(upper) && lower == upper) {
-        return(value == lower)
+        return(value_equals(value, lower))
+    }
+    for (bound in list(lower, upper)) {
+        if (!is.null(bound) && value_kind(value) != value_kind(bound)) {
+            stop(
+                class(filter)[[1L]], " cannot compare a ", value_kind(value),
+                " value with a ", value_kind(bound), " bound.",
+                call. = FALSE
+            )
+        }
     }
     if (!is.null(lower)) {
         above <- if (filter$lower_bound_censor == ">=") {
@@ -170,23 +210,25 @@ filter_match <- function(filter, value) {
             filter$operator,
             vapply(filter$filters, function(child) child$match_value(value), logical(1))
         ),
-        ContainsStringFilter = grepl(filter$value, value, fixed = TRUE),
-        RegexFilter = grepl(paste0("^(?:", filter$pattern, ")"), value, perl = TRUE),
+        ContainsStringFilter = grepl(filter$value, require_string(filter, value), fixed = TRUE),
+        RegexFilter = grepl(
+            paste0("^(?:", filter$pattern, ")"), require_string(filter, value), perl = TRUE
+        ),
         StringSetFilter = if (filter$case_sensitive) {
-            value %in% filter$members
+            value_kind(value) == "string" && as.character(value) %in% filter$members
         } else {
-            tolower(value) %in% tolower(filter$members)
+            tolower(require_string(filter, value)) %in% tolower(filter$members)
         },
         UuidSetFilter = ,
         NumberSetFilter = ,
-        HashableSetFilter = length(value) == 1L && value %in% filter$members,
+        HashableSetFilter = set_contains(value, filter$members),
         EqualsBooleanFilter = is.logical(value) && identical(as.logical(value), filter$value),
         EqualsStringFilter = ,
         EqualsUuidFilter = ,
         EqualsNumberFilter = ,
         EqualsFilter = length(value) == 1L &&
             is.character(value) == is.character(filter$value) && isTRUE(value == filter$value),
-        PartialDateRangeFilter = partial_date_match(filter, value),
+        PartialDateRangeFilter = partial_date_match(filter, require_string(filter, value)),
         RangeFilter = ,
         NumberRangeFilter = ,
         DateRangeFilter = ,

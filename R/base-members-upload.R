@@ -124,8 +124,15 @@ BaseBatchForUpload_methods <- list(
         rebuild_with_parents(self, parents, id, created_at)
     },
     subset_by_index = function(indices, id = NULL, created_at = NULL) {
-        parents <- self$get_parents_for_upload()[indices]
-        rebuild_with_parents(self, parents, id, created_at)
+        parents <- self$get_parents_for_upload()
+        size <- length(parents)
+        # R indices: positive ones select and negative ones exclude.
+        if (!is.numeric(indices) || any(
+            is.na(indices) | indices != round(indices) | indices == 0 | abs(indices) > size
+        )) {
+            stop("indices must be whole numbers from 1 to ", size, ".", call. = FALSE)
+        }
+        rebuild_with_parents(self, parents[indices], id, created_at)
     }
 )
 

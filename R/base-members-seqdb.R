@@ -281,6 +281,19 @@ Seq_methods <- list(
     }
 )
 
+# The inclusive positions from start to end, which must be in the sequence.
+sequence_positions <- function(seq, start, end) {
+    positions <- seq_len(max(0L, end - start + 1L)) + start - 1L
+    if (any(positions > length(seq))) {
+        stop(
+            "Position ", max(positions), " is outside the reference sequence of length ",
+            length(seq), ".",
+            call. = FALSE
+        )
+    }
+    positions
+}
+
 Seq_static <- list(
     get_nucleotide_seq_from_nextclade_format = function(ref_seq, nextclade_dict) {
         seq <- strsplit(ref_seq, "")[[1L]]
@@ -299,13 +312,13 @@ Seq_static <- list(
             seq[[position]] <- tolower(substring(substitution, size))
         }
         for (item in symbol_ranges(nextclade_dict$non_acgtns)) {
-            seq[seq.int(item$range[[1L]], item$range[[2L]])] <- item$symbol
+            seq[sequence_positions(seq, item$range[[1L]], item$range[[2L]])] <- item$symbol
         }
         for (range in position_ranges(nextclade_dict$missings)) {
-            seq[seq.int(range[[1L]], range[[2L]])] <- "n"
+            seq[sequence_positions(seq, range[[1L]], range[[2L]])] <- "n"
         }
         for (range in position_ranges(nextclade_dict$deletions)) {
-            seq[seq.int(range[[1L]], range[[2L]])] <- ""
+            seq[sequence_positions(seq, range[[1L]], range[[2L]])] <- ""
         }
         for (insertion in comma_parts(nextclade_dict$insertions)) {
             parts <- strsplit(insertion, ":", fixed = TRUE)[[1L]]
@@ -314,7 +327,7 @@ Seq_static <- list(
         }
         start <- nextclade_dict$alignment_start
         if (!is.null(start) && as.integer(start) > 1L) {
-            seq[seq_len(as.integer(start) - 1L)] <- ""
+            seq[sequence_positions(seq, 1L, as.integer(start) - 1L)] <- ""
         }
         end <- nextclade_dict$alignment_end
         if (!is.null(end) && as.integer(end) < length(seq)) {
